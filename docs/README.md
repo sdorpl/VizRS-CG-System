@@ -26,5 +26,6 @@
 | [STATUS.md](STATUS.md) | bieżący etap prac, następne zadanie, blokery |
 | [LUKI.md](LUKI.md) | znane braki, uszeregowane G1 → G2 → G3 |
 | [plany/](plany/README.md) | plany i analizy (rozbudowa 2.0, tickery, okna i serwer, playout kanału, lekkie wyjście) |
-| [../CLAUDE.md](../CLAUDE.md) | zasady pracy z kodem, struktura, testy, commity (programiści i agenci) |
+| [../CLAUDE.md](../CLAUDE.md) | zasady pracy z kodem, testy, commity (programiści i agenci; `AGENTS.md` – wyciąg dla Gemini) |
+| [STRUKTURA.md](STRUKTURA.md) | mapa plików repozytorium i model show w skrócie |
 | [AGENCI.md](AGENCI.md), [../GEMINI.md](../GEMINI.md) | podział pracy Claude (kod, decyzje) i Gemini / Antigravity CLI (dokumentacja, bramka, streszczenia) |
