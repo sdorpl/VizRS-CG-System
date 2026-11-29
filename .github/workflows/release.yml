@@ -3,7 +3,7 @@ name: Release
 #   ręcznie bez `publish` – szkic; z `publish` – wydanie i znacznik na commicie z wybranej gałęzi.
 #   binarki vizrs + vizrs-app + vizrs-shell: Windows (.zip), macOS (.tar.gz), Linux (.tar.gz); okno Trio: macOS .dmg (VizRS Trio.app)
 #   AppImage okna Trio: VizRS-Trio-<wersja>-x86_64.AppImage (deploy/appimage/build.sh, Ubuntu 22.04)
-#   .deb: pakiet Debian/Ubuntu vizrs_<wersja>_amd64.deb (deploy/deb/build.sh)
+#   .deb: pakiet Debian/Ubuntu vizrs_<wersja>_amd64.deb (deploy/deb/build.sh); .rpm: Fedora/openSUSE vizrs-<wersja>-1.x86_64.rpm (deploy/rpm/build.sh, próba w kontenerze Fedory)
 #   serwer: obraz Docker ghcr.io/<właściciel>/vizrs:v<wersja> i :latest
 # Bramka: CI (ci.yml przez workflow_call) – obraz i wydanie powstają dopiero po zielonym CI tego commita.
 # Wersja (bez części po łączniku) = manifesty wersji (CLAUDE.md „Tego projektu”); znacznik zawsze v<wersja>.
@@ -144,12 +144,25 @@ jobs:
           ls dist/VizRS-Trio-*-x86_64.AppImage >/dev/null 2>&1 || { echo "::error::brak AppImage"; exit 1; }
           APPIMAGE_EXTRACT_AND_RUN=1 dist/VizRS-Trio-*-x86_64.AppImage --version
       - run: deploy/deb/build.sh source/target/release/vizrs source/shell/target/release/vizrs-shell "$V" dist
+      - run: sudo apt-get install -y -q --no-install-recommends rpm
+      - run: deploy/rpm/build.sh source/target/release/vizrs source/shell/target/release/vizrs-shell "$V" dist
+      # .rpm jak u użytkownika Fedory: dnf z zależnościami (WebKitGTK 4.1, GTK 3), programy z instalacji
+      - name: .rpm w Fedorze – instalacja i programy z instalacji
+        run: |
+          docker run --rm -v "$PWD/dist:/d:ro" fedora:latest sh -ec '
+            dnf install -y -q /d/vizrs-*.rpm
+            rpm -q vizrs
+            vizrs --version
+            vizrs-shell --version
+            test -x /usr/lib/vizrs/vizrs-window
+            test -f /usr/share/applications/vizrs-trio.desktop'
       - uses: actions/upload-artifact@v7
         with:
           name: appimage
           path: |
             dist/*.AppImage
             dist/*.deb
+            dist/*.rpm
 
   docker:
     # publikuje obraz – dopiero po zielonym CI
@@ -216,6 +229,7 @@ jobs:
             **Serwer (Docker):** `docker run -d -p 8088:8088 -e VIZRS_TOKEN=TWOJ_TOKEN -v vizrs-data:/data ghcr.io/${{ github.repository_owner }}/vizrs:${{ needs.wersja.outputs.tag }}`
             **Linux:** `VizRS-Trio-*.AppImage` (wymaga WebKitGTK 4.1, bez niego okno Chromium; dane w `~/.local/share/vizrs`).
             **Debian / Ubuntu (22.04+):** `sudo apt install ./vizrs_*_amd64.deb` – okna Trio i „Trio – serwer zdalny” w menu, usługa `vizrs` (wyłączona).
+            **Fedora / openSUSE:** `sudo dnf install ./vizrs-*.x86_64.rpm` (openSUSE: `sudo zypper install --allow-unsigned-rpm …`) – ta sama zawartość co `.deb`.
             **Windows:** `VizRS-Trio-*-windows-x86_64-setup.exe` (instalator) lub archiwum przenośne `.zip` z launcherami `.bat`.
             **macOS (Apple Silicon):** `VizRS-Trio-*-macos-arm64.dmg` – przeciągnij „VizRS Trio” do Programów; paczka bez podpisu Apple (pierwsze uruchomienie: Ustawienia systemowe → Prywatność i ochrona → „Otwórz mimo to”); dane w `~/Library/Application Support/VizRS/data`.
             **Projektowanie scen:** osobny program [VizRS CG Artist](https://github.com/sdorpl/VizRS-CG-Artist/releases) (Linux, Windows, macOS); `/artist` serwera – zamrożony zapas w przeglądarce.

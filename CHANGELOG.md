@@ -2,6 +2,7 @@
 
 ## Niewydane
 
+- **VizRS Trio jako `.rpm` (Fedora, openSUSE).** Wydanie zawiera `vizrs-<wersja>-1.x86_64.rpm` z tą samą zawartością co `.deb` (serwer `vizrs`, okno `vizrs-shell`, skrypt okna, wpisy w menu, ikona, wyłączona usługa `vizrs`; zależności `webkit2gtk4.1`, `gtk3`). Budowa `deploy/rpm/build.sh`; wydanie instaluje paczkę w kontenerze Fedory przez `dnf` i uruchamia programy z instalacji. Paczka dla VizRS AppManagera (instalacja systemowa przez dnf / zypper). DOKUMENTACJA §12.
 ## 26.11.16 (2026-11-29)
 
 - **Okno Trio (`vizrs-shell`) na Tauri 2.13** (z 2.12.5; plan pakietu PLAN-gtk4 K0): `wry` 0.58, `gtk` 0.19, `glib` 0.22, `webkit2gtk` 3 (bezpośrednia zależność "2.0" → "3", bez zmian w kodzie). `cargo audit` bez ostrzeżenia *unsound* `glib` 0.18 (RUSTSEC-2024-0429) i bez `proc-macro-error`. `tauri-plugin-dialog` tymczasowo z gita (`[patch.crates-io]`, PR tauri-apps/plugins-workspace#3779 z `rfd` 0.18 – wydana wtyczka 2.8.4 ciągnie jeszcze `gtk` 0.18, z którym Tauri 2.13 się nie łączy; decyzja użytkownika 2026-11-29); po wydaniu wtyczki – powrót na crates.io.

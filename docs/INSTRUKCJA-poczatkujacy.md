@@ -18,6 +18,7 @@
 | System | Polecenie |
 |---|---|
 | Debian / Ubuntu | `sudo apt install ./vizrs_<wersja>_amd64.deb` (plik z wydania na GitHub), potem w menu aplikacji **VizRS Trio** / **VizRS Trio – serwer zdalny** (Artist: zainstaluj pakiet [VizRS CG Artist](https://github.com/sdorpl/VizRS-CG-Artist/releases)) |
+| Fedora / openSUSE | `sudo dnf install ./vizrs-<wersja>-1.x86_64.rpm` (plik z wydania na GitHub, od wydania po 26.11.16), potem w menu aplikacji **VizRS Trio** |
 | inny Linux | `VizRS-Trio-…-x86_64.AppImage` z wydania na GitHub – nadaj prawo uruchamiania i kliknij (Artist: pobierz AppImage z wydań [VizRS CG Artist](https://github.com/sdorpl/VizRS-CG-Artist/releases)) |
 | Linux, kopia repozytorium | `./start-linux.sh trio` (okno Trio) albo `./start-linux.sh artist` (zamrożony Artist w przeglądarce); `./start-linux.sh` = sam serwer |
 | Windows | raz `build-windows.bat` (wymaga Rust z https://rustup.rs), potem `start-windows.bat` (okno Trio) albo `start-windows.bat artist` (zamrożony Artist w przeglądarce) |
