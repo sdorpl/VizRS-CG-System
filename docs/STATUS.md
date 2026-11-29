@@ -2,10 +2,10 @@
 
 > Aktualizuj w tym samym commicie, który zmienia stan. Plan: [plany/PLAN-rozbudowy.md](plany/PLAN-rozbudowy.md).
 >
-> **Ostatnia aktualizacja:** 2026-11-28
+> **Ostatnia aktualizacja:** 2026-11-29
 
 ## Bieżący etap
-**Wydanie 26.11.13** (2026-11-24): okno Trio z zasobnikiem, skrótami globalnymi i logowaniem kontem panelu bez tokenu; renderer natywny z ruchem `node.motion` 2D i WebP. 26.11.12 – crate `vizrs-model` (A1). Po wydaniu w `main` (sekcja „Niewydane” CHANGELOG): wydanie z bramką CI, szybsze CI, zasady pakietu „najpierw graf wiedzy” (60f0fa1) – bez nowego wydania. Od 26.11.1 (2026-11-12) numeracja rok.miesiąc.rewizja; wersje sąsiadów – `ZGODNOSC.md` w [sdorpl/VizRS](https://github.com/sdorpl/VizRS/blob/main/ZGODNOSC.md).
+**Wydanie 26.11.14** (2026-11-29): przeładowanie Trio nie zostawia blokady strony na 45 s; wydanie z bramką CI, szybsze CI, stabilniejsze testy e2e. 26.11.13 – okno Trio z zasobnikiem, skrótami globalnymi i logowaniem kontem panelu; renderer natywny z ruchem `node.motion` 2D i WebP. Od 26.11.1 (2026-11-12) numeracja rok.miesiąc.rewizja; wersje sąsiadów – `ZGODNOSC.md` w [sdorpl/VizRS](https://github.com/sdorpl/VizRS/blob/main/ZGODNOSC.md).
 
 **Ruch belek (powiązania dock)** – [plany/PLAN-ruch-belek.md](plany/PLAN-ruch-belek.md): wdrożony (2026-11-16) – cel na innej warstwie w wyjściu jednej warstwy (A0b), krzywa `ease` (A1), edytor w VizRS CG Artist (A2), reguła krawędzi z obrysu celu, łańcuch, największe przesunięcie, powrót po OUT celu (B1–B4). Odłożone: ustawianie w Trio (A3), nazwany stos (B5).
 
