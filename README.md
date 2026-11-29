@@ -23,7 +23,7 @@ cd source && cargo build --release        # budowa ze źródeł
 ./target/release/vizrs trio --connect https://cg.example.pl --token …   # okno dla serwera na VPS
 ```
 
-Paczki `.deb` i AppImage (`VizRS-Trio-…AppImage`), binarki oraz obraz Docker są w [wydaniach na GitHub](https://github.com/sdorpl/VizRS-CG-System/releases).
+Paczki `.deb` i AppImage (`VizRS-Trio-…AppImage`), instalator Windows (`VizRS-Trio-…-setup.exe`), aplikacja macOS (`VizRS-Trio-…-macos-arm64.dmg` z **VizRS Trio.app**, od wydania po 26.11.14), binarki oraz obraz Docker są w [wydaniach na GitHub](https://github.com/sdorpl/VizRS-CG-System/releases).
 
 | Adres | Co to jest |
 |---|---|
