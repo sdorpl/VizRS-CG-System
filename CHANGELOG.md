@@ -2,6 +2,7 @@
 
 ## Niewydane
 
+- **CSP stron UI (LUKI #21).** Trio, `/output`, zamrożony `/artist`, strona startowa i ekran logowania wysyłają `Content-Security-Policy` ze `script-src 'self'` – bez skryptów inline i `eval`; skrypty inline przeniesione do `output.js`, `artist.js`, `login.js`, `index.js`, `native-class.js` (`/login.js` bez tokenu, jak ikony). Obrazy i wideo scen z dowolnego adresu, fonty Google i most okna natywnego działają jak dotąd; test `static_files` pilnuje, że strony nie mają skryptów inline. DOKUMENTACJA §12.
 - **Audyt zależności:** `.github/workflows/audit.yml` – `cargo audit` (RustSec) dla `source/`, `source/render/` i `source/shell/` co tydzień i przy zmianie zależności, osobno od CI i wydania. Okno natywne: `cookie` 0.18.3 (RUSTSEC-2026-0594) i `url` 2.5.9 (RUSTSEC-2026-0592).
 
 - **VizRS Trio na macOS jako aplikacja (N4.5):** wydanie zawiera `VizRS-Trio-<wersja>-macos-arm64.dmg` z **VizRS Trio.app** (okno `vizrs-shell` i serwer `vizrs` w `Contents/MacOS`, ikona, `pl.vizrs.Trio`, macOS 11+) zamiast samego archiwum binarek; podpis ad hoc, bez Apple Developer ID i notaryzacji (Gatekeeper: „Otwórz mimo to”). Budowa `deploy/macos/build.sh`, test `deploy/macos/test-dmg.sh` – montuje obraz i uruchamia okno z paczki w CI (`shell-smoke`) i w wydaniu. Archiwum `.tar.gz` zostaje. DOKUMENTACJA §12.2.

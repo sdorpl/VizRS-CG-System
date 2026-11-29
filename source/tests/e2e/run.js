@@ -667,26 +667,27 @@ async function waitUp() {
     ok((await api('/api/ticker/3001')).items.length >= 3, '/api/ticker: lista wiadomości strony');
     // taśma crawla dla playoutu kanału (window.vizrsTape): stan, oddanie taśmy, film jednej klatki
     {
+      // klatki odliczane w stronie (funkcja w każdym evaluate – CSP wyjścia nie wpuszcza eval)
       const frames = (n) => new Promise((r) => { const f = (k) => (k ? requestAnimationFrame(() => f(k - 1)) : r()); f(n); });
-      const st = await out.evaluate(async (fr) => { vizrsTape.state(); await eval(fr)(3); return vizrsTape.state(); }, frames.toString());
+      const st = await out.evaluate(async (fr) => { vizrsTape.state(); await ((n) => new Promise((r) => { const f = (k) => (k ? requestAnimationFrame(() => f(k - 1)) : r()); f(n); }))(3); return vizrsTape.state(); }, frames.toString());
       const c = st.crawls[0];
       ok(st.crawls.length === 1 && c.w > 500 && c.h > 0 && Number.isFinite(c.s) && !c.hidden && !!c.key, 'vizrsTape.state(): crawl na antenie z oknem i przesunięciem', st);
       const hid = await out.evaluate(async ([id, fr]) => {
-        vizrsTape.external(id, true); await eval(fr)(3);
+        vizrsTape.external(id, true); await ((n) => new Promise((r) => { const f = (k) => (k ? requestAnimationFrame(() => f(k - 1)) : r()); f(n); }))(3);
         return { c: vizrsTape.state().crawls[0], vis: document.querySelector('.vz-ticker > div > div > div').style.visibility };
       }, [c.id, frames.toString()]);
       ok(hid.c.hidden && hid.vis === 'hidden' && hid.c.s > c.s, 'vizrsTape.external: stojący crawl – taśmę ukrywa strona, przesunięcie rośnie', hid);
       const film = await out.evaluate(async ([id, fr]) => {
         const t = document.querySelector('.vz-ticker > div > div > div');
         const s = vizrsTape.state().crawls[0].s + 400;
-        vizrsTape.film(id, s); await eval(fr)(1);
+        vizrsTape.film(id, s); await ((n) => new Promise((r) => { const f = (k) => (k ? requestAnimationFrame(() => f(k - 1)) : r()); f(n); }))(1);
         const during = { cls: document.documentElement.classList.contains('vz-film'), tape: getComputedStyle(t).visibility, label: getComputedStyle(document.querySelector('.vz-rect')).visibility, tf: t.style.transform };
-        await eval(fr)(1);
+        await ((n) => new Promise((r) => { const f = (k) => (k ? requestAnimationFrame(() => f(k - 1)) : r()); f(n); }))(1);
         return { during, after: document.documentElement.classList.contains('vz-film'), tape: getComputedStyle(t).visibility };
       }, [c.id, frames.toString()]);
       ok(film.during.cls && film.during.tape === 'visible' && film.during.label === 'hidden' && !film.after && film.tape === 'hidden',
         'vizrsTape.film: jedna klatka z samą taśmą, potem zwykła', film);
-      const back = await out.evaluate(async ([id, fr]) => { vizrsTape.external(id, false); await eval(fr)(2); return { c: vizrsTape.state().crawls[0], vis: document.querySelector('.vz-ticker > div > div > div').style.visibility }; }, [c.id, frames.toString()]);
+      const back = await out.evaluate(async ([id, fr]) => { vizrsTape.external(id, false); await ((n) => new Promise((r) => { const f = (k) => (k ? requestAnimationFrame(() => f(k - 1)) : r()); f(n); }))(2); return { c: vizrsTape.state().crawls[0], vis: document.querySelector('.vz-ticker > div > div > div').style.visibility }; }, [c.id, frames.toString()]);
       ok(!back.c.hidden && back.vis === 'visible', 'vizrsTape.external(false): strona znów rysuje taśmę', back);
       // element za crawlem: liczy się to, co maluje nad oknem – litery napisu nad belką nie, prostokąt tak
       const withNode = async (node) => {
@@ -700,7 +701,7 @@ async function waitUp() {
         await api('/api/clear'); await sleep(300);
         await api('/api/take/3001'); await sleep(2500);
         const res = await out.evaluate(async (fr) => {
-          const id = vizrsTape.state().crawls[0]?.id; vizrsTape.external(id, true); await eval(fr)(3);
+          const id = vizrsTape.state().crawls[0]?.id; vizrsTape.external(id, true); await ((n) => new Promise((r) => { const f = (k) => (k ? requestAnimationFrame(() => f(k - 1)) : r()); f(n); }))(3);
           const c = vizrsTape.state().crawls[0]; vizrsTape.external(id, false); return c;
         }, frames.toString());
         const cur = (await api('/api/show')).scenes.find((x) => x.id === original.id);

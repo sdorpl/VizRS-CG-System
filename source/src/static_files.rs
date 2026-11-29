@@ -29,6 +29,11 @@ pub(crate) const STATIC: &[Static] = &[
     Static { path: "/trio-sw.js", ctype: "text/javascript; charset=utf-8", body: include_str!("../web/trio-sw.js") },
     Static { path: "/trio-icon.svg", ctype: "image/svg+xml", body: include_str!("../web/trio-icon.svg") },
     Static { path: "/output", ctype: "text/html; charset=utf-8", body: include_str!("../web/output.html") },
+    Static { path: "/output.js", ctype: "text/javascript; charset=utf-8", body: include_str!("../web/output.js") },
+    Static { path: "/artist.js", ctype: "text/javascript; charset=utf-8", body: include_str!("../web/artist.js") },
+    Static { path: "/index.js", ctype: "text/javascript; charset=utf-8", body: include_str!("../web/index.js") },
+    Static { path: "/login.js", ctype: "text/javascript; charset=utf-8", body: include_str!("../web/login.js") },
+    Static { path: "/native-class.js", ctype: "text/javascript; charset=utf-8", body: include_str!("../web/native-class.js") },
     Static { path: "/renderer.js", ctype: "text/javascript; charset=utf-8", body: include_str!("../web/renderer.js") },
     Static { path: "/richtext.js", ctype: "text/javascript; charset=utf-8", body: include_str!("../web/richtext.js") },
     Static { path: "/cgpack.js", ctype: "text/javascript; charset=utf-8", body: include_str!("../web/cgpack.js") },
@@ -47,6 +52,22 @@ pub(crate) const STATIC: &[Static] = &[
     Static { path: "/ui-frozen.css", ctype: "text/css; charset=utf-8", body: include_str!("../web/ui-frozen.css") },
     Static { path: "/vizrs-ui.css", ctype: "text/css; charset=utf-8", body: include_str!("../web/vizrs-ui.css") },
 ];
+
+/// CSP stron UI (Trio, `/output`, `/artist`, strona startowa, logowanie): skrypty tylko z plików serwera –
+/// bez skryptów inline, `eval` i obcych skryptów. Style inline zostają (sceny i edytor ustawiają `style`),
+/// obrazy i wideo scen mogą być z dowolnego adresu (`src` z `http(s):`), fonty Google z `renderer.js`.
+/// `ipc:` i `ipc.localhost` – most okna natywnego (Tauri). Bez `frame-ancestors`: `/output` osadza panel
+/// VizRS CG Playout i podgląd Trio.
+pub(crate) const PAGE_CSP: &str = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; \
+font-src 'self' data: https://fonts.gstatic.com; img-src * data: blob:; media-src * data: blob:; \
+connect-src 'self' data: blob: ipc: http://ipc.localhost; worker-src 'self'; manifest-src 'self'; frame-src 'self'; \
+object-src 'none'; base-uri 'self'; form-action 'self'";
+
+/// Odpowiedź z treścią strony albo pliku: strony HTML dostają [`PAGE_CSP`].
+fn page(ctype: &'static str, body: impl Into<Vec<u8>>) -> Response {
+    let r = Response::new(200, ctype, body);
+    if ctype.starts_with("text/html") { r.header("Content-Security-Policy", PAGE_CSP) } else { r }
+}
 
 /// Ikona dla ekranu początkowego iOS, który nie przyjmuje SVG.
 pub(crate) const TRIO_ICON_PNG: &[u8] = include_bytes!("../web/trio-icon.png");
@@ -67,10 +88,10 @@ pub(crate) fn serve(req: &Request, s: &[&str], engine: &Engine, cfg: &Config) ->
                 if f.contains('.') { f.to_string() } else { format!("{f}.html") }
             };
             if let Ok(b) = std::fs::read(dir.join(file)) {
-                return Some(Response::new(200, st.ctype, b));
+                return Some(page(st.ctype, b));
             }
         }
-        return Some(Response::new(200, st.ctype, st.body));
+        return Some(page(st.ctype, st.body));
     }
     if s.len() == 2 && s[0] == "fonts" {
         if s[1] == "fonts.css" {
@@ -128,4 +149,33 @@ pub(crate) fn safe_name(name: &str) -> Option<String> {
         .collect();
     let n = n.trim_start_matches('.').to_string();
     if n.is_empty() || n.len() > 120 { None } else { Some(n) }
+}
+
+#[cfg(test)]
+mod csp_tests {
+    use super::*;
+
+    /// Każdy `<script>` stron ma `src` – CSP (`script-src 'self'`) i tak zatrzymałby skrypt inline.
+    #[test]
+    fn pages_have_no_inline_scripts_or_handlers() {
+        let pages = STATIC.iter().filter(|s| s.ctype.starts_with("text/html")).map(|s| (s.path, s.body));
+        for (path, body) in pages.chain([("login", LOGIN)]) {
+            for tag in body.split("<script").skip(1) {
+                let open = &tag[..tag.find('>').unwrap_or(tag.len())];
+                assert!(open.contains("src="), "{path}: skrypt inline");
+            }
+            let lower = body.to_ascii_lowercase();
+            for ev in [" onclick=", " onload=", " onerror=", " oninput=", " onchange=", " onsubmit=", "javascript:"] {
+                assert!(!lower.contains(ev), "{path}: {ev}");
+            }
+        }
+    }
+
+    #[test]
+    fn pages_get_csp_files_do_not() {
+        let csp = |r: &Response| r.extra.iter().any(|(k, v)| k == "Content-Security-Policy" && v == PAGE_CSP);
+        assert!(csp(&page("text/html; charset=utf-8", "x")));
+        assert!(!csp(&page("text/javascript; charset=utf-8", "x")));
+        assert!(PAGE_CSP.contains("script-src 'self';") && !PAGE_CSP.contains("'unsafe-eval'"));
+    }
 }

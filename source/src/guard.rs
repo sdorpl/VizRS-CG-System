@@ -112,7 +112,7 @@ pub fn check_with(req: &Request, tokens: &Tokens, session: bool) -> Verdict {
         }
     }
     // instalacja aplikacji i ekran logowania pobierają je bez ciasteczka; nie ma w nich danych
-    if req.method == "GET" && matches!(req.path.as_str(), "/trio.webmanifest" | "/trio-icon.svg" | "/trio-icon.png") {
+    if req.method == "GET" && matches!(req.path.as_str(), "/trio.webmanifest" | "/trio-icon.svg" | "/trio-icon.png" | "/login.js") {
         return Verdict::Allow;
     }
     if is_login_path(req) {
@@ -258,7 +258,7 @@ mod tests {
         let t = op("sekret-1");
         assert_eq!(code(check(&req("/api/state", &[], &[]), &t)), 401);
         assert_eq!(code(check(&req("/trio", &[], &[]), &t)), 401);
-        for p in ["/trio.webmanifest", "/trio-icon.svg", "/trio-icon.png"] {
+        for p in ["/trio.webmanifest", "/trio-icon.svg", "/trio-icon.png", "/login.js"] {
             assert_eq!(code(check(&req(p, &[], &[]), &t)), 200, "{p}");
         }
         assert_eq!(code(check(&req("/api/state", &[("authorization", "Bearer sekret-1")], &[]), &t)), 200);

@@ -25,15 +25,15 @@ Co gdzie leży w repozytorium (wyjęte z `CLAUDE.md` 2026-11-28 – czytaj na ż
 | `source/src/http.rs` | własny parser HTTP/1.1 (JSON – `source/model/src/json.rs`) |
 | `source/src/fonts.rs`, `fonts_data.rs` | wbudowane fonty offline (`/fonts/fonts.css`) |
 | `source/web/renderer.js` | `ScenePlayer`, `PROPS`, `TYPES`, krzywe, pola, autofollow, tekst, ticker, zegar |
-| `source/web/artist.html` | edytor scen (zamrożony – zapas w przeglądarce) |
+| `source/web/artist.html`, `artist.js` | edytor scen (zamrożony – zapas w przeglądarce); skrypt poza HTML (CSP) |
 | `source/web/trio.html` | playout – jedna strona na stanowisko i telefon (układ dotykowy ≤ 760 px, jak panel VizRS CG Playout); HTML i style, skrypt w `web/trio/` |
 | `source/web/trio/` | moduły ES Trio: `core.js` (DOM, antena, API, show i stan, blokady), `pages.js` (lista stron, edytor), `preview.js` (zoom podglądu), `fields.js` (pola, reguły, Word Replace, zapis), `onair.js` (sterowanie anteną), `rundown.js` (playlisty, rundown, makra), `system.js` (stan systemu, biblioteka show, import/eksport, klawiatura, okno natywne), `mobile.js` (telefon), `main.js` (wejście: `init()` modułów po kolei, zdarzenia z serwera); zmienne innego modułu przypisuje się przez `set…()` |
 | `source/web/trio-sw.js`, `trio.webmanifest`, `trio-icon.*`, `login.html` | Trio jako aplikacja na telefon (PWA): service worker, manifest, ikony, ekran logowania |
 | `source/web/dom.js` | zapis HTML do DOM: szablon `html` z automatycznym escapowaniem, `raw`, `setHtml`, `appendHtml`, `replaceHtml` – jedyne miejsce z `innerHTML` (zasada „Dane z zewnątrz są obce”); kopia w VizRS CG Artist (`tools/sync-cg.sh`) |
 | `source/web/dialogs.js`, `native.js` | okna pytań aplikacji (`ask`, `askText`, `choose`) zamiast `confirm()`/`prompt()`; most strony z oknem natywnym |
 | `source/web/field-rules.js` | reguły pól (limity, wersaliki, typografia) |
-| `source/web/output.html` | wyjście OBS (`?layers`, `?bus=preview`, `?mode=fill|key`, `?bg`, `?checker`) |
-| `source/web/index.html`, `ui.css`, `ui-frozen.css` | strona startowa; `ui.css` – style własne Trio i Artist (ładowane po `vizrs-ui.css`); `ui-frozen.css` – zamrożony dawny wygląd dla `/artist` i strony startowej |
+| `source/web/output.html`, `output.js` | wyjście OBS (`?layers`, `?bus=preview`, `?mode=fill|key`, `?bg`, `?checker`) |
+| `source/web/index.html` (`index.js`), `login.html` (`login.js`), `native-class.js`, `ui.css`, `ui-frozen.css` | strona startowa; `ui.css` – style własne Trio i Artist (ładowane po `vizrs-ui.css`); `ui-frozen.css` – zamrożony dawny wygląd dla `/artist` i strony startowej |
 | `source/web/vizrs-ui.css` | wspólny rdzeń wyglądu rodziny VizRS (tokeny i kontrolki panelu VizRS CG Playout); źródło kopii w VizRS CG Playout (`panel/scripts/sync-ui.sh`) i VizRS CG Artist (`tools/sync-cg.sh`), obie sprawdzane w CI (`--check`) – zmieniaj tylko tutaj |
 | `source/web/text-model.js`, `richtext.js` | reguły pól, typografia PL, Word Replace; znaczniki `{b}{i}{u}{c=}{sz=}` i `[[ ]]` |
 | `source/web/ticker-model.js`, `ticker-items.js`, `color-picker.js` | model wiadomości tickera; edytor listy wiadomości i wybór koloru (Trio i Artist) |

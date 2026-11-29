@@ -468,7 +468,7 @@ fn handle_conn(mut stream: TcpStream, engine: Arc<Engine>, cfg: Arc<Config>) {
                 // kolejne nieudane próby z tego adresu odpowiadają coraz wolniej
                 std::thread::sleep(guard::note_failure(&req.peer));
             }
-            let resp = if login { Response::new(401, "text/html; charset=utf-8", LOGIN) } else { Response::err(code, msg) };
+            let resp = if login { Response::new(401, "text/html; charset=utf-8", LOGIN).header("Content-Security-Policy", static_files::PAGE_CSP) } else { Response::err(code, msg) };
             // (401 także przy ciasteczku wyjścia: przeglądarka ma się zalogować tokenem operatora albo kontem)
             resp.write_to(&mut stream).ok();
             return;
