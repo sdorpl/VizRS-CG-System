@@ -60,6 +60,8 @@ const panel = http.createServer((req, res) => {
     for (let i = 0; i < 100; i++) { try { if ((await fetch(B + '/health', { headers: { 'X-Token': TOKEN } })).ok) break; } catch { /* jeszcze nie */ } await sleep(100); }
     ok((await (await fetch(B + '/login/info')).json()).panel === false, 'przełącznik w panelu wyłączony: /login/info panel=false');
     browser = await chromium.launch();
+    // testy sprawdzają polskie napisy: przeglądarka po polsku (i18n.js wybiera język z przeglądarki, a CI ma en-US)
+    for (const k of ['newContext', 'newPage']) { const f = browser[k].bind(browser); browser[k] = (o = {}) => f({ locale: 'pl-PL', ...o }); }
     const p = await browser.newPage();
     await p.goto(B + '/trio');
     await p.waitForSelector('#tok input[name=token]');

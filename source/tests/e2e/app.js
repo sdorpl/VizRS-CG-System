@@ -8,6 +8,8 @@ const fs = require('fs');
 const http = require('http');
 const os = require('os');
 const path = require('path');
+// okna w teście po polsku (lang.rs: VIZRS_LANG wygrywa z językiem systemu, a CI ma en-US); dziedziczą je procesy potomne
+process.env.VIZRS_LANG = 'pl';
 
 function playwrightPath() {
   const dirs = [process.env.PLAYWRIGHT_DIR].filter(Boolean);
@@ -34,6 +36,8 @@ const url = (args.find((a) => a.startsWith('--app=')) || '').slice(6);
 (async () => {
   const { chromium } = require(${JSON.stringify(playwrightPath())});
   const b = await chromium.launch();
+  // testy sprawdzają polskie napisy: przeglądarka po polsku (i18n.js wybiera język z przeglądarki, a CI ma en-US)
+  for (const k of ['newContext', 'newPage']) { const f = b[k].bind(b); b[k] = (o = {}) => f({ locale: 'pl-PL', ...o }); }
   const p = await b.newPage();
   const errs = [];
   p.on('pageerror', (e) => errs.push(e.message));

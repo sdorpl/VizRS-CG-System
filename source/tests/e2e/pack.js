@@ -60,6 +60,10 @@ async function stop(s) {
     await A.api('/api/pages', { method: 'POST', body: JSON.stringify({ scene: s.id, number: 4321, name: 'strona paczki', values: { tytul: 'Ala ma kota' } }) });
 
     browser = await chromium.launch();
+
+    // testy sprawdzają polskie napisy: przeglądarka po polsku (i18n.js wybiera język z przeglądarki, a CI ma en-US)
+
+    for (const k of ['newContext', 'newPage']) { const f = browser[k].bind(browser); browser[k] = (o = {}) => f({ locale: 'pl-PL', ...o }); }
     const ctx = await browser.newContext({ viewport: { width: 1600, height: 950 }, acceptDownloads: true });
     const pg = await ctx.newPage();
     const errs = [];

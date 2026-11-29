@@ -36,6 +36,8 @@ const api = (p, o = {}) => fetch(B + p, o).then((r) => r.json());
     };
     await api('/api/scenes', { method: 'POST', body: JSON.stringify(scene) });
     browser = await chromium.launch();
+    // testy sprawdzają polskie napisy: przeglądarka po polsku (i18n.js wybiera język z przeglądarki, a CI ma en-US)
+    for (const k of ['newContext', 'newPage']) { const f = browser[k].bind(browser); browser[k] = (o = {}) => f({ locale: 'pl-PL', ...o }); }
     const ctx = await browser.newContext({ viewport: { width: 1700, height: 1000 } });
     const pg = await ctx.newPage();
     const errs = [];

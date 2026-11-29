@@ -44,6 +44,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     ok((await fetch(B + '/mobile.webmanifest')).status !== 200, 'dawny manifest /mobile nie jest podawany');
 
     browser = await chromium.launch();
+
+    // testy sprawdzają polskie napisy: przeglądarka po polsku (i18n.js wybiera język z przeglądarki, a CI ma en-US)
+
+    for (const k of ['newContext', 'newPage']) { const f = browser[k].bind(browser); browser[k] = (o = {}) => f({ locale: 'pl-PL', ...o }); }
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
     const errs = [];
     const p = await ctx.newPage();

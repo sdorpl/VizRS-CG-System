@@ -41,6 +41,10 @@ async function waitUp() {
     ok((await fetch(B + '/api/clear', { headers: { Origin: 'http://evil.example', 'X-Token': TOKEN } })).status === 403, 'obcy Origin → 403');
 
     browser = await chromium.launch();
+
+    // testy sprawdzają polskie napisy: przeglądarka po polsku (i18n.js wybiera język z przeglądarki, a CI ma en-US)
+
+    for (const k of ['newContext', 'newPage']) { const f = browser[k].bind(browser); browser[k] = (o = {}) => f({ locale: 'pl-PL', ...o }); }
     const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
     const errs = [];
     const page = async (url) => {
