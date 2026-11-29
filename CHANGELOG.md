@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- **VizRS Trio na macOS jako aplikacja (N4.5):** wydanie zawiera `VizRS-Trio-<wersja>-macos-arm64.dmg` z **VizRS Trio.app** (okno `vizrs-shell` i serwer `vizrs` w `Contents/MacOS`, ikona, `pl.vizrs.Trio`, macOS 11+) zamiast samego archiwum binarek; podpis ad hoc, bez Apple Developer ID i notaryzacji (Gatekeeper: „Otwórz mimo to”). Budowa `deploy/macos/build.sh`, test `deploy/macos/test-dmg.sh` – montuje obraz i uruchamia okno z paczki w CI (`shell-smoke`) i w wydaniu. Archiwum `.tar.gz` zostaje. DOKUMENTACJA §12.2.
+
 ## 26.11.14 (2026-11-29)
 
 - **Trio: przeładowanie strony nie zostawia blokady na 45 s.** Zwolnienie blokady edytowanej strony szło tylko sygnałem przy opuszczaniu strony (`sendBeacon` w `pagehide`), który przy przeładowaniu potrafił zginąć – strona zostawała zablokowana dla innych operatorów do wygaśnięcia. Teraz wczytane Trio na starcie zwalnia blokady stron swojego operatora (drugie okno z tą samą nazwą odzyska swoją przy odświeżeniu co 15 s). DOKUMENTACJA §9.8.

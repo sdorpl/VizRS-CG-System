@@ -1,6 +1,7 @@
-// Test dymny okna natywnego na prawdziwym systemie (CI: Windows z instalatora, macOS z budowy; lokalnie Linux pod xvfb-run):
+// Test dymny okna natywnego na prawdziwym systemie (CI: Windows z instalatora, macOS z budowy i z obrazu .dmg; lokalnie Linux pod xvfb-run):
 //   node tests/e2e/native-smoke.js <vizrs> <vizrs-shell> [--installed]
-// --installed: programy z instalatora (np. C:\Program Files\VizRS) uruchamiane jak skrót „VizRS Trio” – bez --data i --vizrs.
+// --installed: programy z instalatora (np. C:\Program Files\VizRS) albo z paczki macOS (VizRS Trio.app/Contents/MacOS)
+// uruchamiane jak skrót „VizRS Trio” – bez --data i --vizrs.
 // Sprawdza: okno Trio wstaje (WebView2 / WKWebView / WebKitGTK), łączy się z serwerem uruchomionym przez okno, most okna
 // (menu systemowe), okno pytania zamiast confirm(), czcionka systemu; Windows – dane WebView2 w %LOCALAPPDATA%\VizRS, nie obok programu.
 // Bez Playwright: wynik podaje skrypt --probe wykonany w oknie.
@@ -54,8 +55,11 @@ const health = (port) => new Promise((res) => {
     ok(fs.existsSync(BIN) && fs.existsSync(SHELL), 'programy istnieją', [BIN, SHELL]);
     const out = path.join(tmp, 'probe.json');
     const args = ['trio', '--port', String(PORT), '--probe', PROBE, '--probe-out', out];
-    // katalog danych: podany albo domyślny okna (Windows bez --data: %LOCALAPPDATA%\VizRS, jak skrót instalatora)
-    const data = INSTALLED ? (process.platform === 'win32' ? path.join(process.env.LOCALAPPDATA || '', 'VizRS') : null) : path.join(tmp, 'data');
+    // katalog danych: podany albo domyślny okna (Windows bez --data: %LOCALAPPDATA%\VizRS, jak skrót instalatora;
+    // macOS z paczki .app: ~/Library/Application Support/VizRS/data)
+    const installedData = process.platform === 'win32' ? path.join(process.env.LOCALAPPDATA || '', 'VizRS')
+      : process.platform === 'darwin' ? path.join(os.homedir(), 'Library/Application Support/VizRS/data') : null;
+    const data = INSTALLED ? installedData : path.join(tmp, 'data');
     if (!INSTALLED) args.push('--data', data, '--vizrs', BIN);
     const t0 = Date.now();
     // wyjście okna do pliku, nie do potoku: serwer uruchomiony przez okno mógłby odziedziczyć uchwyt potoku (Windows)

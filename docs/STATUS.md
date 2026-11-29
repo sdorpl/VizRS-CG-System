@@ -29,7 +29,8 @@
 | Krok A7 planu PLAN-artist-osobny (wydzielenie Artist do osobnego programu VizRS CG Artist 0.3.0 na Tauri 2; w `vizrs-shell` tylko Trio i wyjście, `/artist` jako zamrożony zapas w przeglądarce) | zrobione (2026-11-07) |
 | N4.2 zasobnik, N4.3 skróty globalne okna Trio | zrobione – wydanie 26.11.13 |
 | Instalator Windows (Inno Setup) | zrobione (2.0.20) |
-| N4.5 paczka macOS (`.app`/`.dmg`, podpis), N5 relay i kanały | opcjonalne – czekają na decyzję |
+| N4.5 paczka macOS `.app`/`.dmg` (`deploy/macos/`, test z obrazu w CI i wydaniu) | zrobione (niewydane); podpis Apple Developer ID i notaryzacja – brak certyfikatu (LUKI #19) |
+| N5 relay i kanały | opcjonalne – czeka na decyzję |
 
 ## Zrobione (wg planu)
 | Etap | Kroki | Gdzie |
@@ -48,7 +49,7 @@
 Wybierz z [LUKI.md](LUKI.md) pozycję o najwyższym priorytecie (G1 → G2 → G3). Otwarte plany (szczegóły w [plany/README.md](plany/README.md)):
 - renderer natywny – reszta N3/N4, pomiar na A1 (N0, PLAN-ampere A1/A3/A4), N5;
 - L5 – wskaźnik scen z ciągłym ruchem w Artist (LUKI #20, praca w VizRS CG Artist);
-- do decyzji: A5 (`.cgpack` w Ruście), T3 (usunięcie `/artist`, 3.0), A3/B5 ruchu belek, P5 przenoszenia, T5.2 tickera, N4.5/N5, GTK 4 (G0).
+- do decyzji: A5 (`.cgpack` w Ruście), T3 (usunięcie `/artist`, 3.0), A3/B5 ruchu belek, P5 przenoszenia, T5.2 tickera, N5, GTK 4 (G0).
 
 ## Blokery / uwagi
 - Binarki macOS/Windows buduje CI (`.github/workflows/ci.yml`); lokalnie przetestowano tylko Linux x86_64.

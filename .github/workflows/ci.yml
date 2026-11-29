@@ -252,3 +252,8 @@ jobs:
         run: |
           chmod +x source/target/release/vizrs source/target/release/vizrs-app source/shell/target/release/vizrs-shell
           node source/tests/e2e/native-smoke.js source/target/release/vizrs source/shell/target/release/vizrs-shell
+      - name: Obraz .dmg, okno z paczki VizRS Trio.app (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          deploy/macos/build.sh source/target/release/vizrs source/shell/target/release/vizrs-shell 0.0.0 dist
+          deploy/macos/test-dmg.sh

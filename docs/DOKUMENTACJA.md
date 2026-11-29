@@ -801,9 +801,11 @@ vizrs-shell connect         # najpierw okno „Połącz z serwerem”
 
 Wywołanie `vizrs-shell artist` oraz podanie pliku (`.cgpack`, `.vizrs.json`) kończą się komunikatem odsyłającym do VizRS CG Artist (na standardowym wyjściu błędów) i kodem wyjścia 2; tak samo każdy błąd argumentów.
 
+**macOS – paczka `VizRS-Trio-<wersja>-macos-arm64.dmg` (Apple Silicon, macOS 11+; od wydania po 26.11.14):** obraz z **VizRS Trio.app** i skrótem do Programów – przeciągnij aplikację do Programów. W `Contents/MacOS` są `vizrs-shell` (program paczki, identyfikator `pl.vizrs.Trio`) i `vizrs` (serwer uruchamiany przez okno), ikona w `Contents/Resources`. Paczka ma tylko podpis ad hoc, bez certyfikatu Apple Developer ID i notaryzacji: przy pierwszym uruchomieniu Gatekeeper blokuje program – Ustawienia systemowe → Prywatność i ochrona → „Otwórz mimo to” (albo `xattr -dr com.apple.quarantine "/Applications/VizRS Trio.app"`). Dane: `~/Library/Application Support/VizRS/data`, logi serwera: `~/Library/Logs/VizRS/serwer.log`. Budowa: `deploy/macos/build.sh vizrs vizrs-shell WERSJA [wyjście]` (na macOS: `codesign`, `hdiutil`); `deploy/macos/test-dmg.sh` montuje obraz, kopiuje aplikację i uruchamia test dymny okna z paczki (CI `shell-smoke` i wydanie). Archiwum `VizRS-<wersja>-macos-arm64.tar.gz` z samymi binarkami zostaje.
+
 | Opcja | Zmienna | Opis |
 |---|---|---|
-| `--data KAT` | `VIZRS_DATA` | katalog danych (domyślnie `./vizrs-data`, jeśli zawiera `show.json`; inaczej Linux `~/.local/share/vizrs`, Windows `%LOCALAPPDATA%\VizRS` – a gdy tam nie ma jeszcze show, a jest w `%APPDATA%\VizRS\vizrs-data` (skróty instalatora 2.0.20), to ten drugi; danych nic nie przenosi) |
+| `--data KAT` | `VIZRS_DATA` | katalog danych (domyślnie `./vizrs-data`, jeśli zawiera `show.json`; inaczej Linux `~/.local/share/vizrs`, macOS `~/Library/Application Support/VizRS/data`, Windows `%LOCALAPPDATA%\VizRS` – a gdy tam nie ma jeszcze show, a jest w `%APPDATA%\VizRS\vizrs-data` (skróty instalatora 2.0.20), to ten drugi; danych nic nie przenosi) |
 | `--port N` | `VIZRS_PORT` | port serwera uruchamianego przez okno (domyślnie 8088; gdy zajęty, np. przez serwer na innym katalogu danych – następny wolny, adres w Pomoc → O programie; port podany jawnie bez zmian) |
 | `--token T` | `VIZRS_TOKEN` | token serwera |
 | `--connect URL` | `VIZRS_CONNECT` | tylko okno, serwer zdalny |
