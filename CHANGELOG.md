@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- **Audyt zależności:** `.github/workflows/audit.yml` – `cargo audit` (RustSec) dla `source/`, `source/render/` i `source/shell/` co tydzień i przy zmianie zależności, osobno od CI i wydania. Okno natywne: `cookie` 0.18.3 (RUSTSEC-2026-0594) i `url` 2.5.9 (RUSTSEC-2026-0592).
+
 - **VizRS Trio na macOS jako aplikacja (N4.5):** wydanie zawiera `VizRS-Trio-<wersja>-macos-arm64.dmg` z **VizRS Trio.app** (okno `vizrs-shell` i serwer `vizrs` w `Contents/MacOS`, ikona, `pl.vizrs.Trio`, macOS 11+) zamiast samego archiwum binarek; podpis ad hoc, bez Apple Developer ID i notaryzacji (Gatekeeper: „Otwórz mimo to”). Budowa `deploy/macos/build.sh`, test `deploy/macos/test-dmg.sh` – montuje obraz i uruchamia okno z paczki w CI (`shell-smoke`) i w wydaniu. Archiwum `.tar.gz` zostaje. DOKUMENTACJA §12.2.
 
 ## 26.11.14 (2026-11-29)
