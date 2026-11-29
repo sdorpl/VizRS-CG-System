@@ -25,7 +25,7 @@ jobs:
       run:
         working-directory: source
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
@@ -34,7 +34,7 @@ jobs:
           workspaces: source
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Wektory tekstu, paczka .cgpack i ruch
@@ -47,7 +47,7 @@ jobs:
           ./target/release/vizrs --version
           bin=target/release/vizrs; [ -f "$bin.exe" ] && bin="$bin.exe"
           if command -v sha256sum >/dev/null; then sha256sum "$bin"; else shasum -a 256 "$bin"; fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: vizrs-${{ matrix.os }}
           path: |
@@ -60,7 +60,7 @@ jobs:
     # zasady pakietu VizRS: to repo jest źródłem; AGENTS.md = wyciąg z CLAUDE.md (tools/sync-zasady.sh)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 2   # tools/check-docs.sh porównuje CHANGELOG z HEAD~1
       - run: tools/sync-zasady.sh --check
@@ -74,13 +74,13 @@ jobs:
       run:
         working-directory: source
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: vizrs-ubuntu-latest
           path: source/target/release
       - run: chmod +x target/release/vizrs target/release/vizrs-app
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: npm install --no-save playwright@$PLAYWRIGHT_VERSION && npx playwright install --with-deps chromium
@@ -96,7 +96,7 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Budowa obrazu
         run: docker build --build-arg VIZRS_GIT_HASH=${GITHUB_SHA::7} -t vizrs:ci .
       - name: Test dymny kontenera
@@ -128,14 +128,14 @@ jobs:
       run:
         working-directory: source
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy, rustfmt
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: source/render
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: vizrs-ubuntu-latest
           path: source/target/release
@@ -143,13 +143,13 @@ jobs:
       - name: vizrs-render – formatowanie, clippy, testy, budowa
         working-directory: source/render
         run: cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test && cargo build --release
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: npm install --no-save playwright@$PLAYWRIGHT_VERSION && npx playwright install --with-deps chromium
       - name: Zgodność z Chromium
         run: PLAYWRIGHT_DIR=$PWD node tools/native-compare.js && PLAYWRIGHT_DIR=$PWD node tools/native-compare.js ../examples/archiwum/R7_NEWS.show.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: vizrs-render-linux
           path: source/render/target/release/vizrs-render
@@ -166,7 +166,7 @@ jobs:
       run:
         working-directory: source/shell
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
@@ -179,7 +179,7 @@ jobs:
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test
       - run: cargo build --release
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: vizrs-shell-${{ matrix.os }}
           path: |
@@ -198,20 +198,20 @@ jobs:
       WEBKIT_DISABLE_COMPOSITING_MODE: '1'
       WEBKIT_DISABLE_DMABUF_RENDERER: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/webkit-deps
         with:
           extra: xvfb hunspell-pl
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: vizrs-ubuntu-latest
           path: source/target/release
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: vizrs-shell-ubuntu-latest
           path: source/shell/target/release
       - run: chmod +x target/release/vizrs target/release/vizrs-app shell/target/release/vizrs-shell
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: npm install --no-save playwright@$PLAYWRIGHT_VERSION && npx playwright install --with-deps chromium
@@ -229,16 +229,16 @@ jobs:
         os: [windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: vizrs-${{ matrix.os }}
           path: source/target/release
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: vizrs-shell-${{ matrix.os }}
           path: source/shell/target/release
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Instalator, okno z instalacji, deinstalacja (Windows)
