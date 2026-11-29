@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- **Testy e2e:** sprzątanie katalogów danych serwerów z próby tokenu wyjścia i haka dopiero po wyjściu procesu (`ENOTEMPTY` w CI przy wydaniu 26.11.15).
+
 ## 26.11.15 (2026-11-29)
 
 - **CSP stron UI (LUKI #21).** Trio, `/output`, zamrożony `/artist`, strona startowa i ekran logowania wysyłają `Content-Security-Policy` ze `script-src 'self'` – bez skryptów inline i `eval`; skrypty inline przeniesione do `output.js`, `artist.js`, `login.js`, `index.js`, `native-class.js` (`/login.js` bez tokenu, jak ikony). Obrazy i wideo scen z dowolnego adresu, fonty Google i most okna natywnego działają jak dotąd; test `static_files` pilnuje, że strony nie mają skryptów inline. DOKUMENTACJA §12.

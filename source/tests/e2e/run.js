@@ -591,7 +591,7 @@ async function waitUp() {
       s2 = await fetch(`http://127.0.0.1:${p2}/api/state`).then((r) => r.json());
       ok(s2.layers.length === 0, 'OSC /vizrs/clear → antena czysta');
       ok(got.some((g) => g.event === 'offAir'), 'webhook: zdarzenie offAir dostarczone');
-      srv2.kill(); hook.close(); fs.rmSync(d2, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+      hook.close(); { const g = new Promise((r) => { if (srv2.exitCode !== null) r(); else srv2.once('exit', r); }); srv2.kill(); await Promise.race([g, sleep(5000)]); } fs.rmSync(d2, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
     }
 
     // --- token wyjścia (tylko odczyt): OBS widzi grafikę, ale nie steruje (osobna instancja) ---
@@ -613,7 +613,11 @@ async function waitUp() {
       await sleep(2200);
       ok(await out3.evaluate(() => document.body.innerText.includes('TOKEN WYJSCIA')), 'token wyjścia: Output pokazuje grafikę po TAKE operatora');
       ok(errs3.length === 0, 'token wyjścia: Output bez błędów i odmów (fonty, grafiki, zdarzenia)', errs3);
-      await ctx3.close(); srv3.kill(); fs.rmSync(d3, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+      await ctx3.close();
+      // katalog dopiero po wyjściu serwera (do 5 s) – inaczej ENOTEMPTY, gdy jeszcze dopisuje (CI 2026-11-29)
+      const gone3 = new Promise((r) => { if (srv3.exitCode !== null) r(); else srv3.once('exit', r); });
+      srv3.kill(); await Promise.race([gone3, sleep(5000)]);
+      fs.rmSync(d3, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
     }
 
     // --- ticker: edytor wiadomości w Trio, UPDATE na antenie bez restartu przewijania, /api/ticker ---
