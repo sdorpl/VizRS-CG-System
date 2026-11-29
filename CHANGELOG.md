@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+## 26.11.16 (2026-11-29)
+
 - **Okno Trio (`vizrs-shell`) na Tauri 2.13** (z 2.12.5; plan pakietu PLAN-gtk4 K0): `wry` 0.58, `gtk` 0.19, `glib` 0.22, `webkit2gtk` 3 (bezpośrednia zależność "2.0" → "3", bez zmian w kodzie). `cargo audit` bez ostrzeżenia *unsound* `glib` 0.18 (RUSTSEC-2024-0429) i bez `proc-macro-error`. `tauri-plugin-dialog` tymczasowo z gita (`[patch.crates-io]`, PR tauri-apps/plugins-workspace#3779 z `rfd` 0.18 – wydana wtyczka 2.8.4 ciągnie jeszcze `gtk` 0.18, z którym Tauri 2.13 się nie łączy; decyzja użytkownika 2026-11-29); po wydaniu wtyczki – powrót na crates.io.
 - **Testy e2e:** sprzątanie katalogów danych serwerów z próby tokenu wyjścia i haka dopiero po wyjściu procesu (`ENOTEMPTY` w CI przy wydaniu 26.11.15).
 
