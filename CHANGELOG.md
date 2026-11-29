@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+## 26.11.17 (2026-11-29)
+
 - **VizRS Trio jako `.rpm` (Fedora, openSUSE).** Wydanie zawiera `vizrs-<wersja>-1.x86_64.rpm` z tą samą zawartością co `.deb` (serwer `vizrs`, okno `vizrs-shell`, skrypt okna, wpisy w menu, ikona, wyłączona usługa `vizrs`; zależności `webkit2gtk4.1`, `gtk3`). Budowa `deploy/rpm/build.sh`; wydanie instaluje paczkę w kontenerze Fedory przez `dnf` i uruchamia programy z instalacji. Paczka dla VizRS AppManagera (instalacja systemowa przez dnf / zypper). DOKUMENTACJA §12.
 ## 26.11.16 (2026-11-29)
 
