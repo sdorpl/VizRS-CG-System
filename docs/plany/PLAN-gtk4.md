@@ -1,6 +1,6 @@
 # PLAN – okno natywne `vizrs-shell` na GTK 4
 
-Stan: **propozycja, kod nieruszony** (2026-11-01, gałąź `artist-next`). Dotyczy tylko Linuksa: Windows i macOS zostają na tao + wry.
+Stan: **zastąpiony** (2026-11-29) planem pakietu [PLAN-gtk4.md w sdorpl/VizRS](https://github.com/sdorpl/VizRS/blob/main/PLAN-gtk4.md) – ten opis sprzed przejścia `vizrs-shell` na Tauri 2 zostaje jako zapis historyczny. Pierwotnie: propozycja (2026-11-01, gałąź `artist-next`). Dotyczy tylko Linuksa: Windows i macOS zostają na tao + wry.
 
 ## Po co i kiedy warto
 

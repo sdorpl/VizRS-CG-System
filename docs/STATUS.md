@@ -49,7 +49,7 @@
 Wybierz z [LUKI.md](LUKI.md) pozycję o najwyższym priorytecie (G1 → G2 → G3). Otwarte plany (szczegóły w [plany/README.md](plany/README.md)):
 - renderer natywny – reszta N3/N4, pomiar na A1 (N0, PLAN-ampere A1/A3/A4), N5;
 - L5 – wskaźnik scen z ciągłym ruchem w Artist (LUKI #20, praca w VizRS CG Artist);
-- do decyzji: A5 (`.cgpack` w Ruście), T3 (usunięcie `/artist`, 3.0), A3/B5 ruchu belek, P5 przenoszenia, T5.2 tickera, N5, GTK 4 (G0).
+- do decyzji: A5 (`.cgpack` w Ruście), T3 (usunięcie `/artist`, 3.0), A3/B5 ruchu belek, P5 przenoszenia, T5.2 tickera, N5; GTK 4 – plan pakietu PLAN-gtk4.md w sdorpl/VizRS (najpierw K0: Tauri 2.13).
 
 ## Blokery / uwagi
 - Binarki macOS/Windows buduje CI (`.github/workflows/ci.yml`); lokalnie przetestowano tylko Linux x86_64.
