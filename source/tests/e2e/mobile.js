@@ -312,7 +312,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     ok(true, 'po powrocie serwera wczytuje dane');
     ok(errs.length === 0, 'telefon: brak błędów JS', errs);
 
-    // stanowisko: wąskie okno przechodzi w układ telefonu i wraca (jak panel VizRS Live)
+    // stanowisko: wąskie okno przechodzi w układ telefonu i wraca (jak panel VizRS CG Playout)
     const d = await browser.newContext({ viewport: { width: 1600, height: 900 } });
     const w = await d.newPage();
     const werrs = [];

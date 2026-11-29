@@ -14,7 +14,7 @@ export function $(s, r = document) { return r.querySelector(s); }
 export function $$(s, r = document) { return [...r.querySelectorAll(s)]; }
 export { html, esc };
 export const isNative = document.documentElement.classList.contains('native');
-/** Układ telefonu (jak w VizRS Live: wąski ekran ≤ 760 px albo dotykowy ekran położony poziomo). Ten sam warunek co w CSS. */
+/** Układ telefonu (jak w panelu VizRS CG Playout: wąski ekran ≤ 760 px albo dotykowy ekran położony poziomo). Ten sam warunek co w CSS. */
 export const PHONE = matchMedia('(max-width: 760px), (pointer: coarse) and (max-height: 560px)');
 export const phone = () => PHONE.matches;
 export const buzz = (p) => phone() && navigator.vibrate?.(p);

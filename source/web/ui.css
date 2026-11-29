@@ -1,5 +1,5 @@
 /* ui.css – style własne aplikacji Trio i Artist (VizRS CG System; kopia w VizRS CG Artist przez tools/sync-cg.sh).
-   Ładowany PO wspólnym rdzeniu vizrs-ui.css (tokeny, przyciski, pola, pigułki, tabele, okna – wygląd panelu VizRS Live);
+   Ładowany PO wspólnym rdzeniu vizrs-ui.css (tokeny, przyciski, pola, pigułki, tabele, okna – wygląd panelu VizRS CG Playout);
    tu tylko to, czego rdzeń nie ma albo co stanowisko robi inaczej. Kolory tylko przez zmienne z :root rdzenia.
    Zamrożony /artist i strona startowa używają ui-frozen.css (dawny wygląd). */
 

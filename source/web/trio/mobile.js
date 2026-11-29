@@ -7,7 +7,7 @@ import { syncPv, trySelect } from './pages.js';
 import { fitPv } from './preview.js';
 import { act, arm, busy } from './onair.js';
 
-// ------------------------------------------------------------ telefon i wąskie okno (dawne /mobile, układ jak w VizRS Live)
+// ------------------------------------------------------------ telefon i wąskie okno (dawne /mobile, układ jak w panelu VizRS CG Playout)
 /** Widok na telefonie: pages | edit | air | queue (na stanowisku widać wszystkie naraz). */
 export let view = 'pages';
 /** Monitor PGM; na telefonie tylko na widocznym widoku Antena i w 15 kl./s – wyjście w telefonie kosztuje baterię i transfer. */
@@ -56,7 +56,7 @@ export function renderTop() {
   $('#airN').textContent = n || '';
   $('#showName').textContent = show.name || '';
 }
-// szuflada narzędzi spod ☰ (jak menu VizRS Live na telefonie): zamyka ją dotknięcie obok, Esc i wykonana czynność
+// szuflada narzędzi spod ☰ (jak menu panelu VizRS CG Playout na telefonie): zamyka ją dotknięcie obok, Esc i wykonana czynność
 export function closeDrawer() {
   if (!document.body.classList.contains('nav-open')) return;
   document.body.classList.remove('nav-open'); $('#bMenu').setAttribute('aria-expanded', 'false');

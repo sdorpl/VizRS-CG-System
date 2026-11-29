@@ -2,7 +2,7 @@
 
 Stan: **P0–P4 wdrożone (2026-11-14)**, P5 odłożony (decyzje w §6). Dotyczy całego pakietu VizRS:
 VizRS CG System (serwer, Trio, zamrożony `/artist`), VizRS CG Artist (praca lokalna, praca na serwerze, wysyłka).
-VizRS Live i VizRS CG Playout nie czytają ani nie piszą `.cgpack` i nie zmieniają scen ani stron (sprawdzone w kodzie).
+VizRS CG Playout (sidecar i panel) nie czyta ani nie piszą `.cgpack` i nie zmieniają scen ani stron (sprawdzone w kodzie).
 
 ## 1. Stan obecny – kto, czym i jak przenosi
 
