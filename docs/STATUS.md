@@ -29,7 +29,7 @@
 | Krok A7 planu PLAN-artist-osobny (wydzielenie Artist do osobnego programu VizRS CG Artist 0.3.0 na Tauri 2; w `vizrs-shell` tylko Trio i wyjście, `/artist` jako zamrożony zapas w przeglądarce) | zrobione (2026-11-07) |
 | N4.2 zasobnik, N4.3 skróty globalne okna Trio | zrobione – wydanie 26.11.13 |
 | Instalator Windows (Inno Setup) | zrobione (2.0.20) |
-| N4.5 paczka macOS `.app`/`.dmg` (`deploy/macos/`, test z obrazu w CI i wydaniu) | zrobione (niewydane); podpis Apple Developer ID i notaryzacja – brak certyfikatu (LUKI #19) |
+| N4.5 paczka macOS `.app`/`.dmg` (`deploy/macos/`, test z obrazu w CI i wydaniu) | zrobione – wydanie 26.11.15; podpis Apple Developer ID i notaryzacja – brak certyfikatu (LUKI #19) |
 | N5 relay i kanały | opcjonalne – czeka na decyzję |
 
 ## Zrobione (wg planu)

@@ -6,7 +6,7 @@ Dokumenty projektowe: decyzje, etapy i ich uzasadnienie. Bieżący stan prac jes
 |---|---|---|
 | [PLAN-rozbudowy.md](PLAN-rozbudowy.md) | wdrożony (2.0.0) | etapy F0–F4, założenia wierności Viz Artist / Trio Z1–Z10 |
 | [PLAN-ticker.md](PLAN-ticker.md) | wdrożony (2.0.0), poza T5.2 | tickery (T1–T7) |
-| [PLAN-natywne-i-serwer.md](PLAN-natywne-i-serwer.md) | N0–N4.1 wdrożone (2.0.1), N4.2–N4.3 w 26.11.13, N4.5 (`.dmg`) zrobione (niewydane); N4.4, N5 czekają | okna aplikacji, okno natywne `vizrs-shell`, VPS/Docker |
+| [PLAN-natywne-i-serwer.md](PLAN-natywne-i-serwer.md) | N0–N4.1 wdrożone (2.0.1), N4.2–N4.3 w 26.11.13, N4.5 (`.dmg`) w 26.11.15; N4.4, N5 czekają | okna aplikacji, okno natywne `vizrs-shell`, VPS/Docker |
 | [PLAN-gtk4.md](PLAN-gtk4.md) | zastąpiony planem pakietu [PLAN-gtk4.md w sdorpl/VizRS](https://github.com/sdorpl/VizRS/blob/main/PLAN-gtk4.md) (K0–K5, 2026-11-29) – zapis historyczny | przebudowa okna natywnego na Linuksie na GTK 4 i WebKitGTK 6.0 |
 | [PLAN-kanal.md](PLAN-kanal.md) | realizacja w ffplayout porzucona (2026-10-24, repo archiwalne); kanał: VizRS CG Playout (ErsatzTV) | VizRS Playout – branding kanału sterowany harmonogramem (Viz Multichannel) |
 | [PLAN-native.md](PLAN-native.md) | N1, N2 zrobione; N3/N4 częściowo (26.11.13: ruch 2D, WebP); dalej reszta N3/N4, pomiar na A1, N5 | renderer natywny `vizrs-render` dla playoutu kanału bez GPU: sceny rysowane bez Chromium, braki do Chromium |

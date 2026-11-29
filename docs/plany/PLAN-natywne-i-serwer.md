@@ -1,6 +1,6 @@
 # PLAN: VizRS w oknie systemowym (Artist, Trio) i jako serwer bez GUI (VPS, Docker)
 
-> Status: **N0–N3 i N4.1 (okno natywne `vizrs-shell`) wdrożone** (wydanie 2.0.1, 2026-10-22, gałąź `main`); N4.2 (zasobnik) i N4.3 (skróty globalne) wdrożone w oknie Trio w 26.11.13 (`source/shell/src/tray.rs`, `VIZRS_GLOBAL_KEYS`; na Waylandzie bez skrótów globalnych); N4.5 – paczka macOS `VizRS Trio.app` w `.dmg` (`deploy/macos/`, podpis ad hoc) zrobiona po 26.11.14 (niewydana); podpis Apple Developer ID i notaryzacja – brak certyfikatu (LUKI #19). N4.4 i N5 czekają na decyzję (LUKI #17–#18). Stan: [docs/STATUS.md](../STATUS.md).
+> Status: **N0–N3 i N4.1 (okno natywne `vizrs-shell`) wdrożone** (wydanie 2.0.1, 2026-10-22, gałąź `main`); N4.2 (zasobnik) i N4.3 (skróty globalne) wdrożone w oknie Trio w 26.11.13 (`source/shell/src/tray.rs`, `VIZRS_GLOBAL_KEYS`; na Waylandzie bez skrótów globalnych); N4.5 – paczka macOS `VizRS Trio.app` w `.dmg` (`deploy/macos/`, podpis ad hoc) wydana w 26.11.15; podpis Apple Developer ID i notaryzacja – brak certyfikatu (LUKI #19). N4.4 i N5 czekają na decyzję (LUKI #17–#18). Stan: [docs/STATUS.md](../STATUS.md).
 
 ### Realizacja i odstępstwa od planu
 - Decyzje z §9 przyjęte wg rekomendacji: wariant A (Chromium `--app`, zero zależności), najpierw serwer (N0–N2), potem okna (N3), obraz `scratch`, Caddy w compose, dwie role tokenów (operator / wyjście), kanał = kontener.
