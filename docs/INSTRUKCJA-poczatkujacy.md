@@ -43,6 +43,8 @@ Możesz też otworzyć strony w zwykłej przeglądarce:
 
 Za pierwszym razem startuje przykładowy zestaw **INFO24** (belki, ticker, zegar, NA ŻYWO…).
 
+**Język interfejsu:** w przeglądarce język przełączysz w menu Trio (**☰**) na liście języków, a w oknie natywnym Trio – w menu **Widok → Język** (pozycja „Auto” dopasowuje język do przeglądarki lub systemu).
+
 ## 2. Pierwsza grafika na antenie (5 minut, Trio)
 
 1. Otwórz **Trio**. Na liście **Strony** kliknij *1001* (albo wpisz `1001` i Enter).

@@ -2,6 +2,9 @@
 
 ## Niewydane
 
+- **Wielojęzyczny interfejs (sdorpl/VizRS PLAN-i18n I1–I3).** Trio, strona startowa, ekran logowania i zamrożony `/artist` są po polsku albo po angielsku: język wykrywa się z przeglądarki (pierwszy z jej języków, który jest; inny – angielski), a lista w menu Trio (☰) pozwala wybrać „Auto”, „Polski” albo „English”; `?lang=<kod>` w adresie (`?lang=auto` kasuje wybór). Okno Trio (`vizrs-shell`): menu **Widok → Język · Language**, zasobnik, okno połączenia, okna błędów i menu kontekstowe strony w języku okna (język systemu, wybór zapisany w pliku `lang` katalogu konfiguracji pakietu, `VIZRS_LANG`). Polski zostaje językiem źródłowym – po polsku nic się nie zmienia; nazwy stron, szablonów, playlist i show nie są tłumaczone; `/output` bez zmian. Nowy język = słownik `i18n-<kod>.js`. Wspólne pliki pakietu: `source/web/i18n.js`, `source/shell/src/lang.rs`, `source/tools/i18n-extract.mjs` (kopie w VizRS CG Artist i VizRS CG Playout); słownik `source/web/i18n-en.js`; bramka `source/tools/i18n-check.sh` i test `source/tests/i18n.mjs` w CI. `/i18n.js` i `/i18n-<kod>.js` dostępne bez logowania (ekran logowania); pamięć podręczna Trio `vizrs-trio-5`.
+- **Zasady pakietu (Z11):** UI jest wielojęzyczne – nowy tekst UI wchodzi z przekładem w każdym słowniku `i18n-<kod>.js`.
+
 ## 26.11.17 (2026-11-29)
 
 - **VizRS Trio jako `.rpm` (Fedora, openSUSE).** Wydanie zawiera `vizrs-<wersja>-1.x86_64.rpm` z tą samą zawartością co `.deb` (serwer `vizrs`, okno `vizrs-shell`, skrypt okna, wpisy w menu, ikona, wyłączona usługa `vizrs`; zależności `webkit2gtk4.1`, `gtk3`). Budowa `deploy/rpm/build.sh`; wydanie instaluje paczkę w kontenerze Fedory przez `dnf` i uruchamia programy z instalacji. Paczka dla VizRS AppManagera (instalacja systemowa przez dnf / zypper). DOKUMENTACJA §12.

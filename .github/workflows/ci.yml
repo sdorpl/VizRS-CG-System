@@ -40,6 +40,9 @@ jobs:
       - name: Wektory tekstu, paczka .cgpack i ruch
         shell: bash
         run: node tests/vectors/run.js && node tests/cgpack.mjs && node tests/motion.js
+      - name: Języki interfejsu (rdzeń i słowniki)
+        shell: bash
+        run: node tests/i18n.mjs && sh tools/i18n-check.sh
       - run: cargo build --release
       - name: Wersja i suma kontrolna
         shell: bash

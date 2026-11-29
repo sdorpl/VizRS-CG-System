@@ -4,13 +4,41 @@ use super::*;
 
 pub(crate) fn monitor_label(i: usize, m: &Monitor) -> String {
     let s = m.size();
-    format!("Monitor {}: {} ({}×{})", i + 1, m.name().cloned().unwrap_or_default(), s.width, s.height)
+    lang::tf("Monitor {n}: {name} ({w}×{h})", &[("n", &(i + 1).to_string()), ("name", &m.name().cloned().unwrap_or_default()), ("w", &s.width.to_string()), ("h", &s.height.to_string())])
+}
+
+/// Podmenu „Język”: Auto (język systemu) i języki okna; zaznaczony bieżący wybór (lang.rs).
+pub(crate) fn lang_menu(app: &AppHandle) -> tauri::Result<Submenu<tauri::Wry>> {
+    let auto = lang::is_auto();
+    let mut items = vec![CheckMenuItem::with_id(app, "lang:auto", format!("Auto · {}", lang::name(lang::detected())), true, auto, None::<&str>)?];
+    for l in lang::langs() {
+        items.push(CheckMenuItem::with_id(app, format!("lang:{l}"), lang::name(l), true, !auto && lang::code() == l, None::<&str>)?);
+    }
+    let refs: Vec<&dyn tauri::menu::IsMenuItem<tauri::Wry>> = items.iter().map(|i| i as &dyn tauri::menu::IsMenuItem<tauri::Wry>).collect();
+    Submenu::with_items(app, format!("{} · Language", lang::t("Język")), true, &refs)
+}
+
+/// Wybór w menu „Język”: zapis, nowe menu okna i zasobnika, strony w nowym języku (strona z niezapisanymi zmianami
+/// pyta sama – `beforeunload`).
+pub(crate) fn choose_lang(app: &AppHandle, choice: &str) {
+    if let Err(e) = lang::choose(choice) {
+        return error(app, &e);
+    }
+    let monitors = app.available_monitors().unwrap_or_default();
+    if let Ok(m) = build_menu(app, &monitors) {
+        let _ = app.set_menu(m);
+    }
+    tray::relabel(app);
+    let v = if lang::is_auto() { "auto" } else { lang::code() };
+    for w in app.webview_windows().values() {
+        let _ = w.eval(format!("window.VizRSI18n ? window.VizRSI18n.set({}) : location.reload()", Value::from(v)));
+    }
 }
 
 pub(crate) fn build_menu(app: &AppHandle, monitors: &[Monitor]) -> tauri::Result<Menu<tauri::Wry>> {
     type Item = dyn tauri::menu::IsMenuItem<tauri::Wry>;
     let mac = cfg!(target_os = "macos");
-    let item = |id: &str, label: &str, accel: Option<&str>| MenuItem::with_id(app, id, label, true, accel);
+    let item = |id: &str, label: &str, accel: Option<&str>| MenuItem::with_id(app, id, lang::t(label), true, accel);
     let sep = || PredefinedMenuItem::separator(app);
     // Windows zamyka program Alt+F4 (system); Ctrl+Q to zwyczaj Linuksa, Cmd+Q – macOS
     let quit = item("quit", if mac { "Zakończ VizRS" } else { "Zakończ" }, if cfg!(target_os = "windows") { None } else { Some("CmdOrCtrl+Q") })?;
@@ -30,8 +58,9 @@ pub(crate) fn build_menu(app: &AppHandle, monitors: &[Monitor]) -> tauri::Result
     let zout = item("zoom-out", "Pomniejsz", Some("CmdOrCtrl+-"))?;
     let z0 = item("zoom-reset", "Rozmiar 100%", Some("CmdOrCtrl+0"))?;
     let dev = item("devtools", "Narzędzia deweloperskie", Some("CmdOrCtrl+Shift+I"))?;
-    let (s4, s5) = (sep()?, sep()?);
-    let view: Vec<&Item> = vec![&reload, &full, &s4, &zin, &zout, &z0, &s5, &dev];
+    let (s4, s5, s5b) = (sep()?, sep()?, sep()?);
+    let language = lang_menu(app)?;
+    let view: Vec<&Item> = vec![&reload, &full, &s4, &zin, &zout, &z0, &s5, &language, &s5b, &dev];
 
     let obs = item("obs", "Adres dla OBS…", None)?;
     let screens: Vec<MenuItem<tauri::Wry>> = monitors.iter().enumerate().map(|(i, m)| item(&format!("screen:{i}"), &monitor_label(i, m), None)).collect::<tauri::Result<_>>()?;
@@ -54,12 +83,12 @@ pub(crate) fn build_menu(app: &AppHandle, monitors: &[Monitor]) -> tauri::Result
         help.extend([&s10 as &Item, &about]);
     }
 
-    let help_menu = Submenu::with_items(app, "Pomo&c", true, &help)?;
+    let help_menu = Submenu::with_items(app, lang::t("Pomo&c"), true, &help)?;
     #[allow(unused_mut)]
     let mut subs = vec![
-        Submenu::with_items(app, "&Plik", true, &file)?,
-        Submenu::with_items(app, "&Widok", true, &view)?,
-        Submenu::with_items(app, "W&yjście", true, &out)?,
+        Submenu::with_items(app, lang::t("&Plik"), true, &file)?,
+        Submenu::with_items(app, lang::t("&Widok"), true, &view)?,
+        Submenu::with_items(app, lang::t("W&yjście"), true, &out)?,
     ];
     // macOS: menu aplikacji, Edycja (bez niej Cmd+C/V/X/A/Z nie działają w polach WKWebView) i Okno
     #[cfg(target_os = "macos")]
@@ -71,11 +100,11 @@ pub(crate) fn build_menu(app: &AppHandle, monitors: &[Monitor]) -> tauri::Result
             &[
                 &about as &Item,
                 &PredefinedMenuItem::separator(app)?,
-                &PredefinedMenuItem::services(app, Some("Usługi"))?,
+                &PredefinedMenuItem::services(app, Some(lang::t("Usługi").as_str()))?,
                 &PredefinedMenuItem::separator(app)?,
-                &PredefinedMenuItem::hide(app, Some("Ukryj VizRS"))?,
-                &PredefinedMenuItem::hide_others(app, Some("Ukryj pozostałe"))?,
-                &PredefinedMenuItem::show_all(app, Some("Pokaż wszystko"))?,
+                &PredefinedMenuItem::hide(app, Some(lang::t("Ukryj VizRS").as_str()))?,
+                &PredefinedMenuItem::hide_others(app, Some(lang::t("Ukryj pozostałe").as_str()))?,
+                &PredefinedMenuItem::show_all(app, Some(lang::t("Pokaż wszystko").as_str()))?,
                 &PredefinedMenuItem::separator(app)?,
                 &quit,
             ],
@@ -85,16 +114,16 @@ pub(crate) fn build_menu(app: &AppHandle, monitors: &[Monitor]) -> tauri::Result
             "Edycja",
             true,
             &[
-                &PredefinedMenuItem::undo(app, Some("Cofnij"))? as &Item,
-                &PredefinedMenuItem::redo(app, Some("Ponów"))?,
+                &PredefinedMenuItem::undo(app, Some(lang::t("Cofnij").as_str()))? as &Item,
+                &PredefinedMenuItem::redo(app, Some(lang::t("Ponów").as_str()))?,
                 &PredefinedMenuItem::separator(app)?,
-                &PredefinedMenuItem::cut(app, Some("Wytnij"))?,
-                &PredefinedMenuItem::copy(app, Some("Kopiuj"))?,
-                &PredefinedMenuItem::paste(app, Some("Wklej"))?,
-                &PredefinedMenuItem::select_all(app, Some("Zaznacz wszystko"))?,
+                &PredefinedMenuItem::cut(app, Some(lang::t("Wytnij").as_str()))?,
+                &PredefinedMenuItem::copy(app, Some(lang::t("Kopiuj").as_str()))?,
+                &PredefinedMenuItem::paste(app, Some(lang::t("Wklej").as_str()))?,
+                &PredefinedMenuItem::select_all(app, Some(lang::t("Zaznacz wszystko").as_str()))?,
             ],
         )?;
-        let window_menu = Submenu::with_items(app, "Okno", true, &[&PredefinedMenuItem::minimize(app, Some("Zminimalizuj"))? as &Item, &PredefinedMenuItem::maximize(app, Some("Powiększ okno"))?])?;
+        let window_menu = Submenu::with_items(app, lang::t("Okno"), true, &[&PredefinedMenuItem::minimize(app, Some(lang::t("Zminimalizuj").as_str()))? as &Item, &PredefinedMenuItem::maximize(app, Some(lang::t("Powiększ okno").as_str()))?])?;
         window_menu.set_as_windows_menu_for_nsapp()?;
         help_menu.set_as_help_menu_for_nsapp()?;
         subs.insert(0, app_menu);
@@ -107,6 +136,9 @@ pub(crate) fn build_menu(app: &AppHandle, monitors: &[Monitor]) -> tauri::Result
 }
 
 pub(crate) fn on_menu(app: &AppHandle, id: &str) {
+    if let Some(l) = id.strip_prefix("lang:") {
+        return choose_lang(app, l);
+    }
     if let Some(a) = id.strip_prefix("tray:") {
         return tray::action(app, a);
     }
@@ -156,7 +188,7 @@ pub(crate) fn on_menu(app: &AppHandle, id: &str) {
                     let _ = w.set_focus();
                     let _ = w.eval("window.__vizrsCmd && window.__vizrsCmd('obs')");
                 }
-                None => error(app, "Adres dla OBS pokazuje okno Trio – otwórz je: Plik → Nowe okno Trio."),
+                None => error(app, &lang::t("Adres dla OBS pokazuje okno Trio – otwórz je: Plik → Nowe okno Trio.")),
             }
         }
         "close" => {
@@ -195,9 +227,14 @@ pub(crate) fn on_menu(app: &AppHandle, id: &str) {
         "about" => {
             let msg = {
                 let a = state(app);
-                format!("VizRS Trio – okno natywne (vizrs-shell {}, Tauri 2)\nSerwer: {}\n{}", env!("CARGO_PKG_VERSION"), a.base, a.server_note)
+                format!(
+                    "{}\n{}\n{}",
+                    lang::tf("VizRS Trio – okno natywne (vizrs-shell {v}, Tauri 2)", &[("v", env!("CARGO_PKG_VERSION"))]),
+                    lang::tf("Serwer: {server}", &[("server", &a.base)]),
+                    a.server_note
+                )
             };
-            app.dialog().message(msg).title("O programie").show(|_| {});
+            app.dialog().message(msg).title(lang::t("O programie")).show(|_| {});
         }
         _ => {}
     }

@@ -14,7 +14,7 @@ export let plId = null;
 export function setPlId(v) { plId = v; }
 const curPl = () => show.playlists.find((p) => p.id === plId);
 export function renderPlaylist() {
-  writeHtml($('#plSel'), orEmpty(show.playlists.map((p) => html`<option value="${p.id}" ${p.id === plId ? 'selected' : ''}>${esc(p.name)}</option>`), html`<option value="">(brak)</option>`));
+  writeHtml($('#plSel'), orEmpty(show.playlists.map((p) => html`<option translate="no" value="${p.id}" ${p.id === plId ? 'selected' : ''}>${esc(p.name)}</option>`), html`<option value="">(brak)</option>`));
   const pl = curPl();
   const running = state.carousel && state.carousel.playlist === plId;
   $('#plLoop').checked = pl ? pl.loop !== false : false;
@@ -25,7 +25,7 @@ export function renderPlaylist() {
     const p = pageById(it.page);
     return html`<div class="item ${running && state.carousel.index === i ? 'cur' : ''}" data-i="${i}">
       <span class="dim">${i + 1}</span>
-      <span><span style="font-family:var(--mono);color:var(--acc)">${p?.number ?? '?'}</span> ${esc(p?.name ?? '(usunięta)')}</span>
+      <span><span style="font-family:var(--mono);color:var(--acc)">${p?.number ?? '?'}</span> ${p ? html`<span translate="no">${p.name}</span>` : '(usunięta)'}</span>
       <input type="number" min="0.5" step="0.5" value="${it.duration ?? 5}" data-dur="${i}" title="czas trwania (s)">
       <span class="row" style="gap:2px"><button class="icon" data-mv="${i}" title="w górę">↑</button><button class="icon danger" data-rm="${i}" title="usuń">×</button></span></div>`;
   }), html`<div class="empty">Pusta. Zaznacz stronę i kliknij „＋ strona”.</div>`));
@@ -53,7 +53,7 @@ const rdRun = () => (state.rundowns || []).find((r) => r.id === rdId) || {};
 export function renderRundown() {
   show.rundowns ||= [];
   if (!rdId || !curRd()) rdId = show.rundowns[0]?.id || null;
-  writeHtml($('#rdSel'), orEmpty(show.rundowns.map((r) => html`<option value="${r.id}" ${r.id === rdId ? 'selected' : ''}>${esc(r.name)}</option>`), html`<option value="">(brak)</option>`));
+  writeHtml($('#rdSel'), orEmpty(show.rundowns.map((r) => html`<option translate="no" value="${r.id}" ${r.id === rdId ? 'selected' : ''}>${esc(r.name)}</option>`), html`<option value="">(brak)</option>`));
   const rd = curRd(), run = rdRun();
   $('#rdNext').disabled = !rd || !run.cursor;
   if (!rd) { setHtml($('#rd'), html`<div class="empty">Utwórz rundown ＋ i dodaj strony.</div>`); return; }
@@ -65,7 +65,7 @@ export function renderRundown() {
     return html`<div class="item ${cls}" data-iid="${esc(it.id)}" draggable="true">
       <span class="grip" title="Przeciągnij, by zmienić kolejność">☰</span><span class="st" style="color:${air ? 'var(--red)' : 'var(--green)'}">${mark}</span>
       <span style="font-family:var(--mono);color:var(--acc)">${p?.number ?? '?'}</span>
-      <span>${esc(p?.name ?? '(usunięta)')}</span>
+      ${p ? html`<span translate="no">${p.name}</span>` : html`<span>(usunięta)</span>`}
       <input class="note" data-note="${esc(it.id)}" value="${esc(it.note || '')}" placeholder="notatka">
       <span class="row" style="gap:2px"><button class="icon" data-rdcur="${esc(it.id)}" title="Ustaw jako następną">⏵</button><button class="icon danger" data-rdrm="${esc(it.id)}" title="Usuń z rundownu">×</button></span></div>`;
   }), html`<div class="empty">Pusty. Zaznacz stronę i kliknij „＋ strona”.</div>`));
@@ -105,7 +105,7 @@ const textToSteps = (t) => t.split('\n').map((l) => l.trim()).filter(Boolean).ma
 export function renderMacros() {
   show.macros ||= [];
   if (!mcId || !curMc()) mcId = show.macros[0]?.id || null;
-  writeHtml($('#mcSel'), orEmpty(show.macros.map((m) => html`<option value="${m.id}" ${m.id === mcId ? 'selected' : ''}>${esc(m.name)}</option>`), html`<option value="">(brak)</option>`));
+  writeHtml($('#mcSel'), orEmpty(show.macros.map((m) => html`<option translate="no" value="${m.id}" ${m.id === mcId ? 'selected' : ''}>${esc(m.name)}</option>`), html`<option value="">(brak)</option>`));
   const m = curMc();
   if (document.activeElement !== $('#mcText')) $('#mcText').value = m ? stepsToText(m) : '';
   $('#mcText').disabled = !m; $('#mcRun').disabled = !m; $('#mcSave').disabled = !m;

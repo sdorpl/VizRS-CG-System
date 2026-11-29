@@ -24,6 +24,7 @@ mod menu;
 mod window;
 mod tray;
 mod ipc;
+mod lang;
 
 use menu::*;
 use window::*;
@@ -36,7 +37,7 @@ use std::time::{Duration, Instant};
 
 use serde_json::Value;
 use tauri::ipc::CapabilityBuilder;
-use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
+use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::webview::{DownloadEvent, NewWindowResponse, PageLoadEvent};
 #[cfg(not(target_os = "linux"))]
 use tauri::window::Color;
@@ -79,12 +80,12 @@ impl Kind {
             Kind::Other | Kind::Connect => "inne",
         }
     }
-    fn title(self) -> &'static str {
+    fn title(self) -> String {
         match self {
-            Kind::Trio => "VizRS Trio",
-            Kind::Output => "VizRS Wyjście",
-            Kind::Other => "VizRS",
-            Kind::Connect => "VizRS – połącz z serwerem",
+            Kind::Trio => "VizRS Trio".into(),
+            Kind::Output => lang::t("VizRS Wyjście"),
+            Kind::Other => "VizRS".into(),
+            Kind::Connect => lang::t("VizRS – połącz z serwerem"),
         }
     }
     fn of_label(label: &str) -> Kind {
@@ -329,7 +330,8 @@ fn eval_in(app: &AppHandle, label: &str, js: &str) {
 
 fn error(app: &AppHandle, msg: &str) {
     eprintln!("{msg}");
-    app.dialog().message(msg.to_string()).title("VizRS").kind(MessageDialogKind::Error).show(|_| {});
+    // log po polsku, okno w języku okna (dokładny tekst albo wzorzec ze słownika)
+    app.dialog().message(lang::tr(msg)).title("VizRS").kind(MessageDialogKind::Error).show(|_| {});
 }
 
 // ------------------------------------------------------------------ start
@@ -343,6 +345,8 @@ fn main() {
             std::process::exit(2);
         }
     };
+    // język menu, zasobnika i okien dialogowych (te same słowniki co strony serwera; lang.rs)
+    lang::init(&[("en", include_str!("../../web/i18n-en.js"))]);
     // akceleracja WebKitGTK: zmienne środowiska przed startem GTK i przed powstaniem wątków (gpu.rs)
     let gpu_note = gpu::prepare(args.gpu_mode.as_deref());
     if !gpu_note.is_empty() {

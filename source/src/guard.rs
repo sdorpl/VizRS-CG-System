@@ -83,6 +83,15 @@ fn output_allowed(req: &Request) -> bool {
     }
 }
 
+/// Rdzeń języków interfejsu i słowniki (`/i18n.js`, `/i18n-<język>.js`) – ekran logowania też jest tłumaczony.
+fn is_i18n(path: &str) -> bool {
+    path == "/i18n.js"
+        || path
+            .strip_prefix("/i18n-")
+            .and_then(|r| r.strip_suffix(".js"))
+            .is_some_and(|l| (2..=3).contains(&l.len()) && l.bytes().all(|b| b.is_ascii_lowercase()))
+}
+
 /// Ekran logowania kontem panelu (`/login…`, `/logout`): bez tokenu, ale po kontroli obcych witryn.
 pub fn is_login_path(req: &Request) -> bool {
     matches!((req.method.as_str(), req.path.as_str()), ("GET", "/login/info") | ("POST", "/login") | ("POST", "/logout"))
@@ -111,8 +120,8 @@ pub fn check_with(req: &Request, tokens: &Tokens, session: bool) -> Verdict {
             return Verdict::Deny(403, "niedozwolony Origin");
         }
     }
-    // instalacja aplikacji i ekran logowania pobierają je bez ciasteczka; nie ma w nich danych
-    if req.method == "GET" && matches!(req.path.as_str(), "/trio.webmanifest" | "/trio-icon.svg" | "/trio-icon.png" | "/login.js") {
+    // instalacja aplikacji i ekran logowania (także w języku angielskim) pobierają je bez ciasteczka; nie ma w nich danych
+    if req.method == "GET" && (matches!(req.path.as_str(), "/trio.webmanifest" | "/trio-icon.svg" | "/trio-icon.png" | "/login.js") || is_i18n(&req.path)) {
         return Verdict::Allow;
     }
     if is_login_path(req) {
@@ -258,8 +267,11 @@ mod tests {
         let t = op("sekret-1");
         assert_eq!(code(check(&req("/api/state", &[], &[]), &t)), 401);
         assert_eq!(code(check(&req("/trio", &[], &[]), &t)), 401);
-        for p in ["/trio.webmanifest", "/trio-icon.svg", "/trio-icon.png", "/login.js"] {
+        for p in ["/trio.webmanifest", "/trio-icon.svg", "/trio-icon.png", "/login.js", "/i18n.js", "/i18n-en.js", "/i18n-uk.js"] {
             assert_eq!(code(check(&req(p, &[], &[]), &t)), 200, "{p}");
+        }
+        for p in ["/i18n-.js", "/i18n-EN.js", "/i18n-abcd.js", "/i18n-e/n.js", "/i18n.json"] {
+            assert_eq!(code(check(&req(p, &[], &[]), &t)), 401, "{p}");
         }
         assert_eq!(code(check(&req("/api/state", &[("authorization", "Bearer sekret-1")], &[]), &t)), 200);
         assert_eq!(code(check(&req("/api/state", &[("x-token", "zly")], &[]), &t)), 401);

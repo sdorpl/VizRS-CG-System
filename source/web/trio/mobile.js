@@ -42,7 +42,7 @@ export function applyLayout() {
 }
 export function renderBar() {
   const L = draft && onAirLayer(draft.id), ph = phone();
-  writeHtml($('#barName'), draft ? html`<span class="num">${draft.number}</span> ${draft.name}` : html`<span class="dim">Wybierz stronę</span>`);
+  writeHtml($('#barName'), draft ? html`<span class="num">${draft.number}</span> <span translate="no">${draft.name}</span>` : html`<span class="dim">Wybierz stronę</span>`);
   $('#barSt').textContent = L ? `● ON AIR ${L.stop + 1}/${Math.max(1, L.stops)}` : dirtyPage ? '✎ zmiany' : '';
   $('#barSt').className = L ? 'on' : '';
   // na stanowisku przyciski zostają czynne jak dotąd (skróty F1–F4), na telefonie pokazują, co ma sens

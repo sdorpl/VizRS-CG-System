@@ -14,7 +14,7 @@
 6. [Tekst](#6-tekst)
 7. [Ticker](#7-ticker)
 8. [Artist – projektowanie scen (VizRS CG Artist, zamrożony /artist)](#8-artist--projektowanie-scen)
-9. [Trio – playout](#9-trio--playout)
+9. [Trio – playout](#9-trio--playout) – w tym [9.10 Język interfejsu](#910-język-interfejsu)
 10. [Wyjście dla OBS i mikserów](#10-wyjście-dla-obs-i-mikserów)
 11. [Sterowanie zewnętrzne](#11-sterowanie-zewnętrzne)
 12. [Uruchamianie, opcje, bezpieczeństwo](#12-uruchamianie-opcje-bezpieczeństwo)
@@ -589,6 +589,16 @@ Widoki zmienia pasek zakładek albo przesunięcie palcem w bok. Pytania i menu s
 | Android, zwykłe HTTP | tylko skrót na ekranie | Chrome nie instaluje aplikacji bez HTTPS, skrót otwiera kartę przeglądarki |
 
 HTTPS musi mieć certyfikat zaufany przez telefon; certyfikat samopodpisany z ostrzeżeniem nie wystarczy. VizRS sam nie obsługuje TLS, więc potrzebne jest reverse proxy (§12, [RUNBOOK](RUNBOOK.md#vps-i-docker)). Manifest i ikony są dostępne bez tokenu, bo przeglądarka pobiera je bez ciasteczka. Service worker przechowuje wyłącznie pliki interfejsu i zawsze najpierw pyta serwer, więc po aktualizacji telefon dostaje nową wersję; bez sieci Trio startuje i pokazuje „brak połączenia”. W oknie natywnym (`vizrs-shell`) service workera nie ma. Aplikację zainstaloną dawniej z `/mobile` warto zainstalować od nowa (stara ikona dalej działa przez przekierowanie).
+
+### 9.10 Język interfejsu
+
+Interfejs Trio i pozostałych stron pakietu jest wielojęzyczny. Językiem źródłowym w kodzie i strukturze DOM jest polski, a przekład na inne języki (obecnie angielski) zapewnia słownik `i18n-<kod>.js`. Dodanie nowego języka sprowadza się do przygotowania słownika bez jakichkolwiek zmian w kodzie widoków. W językach innych niż polski teksty statyczne i dynamiczne w drzewie DOM tłumaczą się automatycznie, natomiast treść wprowadzana przez użytkownika (nazwy stron, szablonów, plików, kanałów oraz wartości pól) oznaczona jest atrybutem `translate="no"` i nie ulega tłumaczeniu.
+
+W przeglądarce język wybiera się z listy dostępnej w menu Trio (**☰**). Domyślna pozycja **Auto** dopasowuje interfejs do języka przeglądarki (`navigator.languages`), a ręczny wybór jest zapamiętywany w `localStorage` (`vizrs.lang`). Wybór języka można również wymusić parametrem w adresie URL, np. `?lang=en` (zapamiętywany na stałe; `?lang=auto` kasuje zapamiętany wybór i wraca do wykrywania automatycznego).
+
+W oknie natywnym Trio (`vizrs-shell`) lista w menu **☰** jest ukrywana, a język przełącza się w menu systemowym **Widok → Język · Language**. Okno przekazuje wybrany język wczytywanej stronie przez `?lang=`. Bieżący wybór okna jest zapisywany w pliku `lang` w katalogu konfiguracji pakietu (wspólnym dla wszystkich okien aplikacji pakietu VizRS) lub odczytywany ze zmiennej środowiskowej `VIZRS_LANG` (kod języka lub `auto`). W przypadku braku zapisanego wyboru okno automatycznie przyjmuje język systemu operacyjnego.
+
+Obsługa wielu języków obejmuje także stronę startową (`/`), ekran logowania oraz zamrożony edytor `/artist` (pliki `i18n.js` i słowników są serwowane bez konieczności logowania). Strona wyjścia dla mikserów i OBS (`/output`) oraz inne widoki emisyjne nie zawierają tekstów interfejsu użytkownika i nie ładują modułów tłumaczeń.
 
 ## 10. Wyjście dla OBS i mikserów
 

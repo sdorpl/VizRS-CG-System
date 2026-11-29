@@ -16,6 +16,7 @@ Co gdzie leży w repozytorium (wyjęte z `CLAUDE.md` 2026-11-28 – czytaj na ż
 | `source/src/bin/vizrs-app.rs` | uruchamianie okien bez konsoli (Windows) |
 | `source/render/` | `vizrs-render` – renderer natywny dla playoutu kanału (tiny-skia, rustybuzz): `stream` (klatki przez stdin/stdout), `frame`, `check`, `bench`, `bounds` (granice stron dla stref VizRS CG Playout), `thumb` (miniatury stron dla panelu VizRS CG Playout); osobny workspace z zależnościami (DOKUMENTACJA §10.1) |
 | `source/shell/` | `vizrs-shell` – okno natywne Trio i wyjścia na Tauri 2 (WebKitGTK / WebView2 / WKWebView): menu, „Zapisz jako”, pytanie przy zamknięciu, okno połączenia (`ui/connect.html`), jedna instancja, pisownia pl; `tauri.conf.json` + `tauri.bundle.json` (paczki z serwerem `vizrs` obok okna); bez Artist (`artist` odsyła do VizRS CG Artist); osobny workspace z zależnościami |
+| `source/shell/src/lang.rs` | język okna, źródło kopii w Artist i CG Playout |
 | `source/src/engine/` | silnik: typy i `Engine::new` (`mod.rs`); `onair.rs` (TAKE/CONTINUE/OUT/UPDATE/ARM, deploy, warstwy), `channels.rs` (anteny kanałów), `dock.rs`, `rundown.rs` (rundowny, makra, karuzela), `show.rs` (edycja show, presety, Word Replace), `persist.rs` (zapis atomowy, biblioteka show, kopie), `sse.rs` (subskrypcje, snapshoty), `locks.rs`, `diag.rs` (błędy scen, `/health`); testy w `tests.rs` |
 | `source/model/` | crate `vizrs-model` (bez zależności, plan Artist A1): `json.rs` (własny JSON), `validate.rs` (schemat i limity show: sceny, strony, playlisty, rundowny, makra, `fieldMeta`, presety, Word Replace), `ticker.rs` (zapis wiadomości tickera `KAT|treść`, komendy `TICKER`); serwer importuje je jako `crate::json` itd. (`use vizrs_model::…` w `main.rs`) |
 | `source/src/guard.rs` | tokeny (operator, wyjście tylko do odczytu), ochrona przed obcymi witrynami (CSRF), spowalnianie złych prób |
@@ -35,6 +36,8 @@ Co gdzie leży w repozytorium (wyjęte z `CLAUDE.md` 2026-11-28 – czytaj na ż
 | `source/web/output.html`, `output.js` | wyjście OBS (`?layers`, `?bus=preview`, `?mode=fill|key`, `?bg`, `?checker`) |
 | `source/web/index.html` (`index.js`), `login.html` (`login.js`), `native-class.js`, `ui.css`, `ui-frozen.css` | strona startowa; `ui.css` – style własne Trio i Artist (ładowane po `vizrs-ui.css`); `ui-frozen.css` – zamrożony dawny wygląd dla `/artist` i strony startowej |
 | `source/web/vizrs-ui.css` | wspólny rdzeń wyglądu rodziny VizRS (tokeny i kontrolki panelu VizRS CG Playout); źródło kopii w VizRS CG Playout (`panel/scripts/sync-ui.sh`) i VizRS CG Artist (`tools/sync-cg.sh`), obie sprawdzane w CI (`--check`) – zmieniaj tylko tutaj |
+| `source/web/i18n.js` | rdzeń języków, źródło kopii w Artist i CG Playout |
+| `source/web/i18n-en.js` | słownik angielski stron i okna Trio |
 | `source/web/text-model.js`, `richtext.js` | reguły pól, typografia PL, Word Replace; znaczniki `{b}{i}{u}{c=}{sz=}` i `[[ ]]` |
 | `source/web/ticker-model.js`, `ticker-items.js`, `color-picker.js` | model wiadomości tickera; edytor listy wiadomości i wybór koloru (Trio i Artist) |
 | `source/web/qr.js` | generator kodów QR offline |
@@ -43,7 +46,10 @@ Co gdzie leży w repozytorium (wyjęte z `CLAUDE.md` 2026-11-28 – czytaj na ż
 | `source/web/pack-ui.js` | okna paczki wspólne dla Trio i VizRS CG Artist: plan importu (`planDialog`), wybór stron do eksportu (`pickPages`) |
 | `source/web/demo_show.json` | show startowy (INFO24) |
 | `source/tests/` | `vectors/` (model tekstu; `cgpack-placer.json` – reguły plików paczki, wspólne z VizRS CG Artist), `cgpack.mjs` (reguły paczki), `e2e/` (Playwright), `golden/` (zrzuty wzorcowe) |
+| `source/tests/i18n.mjs` | test rdzenia |
 | `source/tools/` | narzędzia pakietów, galerii, filmów i zgodności (`build-packs.mjs`, `gallery.js`, `engines.js`, `video.js`…); pełna lista: DOKUMENTACJA §14 |
+| `source/tools/i18n-extract.mjs` | narzędzie słowników, źródło kopii |
+| `source/tools/i18n-check.sh` | bramka słowników |
 | `examples/` | paczki `INFO24.cgpack`, `R7_NEWS.cgpack` (budowa: `tools/build-packs.mjs`); `archiwum/` – źródłowe `.show.json` i `assets/` (używane przez testy) |
 | `deploy/`, `render.yaml` | systemd, launchd, Windows (NSSM), Docker compose + Caddy, nginx, Render.com, AppImage, `.deb` i `.rpm` (`deploy/rpm/`), paczka macOS `.app`/`.dmg` (`deploy/macos/`), skróty okien (Linux `.desktop`, Windows `.ps1`) |
 | `tools/check-docs.sh` | kontrola dokumentacji stanu (wspólna dla pakietu, kopiowana przez `sync-zasady.sh`): `CHANGELOG.md` niepusty, z „Niewydane” i nagłówkiem wersji z manifestu, bez utraconych wpisów wobec HEAD~1; data `docs/STATUS.md` nie starsza niż wydanie |

@@ -13,7 +13,7 @@ export function renderStatus() {
   renderLayerSel();
   if (!draft) { $('#estatus').textContent = ''; return; }
   const s = sceneOf(draft), L = onAirLayer(draft.id);
-  const st = s ? html`szablon <b>${esc(s.name)}</b> · stopów: ${(s.stops || []).length}` : '';
+  const st = s ? html`szablon <b translate="no">${esc(s.name)}</b> · stopów: ${(s.stops || []).length}` : '';
   writeHtml($('#estatus'), html`${lockedBy ? html`<b style="color:#ff9a3d">🔒 edytuje ${lockedBy}</b> · ` : ''}${L ? html`<b class="on">● ON AIR</b> (stop ${L.stop + 1}/${Math.max(1, L.stops)}) · ` : ''}${st}`);
 }
 // ---- warstwa szablonu strony: zmiana także na antenie, bez ponownej animacji

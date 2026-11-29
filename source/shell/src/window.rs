@@ -7,10 +7,11 @@ use super::*;
 pub(crate) const BACKGROUND: Color = Color(0x0e, 0x10, 0x15, 0xff);
 
 /// Most strony: `window.__vizrsPost(tekst)` → komenda `ipc` (`window.ipc` należy w Tauri do Tauri).
-/// `menu: true` – strona Trio prosi o systemowe menu pod prawym przyciskiem.
+/// `menu: true` – strona Trio prosi o systemowe menu pod prawym przyciskiem; `lang: true` – język wybiera menu okna
+/// (strona chowa swoją listę wyboru, i18n.js).
 pub(crate) const IPC_SHIM: &str = r#"(() => {
   window.__vizrsPost = (m) => { window.__TAURI_INTERNALS__.invoke('ipc', { body: String(m) }).catch((e) => console.error('ipc', e)); };
-  window.__vizrsShell = { version: '__VERSION__', menu: true, os: '__OS__' };
+  window.__vizrsShell = { version: '__VERSION__', menu: true, os: '__OS__', lang: true };
 })();"#;
 
 pub(crate) fn script() -> String {
@@ -111,6 +112,8 @@ pub(crate) fn reload_after_crash(app: &AppHandle, w: &WebviewWindow, kind: Kind,
 
 /// Okno strony serwera; `monitor` – pełnoekranowe wyjście na wskazanym monitorze (bez menu i zapamiętywania).
 pub(crate) fn open_window(app: &AppHandle, kind: Kind, url: String, monitor: Option<Monitor>) {
+    // język strony = język okna (menu Widok → Język; lang.rs)
+    let url = lang::with_lang(&url);
     let parsed = match url.parse() {
         Ok(u) => u,
         Err(_) => return error(app, &format!("zły adres strony: {url}")),
@@ -252,7 +255,7 @@ pub(crate) fn open_connect_with(app: &AppHandle, propose: Option<(String, Option
         .maximizable(false)
         .minimizable(parent.is_none())
         .center()
-        .initialization_script(format!("{}\n{data}", script()))
+        .initialization_script(format!("{}\n{data}\n{}", script(), lang::page_script(include_str!("../../web/i18n.js"))))
         .on_page_load(|w, p| {
             if p.event() == PageLoadEvent::Finished {
                 page_loaded(w.app_handle(), w.label());

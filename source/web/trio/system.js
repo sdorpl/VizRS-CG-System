@@ -55,7 +55,7 @@ async function openSys() {
 let shows = { active: '', shows: [] };
 export async function loadShows() {
   shows = await api('GET', '/api/shows').catch(() => shows);
-  writeHtml($('#showSel'), shows.shows.map((s) => html`<option value="${esc(s.id)}"${s.id === shows.active ? ' selected' : ''}>${esc(s.id === shows.active ? show.name || s.name : s.name)}</option>`));
+  writeHtml($('#showSel'), shows.shows.map((s) => html`<option translate="no" value="${esc(s.id)}"${s.id === shows.active ? ' selected' : ''}>${esc(s.id === shows.active ? show.name || s.name : s.name)}</option>`));
 }
 // paczka .cgpack – te same zasady co w VizRS CG Artist (cgpack.planImport + importPack): najpierw plan (sceny w innej wersji
 // albo o zajętej nazwie – decyduje operator), pliki bez duplikatów i bez nadpisywania, strony z numerem, nowym albo przesuniętym;
@@ -69,7 +69,8 @@ let connected = true;
 export function setConnected(v) { connected = v; }
 const winTitle = () => {
   const n = state.layers.length;
-  return `${dirtyPage ? '● ' : ''}VizRS Trio${connected ? '' : ' – ⚠ BRAK POŁĄCZENIA'}${n ? ` – NA ANTENIE (${n})` : ''}`;
+  const t = window.VizRSI18n ? window.VizRSI18n.t : (s) => s;
+  return `${dirtyPage ? '● ' : ''}VizRS Trio${connected ? '' : ' – ⚠ ' + t('BRAK POŁĄCZENIA')}${n ? ` – ${t('NA ANTENIE')} (${n})` : ''}`;
 };
 
 /** Zdarzenia i stan początkowy; woła main.js, moduły w kolejności dawnego skryptu. */

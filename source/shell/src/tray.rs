@@ -14,7 +14,7 @@ use super::*;
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 
-/// (akcja, opis w menu, domyślny skrót)
+/// (akcja, opis w menu – przekład `lang::t` przy budowie menu, w słowniku: i18n-extract `t("…")` niżej, domyślny skrót)
 pub(crate) const ACTIONS: [(&str, &str, &str); 6] = [
     ("take", "TAKE wybranej strony", "CommandOrControl+Alt+F1"),
     ("cont", "CONTINUE", "CommandOrControl+Alt+F2"),
@@ -74,20 +74,32 @@ pub(crate) fn action(app: &AppHandle, what: &str) {
     }
 }
 
+/// Menu zasobnika w bieżącym języku okna (lang.rs).
+fn tray_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
+    let mut items: Vec<MenuItem<tauri::Wry>> = Vec::new();
+    for (id, label, _) in ACTIONS.iter().rev().take(1).chain(ACTIONS.iter().take(5)) {
+        items.push(MenuItem::with_id(app, format!("tray:{id}"), lang::t(label), true, None::<&str>)?);
+    }
+    let connect = MenuItem::with_id(app, "connect", lang::t("Połącz z serwerem…"), true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", lang::t("Zakończ"), true, None::<&str>)?;
+    let (s1, s2) = (PredefinedMenuItem::separator(app)?, PredefinedMenuItem::separator(app)?);
+    let mut refs: Vec<&dyn tauri::menu::IsMenuItem<tauri::Wry>> = vec![&items[0], &s1];
+    refs.extend(items[1..].iter().map(|i| i as &dyn tauri::menu::IsMenuItem<tauri::Wry>));
+    refs.extend([&s2 as &dyn tauri::menu::IsMenuItem<tauri::Wry>, &connect, &quit]);
+    Menu::with_items(app, &refs)
+}
+
+/// Zmiana języka okna: nowe menu zasobnika.
+pub(crate) fn relabel(app: &AppHandle) {
+    if let (Some(t), Ok(m)) = (app.tray_by_id("vizrs-trio"), tray_menu(app)) {
+        let _ = t.set_menu(Some(m));
+    }
+}
+
 /// Ikona w zasobniku. Błąd (np. Linux bez obsługi zasobnika) – komunikat na wyjściu błędów, okno działa dalej.
 pub(crate) fn setup_tray(app: &AppHandle) {
     let build = || -> tauri::Result<()> {
-        let mut items: Vec<MenuItem<tauri::Wry>> = Vec::new();
-        for (id, label, _) in ACTIONS.iter().rev().take(1).chain(ACTIONS.iter().take(5)) {
-            items.push(MenuItem::with_id(app, format!("tray:{id}"), *label, true, None::<&str>)?);
-        }
-        let connect = MenuItem::with_id(app, "connect", "Połącz z serwerem…", true, None::<&str>)?;
-        let quit = MenuItem::with_id(app, "quit", "Zakończ", true, None::<&str>)?;
-        let (s1, s2) = (PredefinedMenuItem::separator(app)?, PredefinedMenuItem::separator(app)?);
-        let mut refs: Vec<&dyn tauri::menu::IsMenuItem<tauri::Wry>> = vec![&items[0], &s1];
-        refs.extend(items[1..].iter().map(|i| i as &dyn tauri::menu::IsMenuItem<tauri::Wry>));
-        refs.extend([&s2 as &dyn tauri::menu::IsMenuItem<tauri::Wry>, &connect, &quit]);
-        let menu = Menu::with_items(app, &refs)?;
+        let menu = tray_menu(app)?;
         let mut b = TrayIconBuilder::with_id("vizrs-trio").menu(&menu).show_menu_on_left_click(false).tooltip("VizRS Trio");
         if let Some(icon) = app.default_window_icon() {
             b = b.icon(icon.clone());

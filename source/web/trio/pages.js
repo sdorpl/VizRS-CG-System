@@ -18,7 +18,7 @@ export function renderPages() {
     const L = onAirLayer(p.id), s = sceneOf(p);
     return html`<div class="item ${p.id === selId ? 'sel' : ''}" data-id="${p.id}" title="warstwa: ${s?.layer || 'main'}">
       <span class="dot ${L ? 'on' : ''}"></span><span class="num">${p.number}</span>
-      <span><div>${p.name}${otherLocks().find((l) => l.id === p.id) ? html` <span class="pend" title="Edytuje: ${otherLocks().find((l) => l.id === p.id).who}">🔒 ${otherLocks().find((l) => l.id === p.id).who}</span>` : ''}</div><div class="tpl">${s?.name || '⚠ brak szablonu'}</div></span>
+      <span><div><span translate="no">${p.name}</span>${otherLocks().find((l) => l.id === p.id) ? html` <span class="pend" title="Edytuje: ${otherLocks().find((l) => l.id === p.id).who}">🔒 ${otherLocks().find((l) => l.id === p.id).who}</span>` : ''}</div><div class="tpl">${s ? html`<span translate="no">${s.name}</span>` : '⚠ brak szablonu'}</div></span>
       <span class="pill">${s?.layer || 'main'}</span></div>`;
   }), html`<div class="empty">Brak stron. Kliknij ＋ przy szablonie poniżej.</div>`));
   $('#pcount').textContent = `${show.pages.length} stron`;
@@ -26,7 +26,7 @@ export function renderPages() {
 export function renderTemplates() {
   writeHtml($('#tpls'), orEmpty(show.scenes.map((s) => {
     const n = listFields(s).length;
-    return html`<div class="item" data-tpl="${s.id}"><span><b>${s.name}</b> <span class="dim" style="font-size:11px">· ${s.layer || 'main'} · ${n} pól</span></span><button class="icon" data-newpage="${s.id}" title="Nowa strona z tego szablonu">＋</button></div>`;
+    return html`<div class="item" data-tpl="${s.id}"><span><b translate="no">${s.name}</b> <span class="dim" style="font-size:11px">· ${s.layer || 'main'} · ${n} pól</span></span><button class="icon" data-newpage="${s.id}" title="Nowa strona z tego szablonu">＋</button></div>`;
   }), html`<div class="empty">Brak scen – utwórz je w Artist.</div>`));
 }
 // true = strona wybrana; bez niezapisanych zmian wybór dzieje się od razu (przed pierwszym await)
@@ -116,7 +116,7 @@ export function renderEditor() {
     const v = draft.values[f.id] ?? f.default;
     const R = f.rules || {}, ml = R.maxLines || f.lines;
     const tk = f.nodeType === 'ticker' && f.prop === 'text';
-    return html`<div class="fl"><label>${f.label}<small>${f.id}${tk ? ' · Enter = nowa wiadomość · Ctrl+↑↓ = przesuń · najedź = podgląd' : f.type === 'text' ? ' · [[…]] = wyróżnienie' : ''}${ml > 1 && !tk ? ` · Enter = nowy wiersz (maks. ${ml})` : ''}</small>${R.help ? html`<div class="hlp">${R.help}</div>` : ''}</label><div>${fieldInput(f, v)}</div></div>`;
+    return html`<div class="fl"><label><span translate="no">${f.label}</span><small>${f.id}${tk ? ' · Enter = nowa wiadomość · Ctrl+↑↓ = przesuń · najedź = podgląd' : f.type === 'text' ? ' · [[…]] = wyróżnienie' : ''}${ml > 1 && !tk ? ` · Enter = nowy wiersz (maks. ${ml})` : ''}</small>${R.help ? html`<div class="hlp">${R.help}</div>` : ''}</label><div>${fieldInput(f, v)}</div></div>`;
   }) : html`<div class="empty">Ten szablon nie ma pól kontrolnych (dodaj je w Artist ⛓).</div>`);
   mountTickers(s);
   updateCounters();

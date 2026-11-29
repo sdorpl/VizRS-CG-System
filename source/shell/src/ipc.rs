@@ -126,7 +126,8 @@ pub(crate) fn context_menu(app: &AppHandle, label: &str, entries: Vec<bridge::Me
             bridge::MenuEntry::Item { id: cmd, label, enabled } => {
                 let id = format!("ctx:{i}");
                 map.insert(id.clone(), cmd);
-                MenuItem::with_id(app, &id, label, enabled, None::<&str>).and_then(|it| menu.append(&it))
+                // etykiety przysyła strona Trio po polsku (jej kod) – przekład słownikiem okna
+                MenuItem::with_id(app, &id, lang::tr(&label), enabled, None::<&str>).and_then(|it| menu.append(&it))
             }
         };
         if ok.is_err() {
