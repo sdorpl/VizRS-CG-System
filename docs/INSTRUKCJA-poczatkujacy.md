@@ -1,3 +1,5 @@
+**Polski** · [English](GUIDE-beginner.en.md)
+
 # VizRS – instrukcja dla początkujących
 
 > Krótka ścieżka od uruchomienia do pierwszej grafiki na antenie. Pełny opis: [DOKUMENTACJA.md](DOKUMENTACJA.md).

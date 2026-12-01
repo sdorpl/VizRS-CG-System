@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+- **Instrukcje po angielsku:** przekład README i instrukcji użytkownika (`README.en.md`, `QUICK_START.txt`, `docs/GUIDE-beginner.en.md`) z przełącznikiem języka w pierwszym wierszu; GitHub domyślnie pokazuje polski. Bramka `tools/check-en.sh` (w `tools/check-docs.sh`) zatrzymuje zmianę polskiego źródła bez przekładu (zasada pakietu Z11).
+
 ## 26.11.19 (2026-11-29)
 
 - **Wydanie wielojęzycznego interfejsu (zmiany z 26.11.18 niżej).** Znacznik `v26.11.18` został bez wydania: testy e2e i okna sprawdzają polskie napisy, a runnery CI mają system po angielsku, więc Trio przechodziło na angielski. Testy wymuszają teraz polski (przeglądarka `locale: pl-PL`, okna `VIZRS_LANG=pl`).

@@ -24,3 +24,5 @@ Dostęp z innego komputera: vizrs --bind 0.0.0.0 --token HASLO  (bez tokenu serw
 Skróty Trio: F1 Take, F2 Continue, F3 Out, F4 Update, F6 Arm (preview), F8 Next (rundown).
 
 Dokumentacja: docs/README.md (spis), docs/INSTRUKCJA-poczatkujacy.md (pierwsze kroki). Zmiany: CHANGELOG.md, zrzuty i filmy: katalog media/.
+
+English: QUICK_START.txt

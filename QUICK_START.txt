@@ -1,0 +1,29 @@
+VizRS – quick start
+===================
+
+LINUX:    ./start-linux.sh trio   (Trio window; artist = frozen Artist in browser; no argument = server only)
+WINDOWS:  build-windows.bat (once, requires Rust from https://rustup.rs), then start-windows.bat [trio|artist|serve]
+MACOS:    ./build-macos-linux.sh, then ./bin/native/vizrs --data ./vizrs-data trio
+
+Native window: bin/linux-x86_64/vizrs-shell (Trio; output = output). Debian/Ubuntu: .deb package, other Linux: VizRS-Trio-…AppImage – from GitHub release.
+Scene design: install separate program VizRS CG Artist (https://github.com/sdorpl/VizRS-CG-Artist/releases, Linux/Windows/macOS; works without server, sends scenes to vizrs server).
+App windows require Edge/Chrome/Chromium (otherwise a regular browser will open).
+Menu icons: deploy/install-desktop-linux.sh (Linux), deploy\install-windows-shortcuts.ps1 (Windows).
+Server on VPS (Docker + HTTPS): deploy/docker-compose.yml, described in docs/RUNBOOK.md (in Polish).
+
+Browser addresses:
+  http://localhost:8088/trio     – playout (operator)
+  http://localhost:8088/artist   – frozen template design fallback in browser (main editor: VizRS CG Artist)
+  http://localhost:8088/output   – output for OBS
+
+OBS: Sources -> + -> Browser -> URL http://localhost:8088/output, 1920 x 1080.
+
+By default, the INFO24 set starts. Other graphics packages: Trio -> new show (▾), then in VizRS CG Artist (or in /artist) -> ⇧ Import -> examples/R7_NEWS.cgpack.
+Oswald, Barlow Condensed, Inter, Roboto, Roboto Condensed, and Montserrat fonts are built-in (work offline); others load from Google Fonts or upload a .ttf file in VizRS CG Artist.
+Access from another computer: vizrs --bind 0.0.0.0 --token PASSWORD  (without a token, the server will not start on the network; description: docs/DOKUMENTACJA.md §12).
+Trio shortcuts: F1 Take, F2 Continue, F3 Out, F4 Update, F6 Arm (preview), F8 Next (rundown).
+
+Documentation: docs/README.md (index, in Polish), docs/GUIDE-beginner.en.md (first steps). Changes: CHANGELOG.md (in Polish), screenshots and videos: media/ directory.
+
+Polski: SZYBKI_START.txt
+(translation-source: SZYBKI_START.txt 2cbd16484baa)

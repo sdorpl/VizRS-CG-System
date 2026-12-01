@@ -1,3 +1,5 @@
+**Polski** · [English](README.en.md)
+
 # VizRS — grafika CG na żywo dla OBS Studio (2.0)
 
 Lekki klon duetu **Viz Artist** (projektowanie szablonów) + **Viz Trio** (playout stron),
