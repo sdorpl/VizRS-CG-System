@@ -2,6 +2,8 @@
 
 ## Niewydane
 
+## 26.12.1 (2026-12-02)
+
 - **Aktualizacja AppImage przez menedżery AppImage (Gear Lever, AppImageUpdate) i VizRS AppManagera.** AppImage okna Trio ma w sekcji `.upd_info` informację o aktualizacji `gh-releases-zsync|sdorpl|VizRS-CG-System|latest|VizRS-Trio-*-x86_64.AppImage.zsync`, a wydanie – plik `.zsync` obok (pełna suma pliku, po której menedżer rozpoznaje nową wersję). Wpisuje ją `deploy/appimage/update-info.sh` (nowy, wspólny dla wydań pakietu – kopie w VizRS CG Artist, VizRS CG Playout i AppManagerze) przed liczeniem `SHA256SUMS.txt`. Ten sam mechanizm czyta VizRS AppManager i aktualizuje taki AppImage na miejscu (sdorpl/VizRS `STYKI.md` §10).
 - **Instrukcje po angielsku:** przekład README i instrukcji użytkownika (`README.en.md`, `QUICK_START.txt`, `docs/GUIDE-beginner.en.md`) z przełącznikiem języka w pierwszym wierszu; GitHub domyślnie pokazuje polski. Bramka `tools/check-en.sh` (w `tools/check-docs.sh`) zatrzymuje zmianę polskiego źródła bez przekładu (zasada pakietu Z11).
 - **VizRS Trio na macOS Intel.** Wydanie zawiera obok `VizRS-Trio-<wersja>-macos-arm64.dmg` (Apple Silicon) obraz `…-macos-x86_64.dmg` z **VizRS Trio.app** dla Maców z procesorem Intel (macOS 11+, bez podpisu Apple) i archiwum binarek `VizRS-<wersja>-macos-x86_64.tar.gz`. Budowa na natywnym runnerze `macos-15-intel`; CI (testy, okno, `shell-smoke` z obrazem `.dmg`) działa na obu architekturach macOS. `deploy/macos/build.sh` i `test-dmg.sh` biorą architekturę z `uname -m`.
