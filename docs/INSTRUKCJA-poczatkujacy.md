@@ -24,7 +24,7 @@
 | inny Linux | `VizRS-Trio-…-x86_64.AppImage` z wydania na GitHub – nadaj prawo uruchamiania i kliknij (Artist: pobierz AppImage z wydań [VizRS CG Artist](https://github.com/sdorpl/VizRS-CG-Artist/releases)) |
 | Linux, kopia repozytorium | `./start-linux.sh trio` (okno Trio) albo `./start-linux.sh artist` (zamrożony Artist w przeglądarce); `./start-linux.sh` = sam serwer |
 | Windows | raz `build-windows.bat` (wymaga Rust z https://rustup.rs), potem `start-windows.bat` (okno Trio) albo `start-windows.bat artist` (zamrożony Artist w przeglądarce) |
-| macOS (Apple Silicon) | `VizRS-Trio-…-macos-arm64.dmg` z wydania na GitHub (od 26.11.15) – otwórz obraz i przeciągnij **VizRS Trio** do Programów; paczka nie ma podpisu Apple, więc za pierwszym razem: Ustawienia systemowe → Prywatność i ochrona → **Otwórz mimo to** |
+| macOS | `VizRS-Trio-…-macos-arm64.dmg` (Apple Silicon, od 26.11.15) albo `…-macos-x86_64.dmg` (Intel, od 26.12.1) z wydania na GitHub – otwórz obraz i przeciągnij **VizRS Trio** do Programów; paczka nie ma podpisu Apple, więc za pierwszym razem: Ustawienia systemowe → Prywatność i ochrona → **Otwórz mimo to** |
 | macOS, kopia repozytorium | `./build-macos-linux.sh`, potem `./bin/native/vizrs --data ./vizrs-data trio` |
 
 **Okna aplikacji:** Trio otwiera się we własnym oknie (Edge/Chrome/Chromium bez pasków przeglądarki). Komenda `vizrs artist` otwiera zamrożony edytor `/artist` w oknie Chromium jako zapas. Drugie okno dołącza do już działającego serwera. Zamknięcie okna nie zdejmuje grafiki z anteny – serwer pracuje, dopóki OBS albo inne okno jest podłączone.

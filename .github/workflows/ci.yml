@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, macos-latest, macos-15-intel, windows-latest]
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -163,7 +163,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, macos-latest, macos-15-intel, windows-latest]
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -222,14 +222,14 @@ jobs:
       - run: dbus-run-session -- xvfb-run -a node tests/e2e/shell.js target/release/vizrs shell/target/release/vizrs-shell
       - run: PLAYWRIGHT_DIR=$PWD xvfb-run -a node tools/engines.js target/release/vizrs shell/target/release/vizrs-shell
 
-  # okno natywne na prawdziwym Windows i macOS (Linux: shell-e2e). Windows idzie przez instalator w trybie „dla wszystkich”
+  # okno natywne na prawdziwym Windows i macOS – Apple Silicon i Intel (Linux: shell-e2e). Windows idzie przez instalator w trybie „dla wszystkich”
   # i skrót bez --data – tak, jak użytkownik (deploy/windows/test-installer.ps1, ten sam test w wydaniu).
   shell-smoke:
     needs: [test, shell]
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: [windows-latest, macos-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7

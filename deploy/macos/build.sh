@@ -1,5 +1,6 @@
 #!/bin/sh
-# Buduje paczkę macOS „VizRS Trio.app” w obrazie VizRS-Trio-<wersja>-macos-arm64.dmg (PLAN-natywne-i-serwer N4.5):
+# Buduje paczkę macOS „VizRS Trio.app” w obrazie VizRS-Trio-<wersja>-macos-<arch>.dmg (PLAN-natywne-i-serwer N4.5;
+# <arch> = arm64 na Apple Silicon, x86_64 na Intel – architektura maszyny budującej):
 # okno natywne vizrs-shell i serwer vizrs obok niego w Contents/MacOS (okno szuka serwera obok siebie), ikona, Info.plist.
 # Bez certyfikatu Apple Developer ID: podpis ad hoc (Apple Silicon wymaga podpisu), bez notaryzacji – Gatekeeper pyta
 # przy pierwszym uruchomieniu (DOKUMENTACJA §12.2). Dane okna: ~/Library/Application Support/VizRS/data, logi: ~/Library/Logs/VizRS.
@@ -52,7 +53,8 @@ codesign --force --sign - --identifier pl.vizrs.Trio "$APP"
 codesign --verify --deep --strict "$APP"
 "$APP/Contents/MacOS/vizrs-shell" --version
 ln -s /Applications "$STAGE/Applications"
-DMG="$OUT/VizRS-Trio-$VER-macos-arm64.dmg"
+case "$(uname -m)" in arm64) ARCH=arm64 ;; x86_64) ARCH=x86_64 ;; *) echo "nieznana architektura $(uname -m)" >&2; exit 1 ;; esac
+DMG="$OUT/VizRS-Trio-$VER-macos-$ARCH.dmg"
 rm -f "$DMG"
 hdiutil create -volname "VizRS Trio $VER" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null
 hdiutil verify "$DMG" >/dev/null

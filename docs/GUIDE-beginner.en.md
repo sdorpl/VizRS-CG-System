@@ -1,4 +1,4 @@
-<!-- translation-source: docs/INSTRUKCJA-poczatkujacy.md f88d25c0926e -->
+<!-- translation-source: docs/INSTRUKCJA-poczatkujacy.md 010d32357db0 -->
 [Polski](INSTRUKCJA-poczatkujacy.md) · **English**
 
 # VizRS – Beginner's Guide
@@ -25,7 +25,7 @@
 | other Linux | `VizRS-Trio-…-x86_64.AppImage` from GitHub release – grant execute permission and click (Artist: download AppImage from [VizRS CG Artist](https://github.com/sdorpl/VizRS-CG-Artist/releases) releases) |
 | Linux, repository copy | `./start-linux.sh trio` (Trio window) or `./start-linux.sh artist` (frozen Artist in browser); `./start-linux.sh` = server only |
 | Windows | once `build-windows.bat` (requires Rust from https://rustup.rs), then `start-windows.bat` (Trio window) or `start-windows.bat artist` (frozen Artist in browser) |
-| macOS (Apple Silicon) | `VizRS-Trio-…-macos-arm64.dmg` from GitHub release (since 26.11.15) – open the image and drag **VizRS Trio** to Applications; the package has no Apple signature, so the first time: System Settings → Privacy & Security → **Open Anyway** |
+| macOS | `VizRS-Trio-…-macos-arm64.dmg` (Apple Silicon, since 26.11.15) or `…-macos-x86_64.dmg` (Intel, since 26.12.1) from GitHub release – open the image and drag **VizRS Trio** to Applications; the package has no Apple signature, so the first time: System Settings → Privacy & Security → **Open Anyway** |
 | macOS, repository copy | `./build-macos-linux.sh`, then `./bin/native/vizrs --data ./vizrs-data trio` |
 
 **App windows:** Trio opens in its own window (frameless Edge/Chrome/Chromium). The `vizrs artist` command opens the frozen `/artist` editor in a Chromium window as a fallback. A second window attaches to an already running server. Closing the window does not take graphics off air – the server keeps running as long as OBS or another window is connected.

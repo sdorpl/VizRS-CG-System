@@ -4,8 +4,9 @@
 # odmontowanie. Wspólny dla CI (shell-smoke) i wydania (release.yml – obraz, który trafia do wydania).
 #   deploy/macos/test-dmg.sh   (z katalogu głównego repo; Node.js w PATH)
 set -e
-DMG=$(ls dist/VizRS-Trio-*-macos-arm64.dmg | head -1)
-[ -f "$DMG" ] || { echo "brak dist/VizRS-Trio-*-macos-arm64.dmg" >&2; exit 1; }
+ARCH=$(uname -m)
+DMG=$(ls dist/VizRS-Trio-*-macos-"$ARCH".dmg | head -1)
+[ -f "$DMG" ] || { echo "brak dist/VizRS-Trio-*-macos-$ARCH.dmg" >&2; exit 1; }
 MNT=$(mktemp -d); APPS=$(mktemp -d)
 trap 'hdiutil detach "$MNT" -quiet >/dev/null 2>&1 || true; rm -rf "$APPS"' EXIT
 hdiutil attach "$DMG" -nobrowse -readonly -mountpoint "$MNT" >/dev/null

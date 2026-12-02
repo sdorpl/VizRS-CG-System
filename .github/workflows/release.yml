@@ -1,7 +1,7 @@
 name: Release
 # Wydanie po wypchnięciu znacznika v* (np. v2.1.0) albo ręcznie (Actions → Release → Run workflow):
 #   ręcznie bez `publish` – szkic; z `publish` – wydanie i znacznik na commicie z wybranej gałęzi.
-#   binarki vizrs + vizrs-app + vizrs-shell: Windows (.zip), macOS (.tar.gz), Linux (.tar.gz); okno Trio: macOS .dmg (VizRS Trio.app)
+#   binarki vizrs + vizrs-app + vizrs-shell: Windows (.zip), macOS (.tar.gz), Linux (.tar.gz); okno Trio: macOS .dmg (VizRS Trio.app; arm64 i x86_64)
 #   AppImage okna Trio: VizRS-Trio-<wersja>-x86_64.AppImage (deploy/appimage/build.sh, Ubuntu 22.04) z informacją
 #   o aktualizacji i .zsync (deploy/appimage/update-info.sh – Gear Lever, AppImageUpdate, VizRS AppManager)
 #   .deb: pakiet Debian/Ubuntu vizrs_<wersja>_amd64.deb (deploy/deb/build.sh); .rpm: Fedora/openSUSE vizrs-<wersja>-1.x86_64.rpm (deploy/rpm/build.sh, próba w kontenerze Fedory)
@@ -67,6 +67,7 @@ jobs:
         include:
           - { os: windows-latest, name: windows-x86_64 }
           - { os: macos-latest, name: macos-arm64 }
+          - { os: macos-15-intel, name: macos-x86_64 }
           - { os: ubuntu-22.04, name: linux-x86_64 }
     runs-on: ${{ matrix.os }}
     steps:
@@ -104,10 +105,10 @@ jobs:
         shell: pwsh
         run: deploy/windows/build-installer.ps1 -Version '${{ needs.wersja.outputs.v }}'
       - name: Buduj obraz .dmg z VizRS Trio.app (macOS)
-        if: matrix.os == 'macos-latest'
+        if: runner.os == 'macOS'
         run: deploy/macos/build.sh source/target/release/vizrs source/shell/target/release/vizrs-shell '${{ needs.wersja.outputs.v }}' dist
       - uses: actions/setup-node@v7
-        if: matrix.os == 'windows-latest' || matrix.os == 'macos-latest'
+        if: matrix.os == 'windows-latest' || runner.os == 'macOS'
         with:
           node-version: 22
       - name: Instalator z wydania – instalacja, okno, deinstalacja (Windows)
@@ -115,7 +116,7 @@ jobs:
         shell: pwsh
         run: deploy/windows/test-installer.ps1
       - name: Obraz z wydania – montowanie, okno z paczki (macOS)
-        if: matrix.os == 'macos-latest'
+        if: runner.os == 'macOS'
         run: deploy/macos/test-dmg.sh
       - uses: actions/upload-artifact@v7
         with:
@@ -237,6 +238,6 @@ jobs:
             **Debian / Ubuntu (22.04+):** `sudo apt install ./vizrs_*_amd64.deb` – okna Trio i „Trio – serwer zdalny” w menu, usługa `vizrs` (wyłączona).
             **Fedora / openSUSE:** `sudo dnf install ./vizrs-*.x86_64.rpm` (openSUSE: `sudo zypper install --allow-unsigned-rpm …`) – ta sama zawartość co `.deb`.
             **Windows:** `VizRS-Trio-*-windows-x86_64-setup.exe` (instalator) lub archiwum przenośne `.zip` z launcherami `.bat`.
-            **macOS (Apple Silicon):** `VizRS-Trio-*-macos-arm64.dmg` – przeciągnij „VizRS Trio” do Programów; paczka bez podpisu Apple (pierwsze uruchomienie: Ustawienia systemowe → Prywatność i ochrona → „Otwórz mimo to”); dane w `~/Library/Application Support/VizRS/data`.
+            **macOS 11+:** `VizRS-Trio-*-macos-arm64.dmg` (Apple Silicon) albo `VizRS-Trio-*-macos-x86_64.dmg` (Intel) – przeciągnij „VizRS Trio” do Programów; paczka bez podpisu Apple (pierwsze uruchomienie: Ustawienia systemowe → Prywatność i ochrona → „Otwórz mimo to”); dane w `~/Library/Application Support/VizRS/data`.
             **Projektowanie scen:** osobny program [VizRS CG Artist](https://github.com/sdorpl/VizRS-CG-Artist/releases) (Linux, Windows, macOS); `/artist` serwera – zamrożony zapas w przeglądarce.
             **Windows / macOS / Linux:** archiwum z `vizrs`, `vizrs-app`, `vizrs-shell`.

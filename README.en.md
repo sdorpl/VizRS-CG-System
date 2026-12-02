@@ -1,4 +1,4 @@
-<!-- translation-source: README.md 528d701c5b5e -->
+<!-- translation-source: README.md d92a76a040c1 -->
 [Polski](README.md) · **English**
 
 # VizRS — Live CG Graphics for OBS Studio (2.0)
@@ -24,7 +24,7 @@ cd source && cargo build --release        # build from source
 ./target/release/vizrs trio --connect https://cg.example.pl --token …   # window for VPS server
 ```
 
-Packages `.deb`, `.rpm` (since 26.11.17) and AppImage (`VizRS-Trio-…AppImage`), Windows installer (`VizRS-Trio-…-setup.exe`), macOS app (`VizRS-Trio-…-macos-arm64.dmg` with **VizRS Trio.app**, since 26.11.15), binaries, and Docker image are available in [GitHub Releases](https://github.com/sdorpl/VizRS-CG-System/releases).
+Packages `.deb`, `.rpm` (since 26.11.17) and AppImage (`VizRS-Trio-…AppImage`), Windows installer (`VizRS-Trio-…-setup.exe`), macOS app (`VizRS-Trio-…-macos-arm64.dmg` – Apple Silicon, since 26.11.15, and `…-macos-x86_64.dmg` – Intel, since 26.12.1, with **VizRS Trio.app**), binaries, and Docker image are available in [GitHub Releases](https://github.com/sdorpl/VizRS-CG-System/releases).
 
 | Address | What it is |
 |---|---|
