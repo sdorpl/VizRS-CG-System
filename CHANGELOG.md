@@ -4,6 +4,10 @@ Entries up to 26.12.1 are in Polish.
 
 ## Unreleased
 
+- **Translation extractor (`source/tools/i18n-extract.mjs`) sees the texts it used to miss:** templates nested in `${…}` (an insert holding HTML splits the text like a tag, so keys match DOM text nodes), regular expressions and comments inside inserts (a `"` in `/"/g` no longer desynchronises the scanner – in the CG Playout panel it hid about 130 texts), `data-hint` attributes, upper-case words between tags, values of `…LABELS` objects and of `label` / `title` / `placeholder` / `hint` / `short` fields (single words too), `https://` inside Rust strings. It skips CSS values, file names, technical attributes (`class:`, `type:`…), attribute-only fragments and Rust test modules. Different expressions get different insert names (`{length} of {x2}`, not `{length} of {length}`). New test `source/tests/i18n-extract.mjs` (CI). Copies: VizRS CG Artist, VizRS CG Playout, AppManager.
+- **`i18n.js`:** a pattern insert may be empty (conditional suffix `{x4}`); when a pattern splits a text two ways (parentheses in a value: „maska (węzeł) (mask)”), the split with more translated inserts wins.
+- **English dictionary:** texts found by the new extractor translated (Trio, Artist page, shell).
+
 - **Output preview window in 16:9:** the Trio app's output window (preview) opens with a 16:9 page area (default 960×540, or the remembered width); on Linux the window grows by the menu bar height so the frame stays 16:9. The preview page (`/output?checker=1`) draws the checkerboard (or the PGM background) only inside the channel frame, with dark bars outside, so the 16:9 frame is visible whatever the window shape.
 
 ## 26.12.2 (2026-12-03)

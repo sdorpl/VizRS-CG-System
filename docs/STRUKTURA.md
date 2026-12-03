@@ -47,6 +47,7 @@ Co gdzie leży w repozytorium (wyjęte z `CLAUDE.md` 2026-11-28 – czytaj na ż
 | `source/web/demo_show.json` | show startowy (INFO24) |
 | `source/tests/` | `vectors/` (model tekstu; `cgpack-placer.json` – reguły plików paczki, wspólne z VizRS CG Artist), `cgpack.mjs` (reguły paczki), `e2e/` (Playwright), `golden/` (zrzuty wzorcowe) |
 | `source/tests/i18n.mjs` | test rdzenia |
+| `source/tests/i18n-extract.mjs` | test narzędzia słowników: co jest tekstem UI, a co kodem |
 | `source/tools/` | narzędzia pakietów, galerii, filmów i zgodności (`build-packs.mjs`, `gallery.js`, `engines.js`, `video.js`…); pełna lista: DOKUMENTACJA §14 |
 | `source/tools/i18n-extract.mjs` | narzędzie słowników, źródło kopii |
 | `source/tools/i18n-check.sh` | bramka słowników |

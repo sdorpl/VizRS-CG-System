@@ -94,6 +94,12 @@ assert.equal(load({ search: '?lang=fr' }).i.lang, 'pl', 'nieznany ?lang= – pom
   assert.equal(i.tr('Kod: abc. Możesz też wpisać token.'), 'Code: abc. Możesz też wpisać token.', 'wstawka z kodem – bez zmian');
   assert.equal(i.tr('Kod:  Możesz też wpisać token.'), 'Code: You can also enter the token.', 'wstawka-zdanie ze spacją (spacje w środku zwinięte)');
   assert.equal(i.tr('constructor'), 'constructor', 'bez pułapek prototypu');
+  i.add('en', { 'Klucz {p}{x2} · prawy klik': 'Key {p}{x2} · right click' });
+  assert.equal(i.tr('Klucz x · prawy klik'), 'Key x · right click', 'pusta wstawka (warunkowy dopisek)');
+  assert.equal(i.tr('Klucz x (+) · prawy klik'), 'Key x (+) · right click');
+  i.add('en', { '{label} ({p}) · prawy klik = wartość domyślna': '{label} ({p}) · right-click = default value', 'maska (węzeł)': 'mask (node)', 'krycie': 'opacity' });
+  assert.equal(i.tr('maska (węzeł) (mask) · prawy klik = wartość domyślna'), 'mask (node) (mask) · right-click = default value', 'nawias w wstawce: podział z przekładem');
+  assert.equal(i.tr('krycie (opacity) · prawy klik = wartość domyślna'), 'opacity (opacity) · right-click = default value');
   assert.equal(i.tn(1, '{n} plik', '{n} pliki', '{n} plików'), '1 file');
   assert.equal(i.tn(5, '{n} plik', '{n} pliki', '{n} plików'), '5 files');
   assert.equal(i.tn(5, 'a', 'b', 'c'), 'c', 'bez przekładu – forma polska');
