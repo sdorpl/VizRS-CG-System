@@ -504,6 +504,14 @@ mod tests {
     }
 
     #[test]
+    fn output_window_16_9() {
+        assert_eq!(window::fit_16_9(960.0, 540.0), (960.0, 540.0));
+        assert_eq!(window::fit_16_9(960.0, 1030.0), (960.0, 540.0));
+        assert_eq!(window::fit_16_9(1600.0, 700.0), (1244.0, 700.0));
+        assert_eq!(window::fit_16_9(0.0, 0.0), (1.0, 1.0));
+    }
+
+    #[test]
     fn urls_with_token() {
         assert_eq!(page_url("http://h:1", "/trio", None), "http://h:1/trio");
         assert_eq!(page_url("http://h:1", "/trio", Some("t")), "http://h:1/trio?token=t");

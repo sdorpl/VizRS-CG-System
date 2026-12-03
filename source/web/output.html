@@ -12,7 +12,9 @@
   body.fill, body.key { background: #000; }
   /* key: kanał alfa jako luma (biały = pełna nieprzezroczystość) – dla mikserów sprzętowych z osobnym Fill i Key */
   body.key #stage { filter: brightness(0) invert(1); }
-  body.checker { background: repeating-conic-gradient(#2a2a2e 0 25%, #1f1f22 0 50%) 0 0 / 24px 24px; }
+  /* podgląd (?checker=1): tło tylko w kadrze kanału, poza nim ciemne pasy – widać proporcje 16:9 przy każdym kształcie okna */
+  body.preview { background: #090a0d; }
+  #stage.checker { background: repeating-conic-gradient(#2a2a2e 0 25%, #1f1f22 0 50%) 0 0 / 48px 48px; }
 </style>
 </head>
 <body>

@@ -49,14 +49,36 @@ pub(crate) fn native_look<'a>(b: WebviewWindowBuilder<'a, tauri::Wry, AppHandle>
     b
 }
 
+/// Największy prostokąt 16:9 mieszczący się w (w, h) – rozmiar obszaru strony okna wyjścia (kanał 1920×1080).
+pub(crate) fn fit_16_9(w: f64, h: f64) -> (f64, f64) {
+    let w = w.min(h * 16.0 / 9.0).max(1.0);
+    (w.round(), (w * 9.0 / 16.0).round())
+}
+
+/// Okno wyjścia: obszar strony 16:9. Pasek menu wewnątrz okna (Linux GTK) zabiera wysokość – okno rośnie o niego.
+fn output_16_9(w: &WebviewWindow) {
+    let (Ok(win), Ok(web), Ok(f)) = (w.inner_size(), w.as_ref().size(), w.scale_factor()) else { return };
+    let menu = f64::from(win.height.saturating_sub(web.height)) / f;
+    if web.width < 2 || web.height < 2 || menu > 200.0 {
+        return; // strona jeszcze bez rozmiaru albo pomiar niewiarygodny
+    }
+    let (ww, wh) = fit_16_9(f64::from(web.width) / f, f64::from(web.height) / f);
+    if (f64::from(web.height) / f - wh).abs() > 1.0 || (f64::from(web.width) / f - ww).abs() > 1.0 {
+        let _ = w.set_size(tauri::LogicalSize::new(ww, wh + menu));
+    }
+}
+
 /// Pokaż okno (tworzone niewidoczne, żeby nie mignęło pustą stroną).
 pub(crate) fn reveal(app: &AppHandle, label: &str) {
-    let maximize = state(app).wins.get(label).is_some_and(|w| w.maximize);
+    let (maximize, aspect) = state(app).wins.get(label).map_or((false, false), |w| (w.maximize, w.kind == Kind::Output && w.keep_state && !w.maximize));
     if let Some(w) = app.get_webview_window(label) {
         if !w.is_visible().unwrap_or(true) {
             let _ = w.show();
             if maximize {
                 let _ = w.maximize();
+            }
+            if aspect {
+                output_16_9(&w);
             }
             let _ = w.set_focus();
         }
@@ -131,7 +153,10 @@ pub(crate) fn open_window(app: &AppHandle, kind: Kind, url: String, monitor: Opt
     };
     allow_server(app, &base);
     let (w, h) = st.size.unwrap_or(if kind == Kind::Output { (960.0, 540.0) } else { (1600.0, 900.0) });
+    // okno wyjścia otwiera się w proporcjach kanału 16:9 (szerokość z zapisanego wyglądu); w trakcie pracy kształt dowolny
+    let (w, h) = if kind == Kind::Output { (w, w * 9.0 / 16.0) } else { (w, h) };
     let (w, h) = screen::fit_to_screen(app, w, h); // skalowanie ułamkowe: okno nie większe niż ekran
+    let (w, h) = if kind == Kind::Output { fit_16_9(w, h) } else { (w, h) };
     let (app_dl, app_nav, app_new) = (app.clone(), app.clone(), app.clone());
     let mut b = native_look(WebviewWindowBuilder::new(app, &label, WebviewUrl::External(parsed)))
         .title(&title)

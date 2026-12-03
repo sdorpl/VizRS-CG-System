@@ -4,6 +4,8 @@ Entries up to 26.12.1 are in Polish.
 
 ## Unreleased
 
+- **Output preview window in 16:9:** the Trio app's output window (preview) opens with a 16:9 page area (default 960×540, or the remembered width); on Linux the window grows by the menu bar height so the frame stays 16:9. The preview page (`/output?checker=1`) draws the checkerboard (or the PGM background) only inside the channel frame, with dark bars outside, so the 16:9 frame is visible whatever the window shape.
+
 ## 26.12.2 (2026-12-03)
 
 - **English is the default documentation language.** `README.md`, `QUICK_START.txt` and the beginner's guide (`docs/GUIDE-beginner.md`, formerly `docs/GUIDE-beginner.en.md`) are the English sources; the Polish versions are translations next to them (`README.pl.md`, `SZYBKI_START.txt`, `docs/INSTRUKCJA-poczatkujacy.md`). Commits and this changelog are in English from now on; developer documentation stays in Polish.

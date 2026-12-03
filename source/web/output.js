@@ -16,20 +16,24 @@
   // taśma crawla rysowana przez sidecar VizRS CG Playout (DevTools); bez wywołań nic nie zmienia
   window.vizrsTape = tapeApi;
   const W = +q.get('w') || 1920, H = +q.get('h') || 1080;
-  if (q.get('bg')) document.body.style.background = q.get('bg');
-  if (q.get('checker')) document.body.classList.add('checker');
+  const stage = document.getElementById('stage');
+  // podgląd (?checker=1): szachownica albo tło w kadrze kanału (#stage), poza kadrem ciemne pasy (body.preview)
+  const preview = !!q.get('checker');
+  const bgEl = preview ? stage : document.body;
+  if (preview) document.body.classList.add('preview');
+  if (q.get('bg')) bgEl.style.background = q.get('bg');
+  if (preview) stage.classList.add('checker');
   // podgląd (?checker=1 bez ?bg): tło jak w panelu Trio (ten sam localStorage), zmiana w panelu działa na żywo; OBS (bez checker) zostaje przezroczysty
-  if (q.get('checker') && !q.get('bg')) {
+  if (preview && !q.get('bg')) {
     const applyPanelBg = () => {
       let bg = 'checker';
       try { const v = localStorage.getItem('vizrs.pgmBg') || 'checker'; bg = v === 'custom' ? localStorage.getItem('vizrs.pgmBgCol') || '#808080' : v; } catch { /* brak localStorage */ }
-      document.body.classList.toggle('checker', bg === 'checker');
-      document.body.style.background = bg === 'checker' ? '' : bg;
+      stage.classList.toggle('checker', bg === 'checker');
+      stage.style.background = bg === 'checker' ? '' : bg;
     };
     applyPanelBg();
     addEventListener('storage', (e) => { if (!e.key || e.key.startsWith('vizrs.pgmBg')) applyPanelBg(); });
   }
-  const stage = document.getElementById('stage');
   const box = document.getElementById('box');
   if (q.get('mode') === 'fill' || q.get('mode') === 'key') document.body.classList.add(q.get('mode'));
   const host = new LayerHost(stage, { bus: /^(preview|ch-.+)$/.test(q.get('bus') || '') ? q.get('bus') : 'program', layers: q.get('layers') ? q.get('layers').split(',').map((s) => s.trim()) : null });
