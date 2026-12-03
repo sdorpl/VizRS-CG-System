@@ -34,7 +34,7 @@ Co gdzie leży w repozytorium (wyjęte z `CLAUDE.md` 2026-11-28 – czytaj na ż
 | `source/web/dialogs.js`, `native.js` | okna pytań aplikacji (`ask`, `askText`, `choose`) zamiast `confirm()`/`prompt()`; most strony z oknem natywnym |
 | `source/web/field-rules.js` | reguły pól (limity, wersaliki, typografia) |
 | `source/web/output.html`, `output.js` | wyjście OBS (`?layers`, `?bus=preview`, `?mode=fill|key`, `?bg`, `?checker`) |
-| `source/web/index.html` (`index.js`), `login.html` (`login.js`), `native-class.js`, `ui.css`, `ui-frozen.css` | strona startowa; `ui.css` – style własne Trio i Artist (ładowane po `vizrs-ui.css`); `ui-frozen.css` – zamrożony dawny wygląd dla `/artist` i strony startowej |
+| `source/web/index.html` (`index.js`), `login.html` (`login.js`), `native-class.js`, `ui.css`, `ui-frozen.css` | strona startowa; `ui.css` – style własne Trio i Artist (ładowane po `vizrs-ui.css`); `ui-frozen.css` – zamrożony dawny wygląd tylko dla `/artist` (strona startowa i logowanie – `vizrs-ui.css`) |
 | `source/web/vizrs-ui.css` | wspólny rdzeń wyglądu rodziny VizRS (tokeny i kontrolki panelu VizRS CG Playout); źródło kopii w VizRS CG Playout (`panel/scripts/sync-ui.sh`) i VizRS CG Artist (`tools/sync-cg.sh`), obie sprawdzane w CI (`--check`) – zmieniaj tylko tutaj |
 | `source/web/i18n.js` | rdzeń języków, źródło kopii w Artist i CG Playout |
 | `source/web/i18n-en.js` | słownik angielski stron i okna Trio |

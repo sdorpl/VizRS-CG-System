@@ -1,5 +1,5 @@
-/* ui-frozen.css – ZAMROŻONY wygląd sprzed przejścia na rdzeń vizrs-ui.css (2026-11-12, plan W2): tylko /artist (zamrożony do 3.0)
-   i strona startowa. Nie rozwijaj – nowy wygląd: vizrs-ui.css + ui.css. */
+/* ui-frozen.css – ZAMROŻONY wygląd sprzed przejścia na rdzeń vizrs-ui.css (2026-11-12, plan W2): tylko /artist (zamrożony do 3.0;
+   strona startowa od 2026-12-03 na vizrs-ui.css). Nie rozwijaj – nowy wygląd: vizrs-ui.css + ui.css. */
 /* VizRS – wspólny styl interfejsów Artist / Trio */
 :root {
   --bg: #121316;

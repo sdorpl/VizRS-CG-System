@@ -227,11 +227,15 @@ pub(crate) fn on_menu(app: &AppHandle, id: &str) {
         "about" => {
             let msg = {
                 let a = state(app);
+                // treść jak w pozostałych aplikacjach pakietu (sdorpl/VizRS ZASADY.md Z14)
+                let note = if a.server_note.is_empty() { String::new() } else { format!("{}\n", a.server_note) };
                 format!(
-                    "{}\n{}\n{}",
+                    "{}\n{}\n{note}{}\n\n{}\n{}",
                     lang::tf("VizRS Trio – okno natywne (vizrs-shell {v}, Tauri 2)", &[("v", env!("CARGO_PKG_VERSION"))]),
                     lang::tf("Serwer: {server}", &[("server", &a.base)]),
-                    a.server_note
+                    lang::tf("Dane: {d}", &[("d", &a.data.display().to_string())]),
+                    lang::t("© VizRS · licencja MIT, składniki zewnętrzne: THIRD-PARTY.md"),
+                    lang::tf("Wydania: {url}", &[("url", RELEASES)])
                 )
             };
             app.dialog().message(msg).title(lang::t("O programie")).show(|_| {});

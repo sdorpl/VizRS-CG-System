@@ -120,8 +120,9 @@ pub fn check_with(req: &Request, tokens: &Tokens, session: bool) -> Verdict {
             return Verdict::Deny(403, "niedozwolony Origin");
         }
     }
-    // instalacja aplikacji i ekran logowania (także w języku angielskim) pobierają je bez ciasteczka; nie ma w nich danych
-    if req.method == "GET" && (matches!(req.path.as_str(), "/trio.webmanifest" | "/trio-icon.svg" | "/trio-icon.png" | "/login.js") || is_i18n(&req.path)) {
+    // instalacja aplikacji i ekran logowania (także w języku angielskim i wspólny wygląd pakietu) pobierają je bez
+    // ciasteczka; nie ma w nich danych
+    if req.method == "GET" && (matches!(req.path.as_str(), "/trio.webmanifest" | "/trio-icon.svg" | "/trio-icon.png" | "/login.js" | "/vizrs-ui.css") || is_i18n(&req.path)) {
         return Verdict::Allow;
     }
     if is_login_path(req) {
@@ -267,7 +268,7 @@ mod tests {
         let t = op("sekret-1");
         assert_eq!(code(check(&req("/api/state", &[], &[]), &t)), 401);
         assert_eq!(code(check(&req("/trio", &[], &[]), &t)), 401);
-        for p in ["/trio.webmanifest", "/trio-icon.svg", "/trio-icon.png", "/login.js", "/i18n.js", "/i18n-en.js", "/i18n-uk.js"] {
+        for p in ["/trio.webmanifest", "/trio-icon.svg", "/trio-icon.png", "/login.js", "/vizrs-ui.css", "/i18n.js", "/i18n-en.js", "/i18n-uk.js"] {
             assert_eq!(code(check(&req(p, &[], &[]), &t)), 200, "{p}");
         }
         for p in ["/i18n-.js", "/i18n-EN.js", "/i18n-abcd.js", "/i18n-e/n.js", "/i18n.json"] {

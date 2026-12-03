@@ -7,19 +7,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0b0f">
 <link rel="manifest" href="/trio.webmanifest">
+<link rel="stylesheet" href="/vizrs-ui.css">
 <style>
-  html, body { margin: 0; height: 100%; background: radial-gradient(900px 400px at 50% -10%, rgba(245, 165, 36, .07), transparent 60%), #0e1015; color: #e4e7ee; font: 16px/1.4 "Inter", system-ui, sans-serif; color-scheme: dark; }
-  body { display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; }
+  html, body { background: radial-gradient(900px 400px at 50% -10%, var(--acc-soft), transparent 60%), var(--bg); font-size: 16px; }
+  body { display: flex; align-items: center; justify-content: center; padding: 24px; }
   #box { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 12px; visibility: hidden; }
   form { display: flex; flex-direction: column; gap: 12px; }
   img { width: 72px; height: 72px; border-radius: 16px; align-self: center; }
   h1 { font-size: 20px; margin: 0; text-align: center; }
-  input, button { font: inherit; padding: 13px; border-radius: 10px; border: 1px solid #262c37; box-sizing: border-box; width: 100%; }
-  input { background: #0b0d11; color: inherit; outline: none; }
-  input:focus { border-color: #c47d0e; box-shadow: 0 0 0 3px rgba(245, 165, 36, .28); }
-  button { background: linear-gradient(180deg, #ffbb4a, #f5a524); border-color: #f5a524; color: #1a1100; font-weight: 700; box-shadow: 0 4px 14px rgba(245, 165, 36, .18); }
-  #bad, #acc-bad { color: #ff8f8a; text-align: center; }
-  .or { color: #8a93a6; font-size: 13px; text-align: center; margin: 4px 0 -4px; }
+  #box input, #box button { font: inherit; padding: 13px; border-radius: var(--r); border: 1px solid var(--line); width: 100%; }
+  #box input { background: var(--input); color: inherit; outline: none; }
+  #box input:focus { border-color: var(--acc-d); box-shadow: var(--ring); }
+  #box button { background: linear-gradient(180deg, var(--acc-hi), var(--acc)); border-color: var(--acc); color: var(--acc-ink); font-weight: 700; box-shadow: 0 4px 14px var(--acc-soft); }
+  #bad, #acc-bad { color: var(--red-t); text-align: center; }
+  .or { color: var(--dim); font-size: 13px; text-align: center; margin: 4px 0 -4px; }
   #acc { display: flex; flex-direction: column; gap: 12px; }
   #acc[hidden], #bad[hidden], #acc-bad[hidden] { display: none; }
 </style>
