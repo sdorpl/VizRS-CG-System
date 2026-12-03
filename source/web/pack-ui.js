@@ -19,8 +19,8 @@ const CSS = `
 .pk-t td{padding:4px 6px;border-bottom:1px solid var(--line,#2a2e36);vertical-align:middle}
 .pk-t td.pk-n{white-space:nowrap;font-variant-numeric:tabular-nums}
 .pk-t select{max-width:100%}
-.pk-warn{color:var(--warn,#e8b04b)}
-.pk-need select{outline:2px solid var(--warn,#e8b04b);outline-offset:1px}
+.pk-warn{color:var(--link,#e8b04b)}
+.pk-need select{outline:2px solid var(--link,#e8b04b);outline-offset:1px}
 .pk-list{max-height:46vh;overflow:auto;border:1px solid var(--line,#2a2e36);border-radius:6px;padding:4px 8px}
 .pk-list label{display:flex;gap:8px;align-items:center;padding:3px 0}
 .pk-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}

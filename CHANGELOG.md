@@ -6,6 +6,7 @@ Entries up to 26.12.1 are in Polish.
 
 - **English is the default documentation language.** `README.md`, `QUICK_START.txt` and the beginner's guide (`docs/GUIDE-beginner.md`, formerly `docs/GUIDE-beginner.en.md`) are the English sources; the Polish versions are translations next to them (`README.pl.md`, `SZYBKI_START.txt`, `docs/INSTRUKCJA-poczatkujacy.md`). Commits and this changelog are in English from now on; developer documentation stays in Polish.
 - **Consistent suite look (sdorpl/VizRS ZASADY.md Z14):** the start page and the login screen now use the shared `vizrs-ui.css` tokens (the start page no longer uses the frozen `ui-frozen.css`, which stays only for `/artist`); `/vizrs-ui.css` is served without a token, like the login script. The Trio window's Help → About shows the same content as the other suite apps: data folder, © VizRS, MIT license with `THIRD-PARTY.md` and the releases address.
+- **Shared page modules on tokens:** `pack-ui.js` and `color-picker.js` use the `--link` and `--text` tokens instead of the undefined `--warn` and `--fg` variables.
 - **Suite rules:** `tools/check-en.sh` replaced by the language-neutral `tools/check-translations.sh` (finds translations by their `translation-source` marker); `tools/check-docs.sh` expects a `## Unreleased` section.
 
 ## 26.12.1 (2026-12-02)

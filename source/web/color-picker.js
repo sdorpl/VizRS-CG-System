@@ -41,7 +41,7 @@ function cssHex(v) {
 }
 
 const STYLE = `
-.cpk { position: fixed; z-index: 1000; width: 232px; padding: 8px; display: flex; flex-direction: column; gap: 7px; font-size: 11px; color: var(--fg, #ddd);
+.cpk { position: fixed; z-index: 1000; width: 232px; padding: 8px; display: flex; flex-direction: column; gap: 7px; font-size: 11px; color: var(--text, #ddd);
   background: var(--panel2, #1b1d21); border: 1px solid var(--line, #333); border-radius: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.55); }
 .cpk-pv { display: flex; align-items: center; gap: 6px; min-height: 22px; }
 .cpk-tag { padding: 2px 8px; border-radius: 3px; font-weight: 700; font-size: 12px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
