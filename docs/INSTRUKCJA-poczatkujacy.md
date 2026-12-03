@@ -1,4 +1,4 @@
-<!-- translation-source: docs/GUIDE-beginner.md 33e343ccb857 -->
+<!-- translation-source: docs/GUIDE-beginner.md 8300344b72ee -->
 [English](GUIDE-beginner.md) · **Polski**
 
 # VizRS – instrukcja dla początkujących
@@ -81,8 +81,8 @@ Panele Artist można poszerzać i zwężać, przeciągając cienkie rozdzielacze
 1. Zaznacz tekst, kliknij **⤒** przy polu **font** i wybierz plik czcionki (`.ttf`, `.otf`, `.woff`, `.woff2`) – tekst od razu jej używa, a czcionka pojedzie z paczką belki.
 2. Grafikę albo czcionkę, której scena nie wskazuje wprost, dołącz w ustawieniach sceny (puste tło): **Zasoby paczki** → **＋ Wgraj i dołącz**. Wgrana czcionka jest na liście fontów pod nazwą pliku (np. `MojFont.ttf`). Tę samą czcionkę wystarczy wgrać raz – ponowne wgranie (także w paczce) używa już wgranej, a plik o zajętej nazwie i innej treści dostaje nazwę `MojFont_2.ttf`, niczego nie nadpisując.
 3. **⇩ Paczka** → zaznacz sceny → **Pobierz .cgpack** (jedną, bieżącą scenę zapisze też **⇩ Eksport**). Same strony (z ich scenami) zapisze w Trio **⇩ Eksport paczki** – zaznacz strony i **Zapisz .cgpack**.
-4. Na innym stanowisku albo w innym show: **⇧ Import** w Artist albo **⇧ Import paczki** w Trio i wskaż plik. Najpierw zobaczysz **plan**: co jest nowe, co już jest. Scena, która jest już w show w innej wersji (albo inna scena o tej samej nazwie), czeka na Twoją decyzję: **Zaktualizuj** (strony zostają – tak podmienisz poprawioną belkę), **Kopia** (nowa scena „nazwa (2)”) albo **Pomiń**. Zajęty numer strony dostaje nowy numer; **przesuń numery o** np. 1000 przenosi całą oprawę do osobnego bloku. **⇧ Importuj** zapisuje sceny, strony, grafiki i czcionki razem.
-5. Belki i strony przenoś zawsze paczką `.cgpack`; **⇩ Kopia show** w Trio to tylko kopia zapasowa całego show, bez grafik i czcionek. Nie usuwaj starej sceny, żeby wgrać nową – usunięcie zabiera jej strony; użyj **Zaktualizuj** w planie importu.
+4. Na innym stanowisku albo w innym show: **⇧ Import** w Artist albo **▾ → ⇧ Import paczki** w Trio (menu przy liście show) i wskaż plik. Najpierw zobaczysz **plan**: co jest nowe, co już jest. Scena, która jest już w show w innej wersji (albo inna scena o tej samej nazwie), czeka na Twoją decyzję: **Zaktualizuj** (strony zostają – tak podmienisz poprawioną belkę), **Kopia** (nowa scena „nazwa (2)”) albo **Pomiń**. Zajęty numer strony dostaje nowy numer; **przesuń numery o** np. 1000 przenosi całą oprawę do osobnego bloku. **⇧ Importuj** zapisuje sceny, strony, grafiki i czcionki razem.
+5. Belki i strony przenoś zawsze paczką `.cgpack`; **▾ → ⇩ Kopia show** w Trio to tylko kopia zapasowa całego show, bez grafik i czcionek. Nie usuwaj starej sceny, żeby wgrać nową – usunięcie zabiera jej strony; użyj **Zaktualizuj** w planie importu.
 4. Komputer z OBS nie musi mieć czcionki – wyjście pobiera ją z serwera VizRS.
 
 ### Tło dopasowane do tekstu (autofollow)

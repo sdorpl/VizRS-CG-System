@@ -4,6 +4,8 @@ Entries up to 26.12.1 are in Polish.
 
 ## Unreleased
 
+- **Consistent UI across the whole suite (sdorpl/VizRS PLAN-ui U1, U3, U8):** `vizrs-ui.css` now ships the Inter UI font (`@font-face` on the bundled `/fonts/inter-*.woff2`), so every page uses it, not only those that load graphics fonts. The top bar stays in one row (logo, navigation / context, status, actions, language, account): lists are compact, action buttons have no frame until hovered, the logo shows the app's own icon (`--logo`). Trio: package import / export and show backup / restore moved into the ▾ menu next to the show list (on the phone they stay in the ☰ drawer); the start page has the same top bar with navigation to Artist, Trio and Output. Dialog buttons wrap (`.dlg-btns`). Suite rule Z14 (block B) now covers the whole UI, app icons and shared components.
+
 ## 26.12.4 (2026-12-03)
 
 - **Own app icon for VizRS Trio:** every suite app now has its own icon from one family – dark rounded tile, the app's sign above the stylised **VizRS** wordmark (Viz white, RS orange, Inter ExtraBold as paths), red on-air dot; the 16–24 px sizes show the sign alone. Trio: a lower third with the on-air dot – in the window, packages (deb, rpm, AppImage, macOS, Windows installer), the phone app and as the favicon of the start page, login and Trio. Source: `source/shell/icons/icon.svg`.

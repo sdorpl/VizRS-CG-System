@@ -94,12 +94,18 @@ export function init() {
     catch (e) { toast(e.message, true); $('#showSel').value = shows.active; }
   };
   $('#bShowMenu').onclick = async () => {
+    // na stanowisku paczki i kopie show są tu (nagłówek w jednym wierszu); na telefonie – także w szufladzie ☰
     const a = await choose('Kopia bieżącego ma te same szablony.', [
       { label: 'Usuń show z listy…', value: '3', danger: true },
+      { label: '⇧ Import paczki', value: 'bImpPack' },
+      { label: '⇩ Eksport paczki', value: 'bExpPack' },
+      { label: '⇩ Kopia show', value: 'bExpShow' },
+      { label: '⇧ Przywróć show', value: 'bImpShow' },
       { label: 'Nowy pusty', value: '1' },
       { label: 'Kopia bieżącego', value: '2', main: true },
     ], { title: 'Show / paczka grafiki' });
     if (!a) return;
+    if (a.startsWith('b')) { $('#' + a).click(); return; }
     try {
       if (a === '3') {
         const other = shows.shows.filter((s) => s.id !== shows.active);

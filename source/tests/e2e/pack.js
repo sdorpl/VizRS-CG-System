@@ -120,11 +120,13 @@ async function stop(s) {
     const z2 = fs.readFileSync(file2).toString('latin1');
     ok(/\.cgpack$/.test(dl2.suggestedFilename()) && z2.includes('assets/MojaCzcionka.woff2') && z2.includes('scenes.json'), 'Eksport sceny zapisuje paczkę .cgpack z czcionką', dl2.suggestedFilename());
 
+    // paczki i kopie show są w menu ▾ Show (nagłówek w jednym wierszu, PLAN-ui U3)
+    const showMenu = async (pg, label) => { await pg.click('#bShowMenu'); await pg.locator('.dlg-btns button', { hasText: label }).click(); };
     // Trio: import paczki – okno planu; scena w innej wersji czeka na decyzję operatora, „Zaktualizuj” zachowuje strony
     const tr = await ctx.newPage();
     tr.on('pageerror', (e) => errs.push('trio: ' + e.message));
     await tr.goto(Z.B + '/trio'); await sleep(1000);
-    await tr.click('#bImpPack');
+    await showMenu(tr, '⇧ Import paczki');
     await tr.setInputFiles('#fileIn', file2);
     await tr.waitForSelector('.pk-back', { timeout: 5000 });
     ok(await tr.locator('.pk-back [data-x="go"]').isDisabled(), 'Trio: plan importu – „Importuj” zablokowany do decyzji dla sceny w innej wersji');
@@ -140,7 +142,7 @@ async function stop(s) {
     ok(show3.pages.length === show2.pages.length && show3.pages.find((p) => p.number === 4321)?.scene === 'pk', 'Trio: aktualizacja sceny nie usuwa jej stron', show3.pages);
 
     // Trio: eksport wybranych stron do paczki
-    await tr.click('#bExpPack');
+    await showMenu(tr, '⇩ Eksport paczki');
     await tr.waitForSelector('.pk-back [data-q]');
     await tr.fill('.pk-back [data-q]', '4321');
     await tr.click('.pk-back [data-p="all"]');
@@ -159,7 +161,7 @@ async function stop(s) {
       const tc = await ctx.newPage();
       tc.on('pageerror', (e) => errs.push('trio C: ' + e.message));
       await tc.goto(C.B + '/trio'); await sleep(1000);
-      await tc.click('#bImpPack');
+      await showMenu(tc, '⇧ Import paczki');
       await tc.setInputFiles('#fileIn', file3);
       await tc.waitForSelector('.pk-back [data-off]');
       await tc.fill('.pk-back [data-off]', '1000');

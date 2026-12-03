@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="/ui.css">
 <script src="/text-model.js"></script>
 <style>
+  :root { --logo: url(/trio-icon.svg) center / cover no-repeat; }
   body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
   #main { flex: 1; display: grid; grid-template-columns: 380px 1fr 380px; gap: 10px; padding: 10px; min-height: 0; background: radial-gradient(1200px 400px at 20% -10%, rgba(245, 165, 36, .045), transparent 60%), var(--bg); }
   .col { display: flex; flex-direction: column; gap: 10px; min-height: 0; min-width: 0; }
@@ -266,13 +267,13 @@
     <select id="antSel" title="Antena, na którą działają TAKE, CONTINUE, OUT i CLEAR oraz monitor PGM"></select>
     <h3 class="ph">Show</h3>
     <select id="showSel" title="Show / paczka grafiki audycji – przełączenie zdejmuje wszystko z anteny"></select>
-    <button id="bShowMenu" title="Nowy show, kopia bieżącego, usuwanie z listy">▾<span class="ph"> Nowy show, kopia, usuwanie…</span></button>
+    <button id="bShowMenu" title="Show: nowy, kopia, usuwanie, paczki .cgpack i kopie show">▾<span class="ph"> Nowy show, kopia, usuwanie…</span></button>
     <span class="grow"></span>
     <button id="bSys" title="Stan systemu, błędy scen, kopie zapasowe, log">⚙ Stan</button>
-    <button id="bImpPack" title="Dodaj strony i belki z paczki .cgpack (sceny, strony, grafiki i czcionki) – najpierw plan, bieżący show zostaje">⇧ Import paczki</button>
-    <button id="bExpPack" title="Zapisz wybrane strony w paczce .cgpack (z ich scenami, grafikami i czcionkami) – do importu na innym serwerze albo w innym show">⇩ Eksport paczki</button>
-    <button id="bExpShow" title="Kopia całego show (.show.json: strony, playlisty, rundowny, makra; bez grafik i czcionek). Strony i belki przenoś paczką .cgpack (⇩ Eksport paczki)">⇩ Kopia show</button>
-    <button id="bImpShow" title="Przywróć show z kopii .show.json – zastępuje bieżący show">⇧ Przywróć show</button>
+    <button id="bImpPack" class="ph" title="Dodaj strony i belki z paczki .cgpack (sceny, strony, grafiki i czcionki) – najpierw plan, bieżący show zostaje">⇧ Import paczki</button>
+    <button id="bExpPack" class="ph" title="Zapisz wybrane strony w paczce .cgpack (z ich scenami, grafikami i czcionkami) – do importu na innym serwerze albo w innym show">⇩ Eksport paczki</button>
+    <button id="bExpShow" class="ph" title="Kopia całego show (.show.json: strony, playlisty, rundowny, makra; bez grafik i czcionek). Strony i belki przenoś paczką .cgpack (⇩ Eksport paczki)">⇩ Kopia show</button>
+    <button id="bImpShow" class="ph" title="Przywróć show z kopii .show.json – zastępuje bieżący show">⇧ Przywróć show</button>
     <button id="bClear" class="danger" title="Zdejmij wszystkie warstwy (Shift+Esc)">✖ CLEAR ALL</button>
     <select id="bLang" data-lang-select></select>
     <button id="bLogout" title="Wyloguj tę przeglądarkę z Trio (token i konto panelu) – antena działa dalej">⎋ Wyloguj</button>

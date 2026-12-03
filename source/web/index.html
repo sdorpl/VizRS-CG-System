@@ -9,7 +9,9 @@
 <link rel="stylesheet" href="/vizrs-ui.css">
 <link rel="stylesheet" href="/ui.css">
 <style>
+  :root { --logo: url(/trio-icon.svg) center / cover no-repeat; }
   body { overflow: auto; }
+  .topbar { position: sticky; top: 0; }
   main { display: block; overflow: visible; max-width: 980px; margin: 0 auto; padding: 32px 20px 60px; }
   h1 { font-size: 34px; margin: 0 0 4px; letter-spacing: .02em; }
   h1 b { color: var(--acc); }
@@ -32,6 +34,12 @@
 </style>
 </head>
 <body>
+<div class="topbar">
+  <span class="brand">Viz<b>RS</b><span>CG System</span></span>
+  <nav><a href="/artist">Artist</a><a href="/trio">Trio</a><a href="/output?checker=1&amp;status=1" target="_blank">Wyjście ↗</a></nav>
+  <span class="grow"></span>
+  <select data-lang-select></select>
+</div>
 <main>
   <h1>Viz<b>RS</b></h1>
   <div class="dim">Grafika CG na żywo dla OBS Studio — projektowanie szablonów (jak Viz Artist) i playout stron (jak Viz Trio).</div>
