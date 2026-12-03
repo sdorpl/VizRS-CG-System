@@ -1,57 +1,55 @@
-**Polski** · [English](README.en.md)
+**English** · [Polski](README.pl.md)
 
-# VizRS — grafika CG na żywo dla OBS Studio (2.0)
+# VizRS — Live CG Graphics for OBS Studio (2.0)
 
-Lekki klon duetu **Viz Artist** (projektowanie szablonów) + **Viz Trio** (playout stron),
-napisany w Rust. Odpowiedniki pojęć Vizrt: [DOKUMENTACJA §1](docs/DOKUMENTACJA.md#1-czym-jest-vizrs). Grafika renderuje się jako przezroczysta strona 1920×1080, którą
-OBS (albo vMix, Tricaster, ATEM przez Fill/Key) pobiera przez źródło **Przeglądarka (Browser Source)**.
+Lightweight clone of the **Viz Artist** (template design) + **Viz Trio** (page playout) duo, written in Rust. Vizrt concept equivalents: [DOKUMENTACJA §1](docs/DOKUMENTACJA.md#1-czym-jest-vizrs) (in Polish). Graphics render as a transparent 1920×1080 page that OBS (or vMix, Tricaster, ATEM via Fill/Key) captures through a **Browser Source**.
 
-- Jeden plik wykonywalny, **zero zależności** (własny HTTP/1.1, SSE, JSON, OSC) — kompiluje się i działa offline, z wbudowanymi fontami.
-- UI (Trio, wyjście; zamrożony Artist) jest wbudowane w binarkę. Opcjonalne okno natywne `vizrs-shell` (Trio, wyjście) to osobny program.
-- Projektowanie scen: zainstaluj osobny program **[VizRS CG Artist](https://github.com/sdorpl/VizRS-CG-Artist/releases)** (`vizrs-cg-artist`, Tauri 2: Linux .deb/.rpm/AppImage, Windows .msi/instalator, macOS .dmg; działa bez serwera, sceny wysyła na serwer vizrs).
-- Show w `vizrs-data/show.json`, pliki graficzne w `vizrs-data/assets/`, kopie zapasowe w `vizrs-data/backups/`.
+- Single executable, **zero dependencies** (custom HTTP/1.1, SSE, JSON, OSC) — compiles and runs offline, with built-in fonts.
+- UI (Trio, output; frozen Artist) is embedded in the binary. Optional native window `vizrs-shell` (Trio, output) is a separate program.
+- Scene design: install the separate **[VizRS CG Artist](https://github.com/sdorpl/VizRS-CG-Artist/releases)** application (`vizrs-cg-artist`, Tauri 2: Linux .deb/.rpm/AppImage, Windows .msi/installer, macOS .dmg; works without a server, sends scenes to the vizrs server).
+- Show in `vizrs-data/show.json`, graphic files in `vizrs-data/assets/`, backups in `vizrs-data/backups/`.
 
-## Pakiet VizRS
+## VizRS Suite
 
-VizRS CG System to jedna z trzech aplikacji pakietu VizRS, które mają być ze sobą **zawsze zgodne**: **VizRS CG System** (to repo; silnik grafiki, Trio, `/output`), [VizRS CG Playout](../VizRS%20CG%20Playout) (grafika i sloty na żywo na kanałach ErsatzTV oraz panel kanału nad ErsatzTV legacy – dawny VizRS Live) i [VizRS CG Artist](../VizRS%20CG%20Artist) (edytor grafik i animacji). Styki i zasady zgodności: [DOKUMENTACJA §1](docs/DOKUMENTACJA.md#pakiet-vizrs--zgodność-aplikacji).
+VizRS CG System is one of three applications in the VizRS suite that are meant to be **always compatible** with each other: **VizRS CG System** (this repo; graphics engine, Trio, `/output`), [VizRS CG Playout](https://github.com/sdorpl/VizRS-CG-Playout) (graphics and live slots on ErsatzTV channels and channel panel over legacy ErsatzTV – formerly VizRS Live), and [VizRS CG Artist](https://github.com/sdorpl/VizRS-CG-Artist) (graphics and animation editor). Interfaces and compatibility rules: [DOKUMENTACJA §1](docs/DOKUMENTACJA.md#pakiet-vizrs--zgodność-aplikacji).
 
-## Uruchomienie
+## Running
 
 ```bash
-./start-linux.sh                          # gotowa binarka bin/linux-x86_64/vizrs, dane w ./vizrs-data
-cd source && cargo build --release        # budowa ze źródeł
-./target/release/vizrs                    # serwer; Windows: target\release\vizrs.exe
-./target/release/vizrs trio               # okno aplikacji Trio (Edge/Chrome/Chromium bez pasków) + serwer
-./target/release/vizrs trio --connect https://cg.example.pl --token …   # okno dla serwera na VPS
+./start-linux.sh                          # ready binary bin/linux-x86_64/vizrs, data in ./vizrs-data
+cd source && cargo build --release        # build from source
+./target/release/vizrs                    # server; Windows: target\release\vizrs.exe
+./target/release/vizrs trio               # Trio app window (frameless Edge/Chrome/Chromium) + server
+./target/release/vizrs trio --connect https://cg.example.pl --token …   # window for VPS server
 ```
 
-Paczki `.deb`, `.rpm` (od 26.11.17) i AppImage (`VizRS-Trio-…AppImage`), instalator Windows (`VizRS-Trio-…-setup.exe`), aplikacja macOS (`VizRS-Trio-…-macos-arm64.dmg` – Apple Silicon, od 26.11.15, i `…-macos-x86_64.dmg` – Intel, od 26.12.1, z **VizRS Trio.app**), binarki oraz obraz Docker są w [wydaniach na GitHub](https://github.com/sdorpl/VizRS-CG-System/releases).
+Packages `.deb`, `.rpm` (since 26.11.17) and AppImage (`VizRS-Trio-…AppImage`), Windows installer (`VizRS-Trio-…-setup.exe`), macOS app (`VizRS-Trio-…-macos-arm64.dmg` – Apple Silicon, since 26.11.15, and `…-macos-x86_64.dmg` – Intel, since 26.12.1, with **VizRS Trio.app**), binaries, and Docker image are available in [GitHub Releases](https://github.com/sdorpl/VizRS-CG-System/releases).
 
-| Adres | Co to jest |
+| Address | What it is |
 |---|---|
-| http://localhost:8088/ | strona startowa, podłączenie OBS, skrót API |
-| http://localhost:8088/artist | **Artist** – zamrożony zapas w przeglądarce (główny edytor: [VizRS CG Artist](https://github.com/sdorpl/VizRS-CG-Artist/releases)) |
+| http://localhost:8088/ | start page, OBS connection, API summary |
+| http://localhost:8088/artist | **Artist** – frozen fallback in browser (main editor: [VizRS CG Artist](https://github.com/sdorpl/VizRS-CG-Artist/releases)) |
 | http://localhost:8088/trio | **Trio** – playout |
-| http://localhost:8088/output | **wyjście dla OBS** (przezroczyste) |
+| http://localhost:8088/output | **output for OBS** (transparent) |
 
-W OBS: Źródła → **+** → **Przeglądarka**, URL `http://localhost:8088/output`, 1920 × 1080.
-Opcje (`--port`, `--bind`, `--token`, `--data`…, zmienne `VIZRS_*`): `vizrs --help` i [DOKUMENTACJA §12](docs/DOKUMENTACJA.md#12-uruchamianie-opcje-bezpieczeństwo).
-Domyślnie serwer słucha tylko na `127.0.0.1`; w sieci wymaga tokenu.
+In OBS: Sources → **+** → **Browser**, URL `http://localhost:8088/output`, 1920 × 1080.
+Options (`--port`, `--bind`, `--token`, `--data`…, `VIZRS_*` variables): `vizrs --help` and [DOKUMENTACJA §12](docs/DOKUMENTACJA.md#12-uruchamianie-opcje-bezpieczeństwo).
+By default, the server listens only on `127.0.0.1`; on a network, it requires a token.
 
-## Dokumentacja
+## Documentation
 
-| Dokument | Dla kogo |
+| Document | Audience |
 |---|---|
-| [Instrukcja dla początkujących](docs/INSTRUKCJA-poczatkujacy.md) | nowy operator / grafik – pierwsza grafika na antenie w 5 minut |
-| [Pełna dokumentacja](docs/DOKUMENTACJA.md) | wszyscy – model, Artist, Trio, wyjście, tekst, ticker, opcje, dane |
-| [API](docs/API.md) · [Companion](docs/COMPANION.md) | integratorzy, realizatorzy (HTTP, TCP, OSC, webhook, Stream Deck) |
-| [Runbook](docs/RUNBOOK.md) | dyżur techniczny – awarie, VPS/Docker, Render.com, lista kontrolna przed emisją |
-| [Paczki grafik](examples/README.md) | gotowe oprawy INFO24 i R7 NEWS (`.cgpack`) |
-| [Historia zmian](CHANGELOG.md) | wszyscy |
-| [Spis wszystkich dokumentów](docs/README.md) | w tym stan prac, znane braki, plany |
+| [Beginner's Guide](docs/GUIDE-beginner.md) | new operator / designer – first graphics on air in 5 minutes |
+| [Full Documentation](docs/DOKUMENTACJA.md) (in Polish) | everyone – model, Artist, Trio, output, text, ticker, options, data |
+| [API](docs/API.md) (in Polish) · [Companion](docs/COMPANION.md) (in Polish) | integrators, directors (HTTP, TCP, OSC, webhook, Stream Deck) |
+| [Runbook](docs/RUNBOOK.md) (in Polish) | technical duty – failures, VPS/Docker, Render.com, pre-broadcast checklist |
+| [Graphics Packages](examples/README.md) (in Polish) | ready-made INFO24 and R7 NEWS packages (`.cgpack`) |
+| [Changelog](CHANGELOG.md) (in Polish) | everyone |
+| [All Documents Index](docs/README.md) (in Polish) | including work status, known gaps, plans |
 
-Programiści i agenci: [CLAUDE.md](CLAUDE.md) (zasady, struktura, testy, commity).
+Developers and agents: [CLAUDE.md](CLAUDE.md) (in Polish) (rules, structure, tests, commits).
 
-## Licencja
+## License
 
-MIT – [LICENSE](LICENSE). Składniki zewnętrzne (fonty, biblioteki, obrazy): [THIRD-PARTY.md](THIRD-PARTY.md). Opis całego pakietu VizRS: [sdorpl/VizRS](https://github.com/sdorpl/VizRS).
+MIT – [LICENSE](LICENSE). Third-party components (fonts, libraries, images): [THIRD-PARTY.md](THIRD-PARTY.md). Overview of the entire VizRS suite: [sdorpl/VizRS](https://github.com/sdorpl/VizRS).

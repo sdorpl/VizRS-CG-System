@@ -1,6 +1,6 @@
 # VizRS – dokumentacja aplikacji
 
-> Wersja 26.12.1 + zmiany „Niewydane” z [CHANGELOG.md](../CHANGELOG.md). Dokument opisuje stan z kodu (`source/`).
+> Wersja 26.12.1 + zmiany „Unreleased” z [CHANGELOG.md](../CHANGELOG.md). Dokument opisuje stan z kodu (`source/`).
 > Instrukcja krok po kroku dla nowych osób: [INSTRUKCJA-poczatkujacy.md](INSTRUKCJA-poczatkujacy.md).
 > API: [API.md](API.md) · Companion: [COMPANION.md](COMPANION.md) · awarie: [RUNBOOK.md](RUNBOOK.md) · braki: [LUKI.md](LUKI.md).
 
@@ -57,8 +57,8 @@ VizRS CG System to jedna z trzech aplikacji pakietu VizRS, które mają być **z
 | Repozytorium | Rola | Styk z tą aplikacją |
 |---|---|---|
 | **VizRS CG System** (to repo) | silnik grafiki (Rust): Trio (playout stron), wyjście `/output` (też anteny kanałów `bus=ch-N`), API TCP 6100 / HTTP / SSE (opis: `docs/API.md`), serwer `vizrs`; zamrożony zapasowy Artist w przeglądarce | – |
-| [VizRS CG Playout](../../VizRS%20CG%20Playout) | grafika VizRS i sloty na żywo na kanałach ErsatzTV (sidecar `cg`, bez zmian w ErsatzTV) oraz panel kanału nad ErsatzTV legacy (`panel/`, dawny VizRS Live) | sidecar: protokół VizRS – komendy TCP 6100 (`AUTH`, `STATE`, `TAKE`, `OUT`…), strona `/output`, renderer `vizrs-render stream`/`thumb`; panel: tylko z przeglądarki operatora – ramka `/output` (token wyjścia) i odnośniki do Trio (dostawca styku: VizRS CG System, `docs/API.md`) |
-| [VizRS CG Artist](../../VizRS%20CG%20Artist) | samodzielny edytor grafik i animacji (Tauri 2), projektuje sceny; działa też bez serwera | wysyłanie scen na serwer `vizrs` (dostawca styku: VizRS CG System) |
+| [VizRS CG Playout](https://github.com/sdorpl/VizRS-CG-Playout) | grafika VizRS i sloty na żywo na kanałach ErsatzTV (sidecar `cg`, bez zmian w ErsatzTV) oraz panel kanału nad ErsatzTV legacy (`panel/`, dawny VizRS Live) | sidecar: protokół VizRS – komendy TCP 6100 (`AUTH`, `STATE`, `TAKE`, `OUT`…), strona `/output`, renderer `vizrs-render stream`/`thumb`; panel: tylko z przeglądarki operatora – ramka `/output` (token wyjścia) i odnośniki do Trio (dostawca styku: VizRS CG System, `docs/API.md`) |
+| [VizRS CG Artist](https://github.com/sdorpl/VizRS-CG-Artist) | samodzielny edytor grafik i animacji (Tauri 2), projektuje sceny; działa też bez serwera | wysyłanie scen na serwer `vizrs` (dostawca styku: VizRS CG System) |
 
 Opis całego pakietu (mapa, styki, plan porządkowania; VizRS Live połączony 2026-11-15 z VizRS CG Playout w jeden produkt „VizRS CG Playout”): [sdorpl/VizRS](https://github.com/sdorpl/VizRS).
 

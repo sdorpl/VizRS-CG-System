@@ -89,7 +89,7 @@ jobs:
           for f in source/target/release/vizrs source/target/release/vizrs-app source/shell/target/release/vizrs-shell; do
             for x in "$f" "$f.exe"; do [ -f "$x" ] && cp "$x" dist/$d/; done
           done
-          cp README.md CHANGELOG.md dist/$d/ 2>/dev/null || true
+          cp README.md README.pl.md CHANGELOG.md dist/$d/ 2>/dev/null || true
           cp -r examples/*.cgpack dist/$d/ 2>/dev/null || true
           if [ "$RUNNER_OS" = Windows ]; then
             cp deploy/windows/*.bat dist/$d/ 2>/dev/null || true

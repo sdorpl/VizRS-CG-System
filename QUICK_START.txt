@@ -23,7 +23,6 @@ Oswald, Barlow Condensed, Inter, Roboto, Roboto Condensed, and Montserrat fonts 
 Access from another computer: vizrs --bind 0.0.0.0 --token PASSWORD  (without a token, the server will not start on the network; description: docs/DOKUMENTACJA.md §12).
 Trio shortcuts: F1 Take, F2 Continue, F3 Out, F4 Update, F6 Arm (preview), F8 Next (rundown).
 
-Documentation: docs/README.md (index, in Polish), docs/GUIDE-beginner.en.md (first steps). Changes: CHANGELOG.md (in Polish), screenshots and videos: media/ directory.
+Documentation: docs/README.md (index, in Polish), docs/GUIDE-beginner.md (first steps). Changes: CHANGELOG.md (entries before 26.12.2 in Polish), screenshots and videos: media/ directory.
 
 Polski: SZYBKI_START.txt
-(translation-source: SZYBKI_START.txt 2cbd16484baa)

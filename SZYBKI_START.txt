@@ -26,3 +26,4 @@ Skróty Trio: F1 Take, F2 Continue, F3 Out, F4 Update, F6 Arm (preview), F8 Next
 Dokumentacja: docs/README.md (spis), docs/INSTRUKCJA-poczatkujacy.md (pierwsze kroki). Zmiany: CHANGELOG.md, zrzuty i filmy: katalog media/.
 
 English: QUICK_START.txt
+(translation-source: QUICK_START.txt 7edeef176ef9)

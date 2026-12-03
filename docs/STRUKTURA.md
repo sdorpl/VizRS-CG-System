@@ -52,7 +52,7 @@ Co gdzie leży w repozytorium (wyjęte z `CLAUDE.md` 2026-11-28 – czytaj na ż
 | `source/tools/i18n-check.sh` | bramka słowników |
 | `examples/` | paczki `INFO24.cgpack`, `R7_NEWS.cgpack` (budowa: `tools/build-packs.mjs`); `archiwum/` – źródłowe `.show.json` i `assets/` (używane przez testy) |
 | `deploy/`, `render.yaml` | systemd, launchd, Windows (NSSM), Docker compose + Caddy, nginx, Render.com, AppImage, `.deb` i `.rpm` (`deploy/rpm/`), paczka macOS `.app`/`.dmg` (`deploy/macos/`), skróty okien (Linux `.desktop`, Windows `.ps1`) |
-| `tools/check-docs.sh` | kontrola dokumentacji stanu (wspólna dla pakietu, kopiowana przez `sync-zasady.sh`): `CHANGELOG.md` niepusty, z „Niewydane” i nagłówkiem wersji z manifestu, bez utraconych wpisów wobec HEAD~1; data `docs/STATUS.md` nie starsza niż wydanie |
+| `tools/check-docs.sh` | kontrola dokumentacji stanu (wspólna dla pakietu, kopiowana przez `sync-zasady.sh`): `CHANGELOG.md` niepusty, z „Unreleased” i nagłówkiem wersji z manifestu, bez utraconych wpisów wobec HEAD~1; data `docs/STATUS.md` nie starsza niż wydanie |
 | `tools/sync-zasady.sh` | zasady pakietu VizRS (bloki `pakiet:*` w `CLAUDE.md`, `GEMINI.md`, `docs/AGENCI.md`): to repo jest źródłem; pozostałe repo kopiują je tym skryptem (`--check` w CI) |
 | `LICENSE`, `THIRD-PARTY.md` | licencja MIT; składniki zewnętrzne (fonty SIL OFL, crate'y okna i renderera) |
 | `docs/` | dokumentacja (spis: `docs/README.md`); `docs/plany/` – plany i raport (dokumenty projektowe, nie opis bieżącego działania) |

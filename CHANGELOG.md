@@ -1,6 +1,11 @@
-# VizRS – historia zmian
+# VizRS – changelog
 
-## Niewydane
+Entries up to 26.12.1 are in Polish.
+
+## Unreleased
+
+- **English is the default documentation language.** `README.md`, `QUICK_START.txt` and the beginner's guide (`docs/GUIDE-beginner.md`, formerly `docs/GUIDE-beginner.en.md`) are the English sources; the Polish versions are translations next to them (`README.pl.md`, `SZYBKI_START.txt`, `docs/INSTRUKCJA-poczatkujacy.md`). Commits and this changelog are in English from now on; developer documentation stays in Polish.
+- **Suite rules:** `tools/check-en.sh` replaced by the language-neutral `tools/check-translations.sh` (finds translations by their `translation-source` marker); `tools/check-docs.sh` expects a `## Unreleased` section.
 
 ## 26.12.1 (2026-12-02)
 

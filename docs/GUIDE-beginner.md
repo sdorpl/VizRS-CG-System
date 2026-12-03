@@ -1,5 +1,4 @@
-<!-- translation-source: docs/INSTRUKCJA-poczatkujacy.md 010d32357db0 -->
-[Polski](INSTRUKCJA-poczatkujacy.md) · **English**
+**English** · [Polski](INSTRUKCJA-poczatkujacy.md)
 
 # VizRS – Beginner's Guide
 
