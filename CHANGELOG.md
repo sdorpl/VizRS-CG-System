@@ -4,6 +4,8 @@ Entries up to 26.12.1 are in Polish.
 
 ## Unreleased
 
+- **Own app icon for VizRS Trio:** every suite app now has its own icon from one family – dark rounded tile, the app's sign above the stylised **VizRS** wordmark (Viz white, RS orange, Inter ExtraBold as paths), red on-air dot; the 16–24 px sizes show the sign alone. Trio: a lower third with the on-air dot – in the window, packages (deb, rpm, AppImage, macOS, Windows installer), the phone app and as the favicon of the start page, login and Trio. Source: `source/shell/icons/icon.svg`.
+
 ## 26.12.3 (2026-12-03)
 
 - **Translation extractor (`source/tools/i18n-extract.mjs`) sees the texts it used to miss:** templates nested in `${…}` (an insert holding HTML splits the text like a tag, so keys match DOM text nodes), regular expressions and comments inside inserts (a `"` in `/"/g` no longer desynchronises the scanner – in the CG Playout panel it hid about 130 texts), `data-hint` attributes, upper-case words between tags, values of `…LABELS` objects and of `label` / `title` / `placeholder` / `hint` / `short` fields (single words too), `https://` inside Rust strings. It skips CSS values, file names, technical attributes (`class:`, `type:`…), attribute-only fragments and Rust test modules. Different expressions get different insert names (`{length} of {x2}`, not `{length} of {length}`). New test `source/tests/i18n-extract.mjs` (CI). Copies: VizRS CG Artist, VizRS CG Playout, AppManager.
