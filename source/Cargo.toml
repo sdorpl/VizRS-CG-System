@@ -1,6 +1,6 @@
 [package]
 name = "vizrs"
-version = "26.12.4"
+version = "26.12.5"
 license = "MIT"
 edition = "2021"
 

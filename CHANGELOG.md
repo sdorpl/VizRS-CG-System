@@ -4,6 +4,8 @@ Entries up to 26.12.1 are in Polish.
 
 ## Unreleased
 
+## 26.12.5 (2026-12-04)
+
 - **Consistent UI across the whole suite (sdorpl/VizRS PLAN-ui U1, U3, U8):** `vizrs-ui.css` now ships the Inter UI font (`@font-face` on the bundled `/fonts/inter-*.woff2`), so every page uses it, not only those that load graphics fonts. The top bar stays in one row (logo, navigation / context, status, actions, language, account): lists are compact, action buttons have no frame until hovered, the logo shows the app's own icon (`--logo`). Trio: package import / export and show backup / restore moved into the ▾ menu next to the show list (on the phone they stay in the ☰ drawer); the start page has the same top bar with navigation to Artist, Trio and Output. Dialog buttons wrap (`.dlg-btns`). Suite rule Z14 (block B) now covers the whole UI, app icons and shared components.
 
 ## 26.12.4 (2026-12-03)
