@@ -4,6 +4,8 @@ Entries up to 26.12.1 are in Polish.
 
 ## Unreleased
 
+## 26.12.4 (2026-12-03)
+
 - **Own app icon for VizRS Trio:** every suite app now has its own icon from one family – dark rounded tile, the app's sign above the stylised **VizRS** wordmark (Viz white, RS orange, Inter ExtraBold as paths), red on-air dot; the 16–24 px sizes show the sign alone. Trio: a lower third with the on-air dot – in the window, packages (deb, rpm, AppImage, macOS, Windows installer), the phone app and as the favicon of the start page, login and Trio. Source: `source/shell/icons/icon.svg`.
 
 ## 26.12.3 (2026-12-03)
