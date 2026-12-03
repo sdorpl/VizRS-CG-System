@@ -4,6 +4,8 @@ Entries up to 26.12.1 are in Polish.
 
 ## Unreleased
 
+## 26.12.3 (2026-12-03)
+
 - **Translation extractor (`source/tools/i18n-extract.mjs`) sees the texts it used to miss:** templates nested in `${…}` (an insert holding HTML splits the text like a tag, so keys match DOM text nodes), regular expressions and comments inside inserts (a `"` in `/"/g` no longer desynchronises the scanner – in the CG Playout panel it hid about 130 texts), `data-hint` attributes, upper-case words between tags, values of `…LABELS` objects and of `label` / `title` / `placeholder` / `hint` / `short` fields (single words too), `https://` inside Rust strings. It skips CSS values, file names, technical attributes (`class:`, `type:`…), attribute-only fragments and Rust test modules. Different expressions get different insert names (`{length} of {x2}`, not `{length} of {length}`). New test `source/tests/i18n-extract.mjs` (CI). Copies: VizRS CG Artist, VizRS CG Playout, AppManager.
 - **`i18n.js`:** a pattern insert may be empty (conditional suffix `{x4}`); when a pattern splits a text two ways (parentheses in a value: „maska (węzeł) (mask)”), the split with more translated inserts wins.
 - **English dictionary:** texts found by the new extractor translated (Trio, Artist page, shell).
