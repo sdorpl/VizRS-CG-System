@@ -226,6 +226,8 @@ tr.sel td:first-child { box-shadow: 3px 0 0 var(--acc) inset; }
 .tabs button { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 9px 12px 8px; color: var(--dim); }
 .tabs button:hover { color: var(--text); background: none; }
 .tabs button.on { color: var(--text); border-bottom-color: var(--acc); }
+/* zakładki w nagłówku panelu – w jego wierszu, bez własnego paska */
+.panel > header .tabs { align-self: stretch; margin: -6px 0; padding: 0; border-bottom: 0; background: none; overflow: visible; }
 .note { border: 1px solid var(--line); border-left: 3px solid var(--acc-d); background: linear-gradient(90deg, var(--acc-soft), var(--panel) 40%); padding: 10px 14px; border-radius: var(--r-sm); color: #cdd2db; max-width: 100ch; }
 .note.err { border-left-color: var(--red); background: linear-gradient(90deg, var(--bad-bg), var(--panel) 40%); }
 .err { color: var(--red-t); }
@@ -281,6 +283,7 @@ a.pill:hover { filter: brightness(1.15); }
 /* karty (kafle z miniaturą) */
 .cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); padding: 14px; }
 .mc { background: var(--panel2); border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; cursor: pointer; transition: border-color var(--t), transform var(--t), box-shadow var(--t); }
+a.mc { color: inherit; text-decoration: none; }
 .mc:hover, .mc:focus-visible { border-color: var(--acc-d); transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0, 0, 0, .35); }
 .mc .th { aspect-ratio: 16 / 9; background: linear-gradient(135deg, #263552, #12151b); display: grid; place-items: center; color: #7f8ba0; font-size: 11px; overflow: hidden; }
 .mc .th img { width: 100%; height: 100%; object-fit: cover; }

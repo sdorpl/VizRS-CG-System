@@ -43,6 +43,10 @@ jobs:
       - name: Języki interfejsu (rdzeń i słowniki)
         shell: bash
         run: node tests/i18n.mjs && node tests/i18n-extract.mjs && sh tools/i18n-check.sh
+      # wygląd komponentów rdzenia tylko w vizrs-ui.css (zasada Z14, sdorpl/VizRS PLAN-ui U7)
+      - name: Spójność UI (bramka komponentów rdzenia)
+        shell: bash
+        run: node tests/ui-gate.mjs && node tools/ui-gate.mjs web
       - run: cargo build --release
       - name: Wersja i suma kontrolna
         shell: bash

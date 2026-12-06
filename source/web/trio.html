@@ -47,7 +47,6 @@
   #monitors .mon { position: relative; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; }
   #monitors iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   /* zakładki w nagłówku panelu – podkreślenie akcentem jak .tabs Live */
-  .panel > header .tabs { align-self: stretch; margin: -6px 0; padding: 0; border-bottom: 0; background: none; overflow: visible; }
   .panel > header .tabs button { padding: 0 10px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; }
   .panel > header > [data-tabtools] { display: inline-flex; align-items: center; gap: 2px; flex: none; }
   #rd .item { display: grid; grid-template-columns: 16px 18px 52px 1fr 90px auto; gap: 6px; align-items: center; }
@@ -58,6 +57,7 @@
   #rd .grip { cursor: grab; color: var(--dim); }
   #rd .st { font-size: 11px; text-align: center; }
   /* pole notatki – nie pudełko .note rdzenia */
+  /* ui-wyjatek: .note to tu pole notatki w wierszu rundownu (input), nie komponent uwagi z rdzenia */
   #rd input.note { width: 100%; font-size: 11px; max-width: none; padding: 3px 6px; color: var(--text); background: var(--input); border: 1px solid var(--line); border-radius: var(--r-sm); }
   #mc textarea { width: 100%; height: 100%; font: 12px var(--mono); resize: none; }
   #ehotkey { width: 110px; text-align: center; font: 600 12px var(--mono); }
@@ -124,11 +124,15 @@
     input[type=color] { width: 44px; height: 40px; }
     button.icon { min-width: 40px; min-height: 36px; font-size: 16px; }
 
+    /* ui-wyjatek: telefon – grubsza kreska nagłówka pod stan anteny (.topbar.air) */
     .topbar { grid-area: top; gap: 8px; padding: calc(6px + env(safe-area-inset-top)) 10px 6px 4px; border-bottom: 2px solid var(--line); min-width: 0; transition: background .2s, border-color .2s; }
     /* antena zajęta: nagłówek i pasek systemowy telefonu na czerwono, widać to kątem oka */
+    /* ui-wyjatek: stan anteny w nagłówku telefonu */
     .topbar.air { background: #2a0f0e; border-bottom-color: var(--red); }
     /* bez rozmycia z rdzenia: backdrop-filter robi z paska blok zawierający dla szuflady (position: fixed) */
+    /* ui-wyjatek: telefon – pełne tło zamiast rozmycia (szuflada) */
     .topbar { backdrop-filter: none; background: #0a0b0f; }
+    /* ui-wyjatek: stan anteny w nagłówku telefonu */
     .topbar.air { background: #2a0f0e; }
     #bMenu { display: inline-flex !important; align-items: center; justify-content: center; flex: none; width: 40px; height: 36px; padding: 0; background: none; border: 0; color: var(--text); }
     #bMenu svg { width: 22px; height: 22px; }
@@ -149,7 +153,9 @@
     #airView { display: flex; flex-direction: column; }
     #colR { display: contents; }
     #queueView { display: flex; }
+    /* ui-wyjatek: telefon – panele od krawędzi do krawędzi, rozdzielone kreską */
     .panel { border-radius: 0; border-width: 0; }
+    /* ui-wyjatek: telefon – kreska między panelami w kolumnie */
     .col > .panel + .panel, #airView > .panel + .panel { border-top: 1px solid var(--line); }
     .scroll { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
     .list .item { min-height: 52px; padding: 7px 10px; }

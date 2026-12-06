@@ -50,8 +50,10 @@ Co gdzie leży w repozytorium (wyjęte z `CLAUDE.md` 2026-11-28 – czytaj na ż
 | `source/tests/` | `vectors/` (model tekstu; `cgpack-placer.json` – reguły plików paczki, wspólne z VizRS CG Artist), `cgpack.mjs` (reguły paczki), `e2e/` (Playwright; `ui-kit.js` – wzorzec UI), `golden/` (zrzuty wzorcowe) |
 | `source/tests/i18n.mjs` | test rdzenia |
 | `source/tests/i18n-extract.mjs` | test narzędzia słowników: co jest tekstem UI, a co kodem |
+| `source/tests/ui-gate.mjs` | test bramki spójności UI: co jest zmianą wyglądu komponentu rdzenia |
 | `source/tools/` | narzędzia pakietów, galerii, filmów i zgodności (`build-packs.mjs`, `gallery.js`, `engines.js`, `video.js`…); pełna lista: DOKUMENTACJA §14 |
 | `source/tools/i18n-extract.mjs` | narzędzie słowników, źródło kopii |
+| `source/tools/ui-gate.mjs` | bramka spójności UI (sdorpl/VizRS PLAN-ui U7): wygląd komponentów rdzenia tylko w `vizrs-ui.css`, wyjątki `/* ui-wyjatek: powód */`; źródło kopii w Artist i panelu CG Playout |
 | `source/tools/i18n-check.sh` | bramka słowników |
 | `examples/` | paczki `INFO24.cgpack`, `R7_NEWS.cgpack` (budowa: `tools/build-packs.mjs`); `archiwum/` – źródłowe `.show.json` i `assets/` (używane przez testy) |
 | `deploy/`, `render.yaml` | systemd, launchd, Windows (NSSM), Docker compose + Caddy, nginx, Render.com, AppImage, `.deb` i `.rpm` (`deploy/rpm/`), paczka macOS `.app`/`.dmg` (`deploy/macos/`), skróty okien (Linux `.desktop`, Windows `.ps1`) |

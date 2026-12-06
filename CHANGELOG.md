@@ -6,6 +6,7 @@ Entries up to 26.12.1 are in Polish.
 
 - **Broadcast command buttons in the core (`button.cmd`):** TAKE, CONTINUE, OUT, UPDATE, ARM and the panel's let-in / take-off buttons now share one definition in `vizrs-ui.css` (`.take`, `.cont`, `.out`, `.update`, `.arm`, `.go`, `.stop`, `.stop.confirm`), shown on `/ui-kit`; Trio drops its own colors for them.
 - **Shared toast and context-menu modules (sdorpl/VizRS PLAN-ui U5):** `toast.js` (one message at a time, errors stay longer) and `menu.js` (context menu kept inside the window, closed by a click outside, Esc or leaving the window) – used by Trio (messages, Word Replace menu) and `/ui-kit`, copied to VizRS CG Artist and the VizRS CG Playout panel. Trio's phone app caches both for offline start.
+- **UI consistency gate (sdorpl/VizRS PLAN-ui U7):** `tools/ui-gate.mjs` fails CI when an app's styles change the look of a core component (colors, backgrounds, borders, shadows, radius, typeface of `.pill`, `button.acc`, `.ctxmenu`, `.toast`, `.topbar`…); layout stays free, a deliberate exception needs `/* ui-wyjatek: reason */`. Copied to VizRS CG Artist and the VizRS CG Playout panel and run in their CI. Tabs in a panel header and card links (`a.mc`) moved into the core; Trio's phone-only header and edge-to-edge panels are documented exceptions. Suite rule Z14 names `toast.js`, `menu.js`, `button.cmd` and the gate.
 
 ## 26.12.7 (2026-12-06)
 
