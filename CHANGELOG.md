@@ -4,6 +4,8 @@ Entries up to 26.12.1 are in Polish.
 
 ## Unreleased
 
+## 26.12.6 (2026-12-06)
+
 - **UI kit page and shared components (sdorpl/VizRS PLAN-ui U2):** `/ui-kit` is a gallery of every shared control in `vizrs-ui.css` – the single source of the suite's look – loaded with nothing but the core stylesheet: buttons (regular, main, dangerous, solid danger, icon), toolbar, fields and forms, segments, switch, tabs, panel with list and empty state, status pills and LEDs, table, cards, notes, key–value, shortcuts, toast, dialogs and `dialogs.js` questions, context menu and status bar, in Polish and English. New in the core: segmented control (`.seg-group`), switch (`input.switch`), context menu (`.ctxmenu`), status LED (`.led`), solid danger button (`button.danger.solid`) and a section heading usable outside forms (`.sec`); the toolbar (`.tb`), list rows (`.list .item`), status bar, `kbd`, top-bar navigation and the `dialogs.js` question dialogs moved from `ui.css` into the core, so VizRS CG Artist and the VizRS CG Playout panel get them with the next copy. Trio looks the same. New e2e test `tests/e2e/ui-kit.js`.
 
 ## 26.12.5 (2026-12-04)
