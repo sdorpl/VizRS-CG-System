@@ -4,6 +4,8 @@ Entries up to 26.12.1 are in Polish.
 
 ## Unreleased
 
+## 26.12.7 (2026-12-06)
+
 - **Translated hints in multi-line fields:** `i18n.js` now translates the placeholder, `title` and `aria-label` of a `textarea` (Trio macros and Word Replace, the panel's events and live shows, VizRS CG Artist fields); the text typed into it is still never translated.
 - **Trio and the start page use the shared components (sdorpl/VizRS PLAN-ui U4):** Trio's local control definitions are gone – status dots are `.led`, the variant switch is `.seg-group`, the rich-text toolbar is `.tb`, the word-replace menu is `.ctxmenu` with shortcut keys in `kbd`, the ⚙ Status window is `.overlay .dialog` with `.sec` headings and the key hints are a `.statusbar`; the start page uses the core cards, section headings and table panel. The ticker editor asks with the suite's question dialogs (`dialogs.js`) instead of browser pop-ups when deleting or adding a group, and is now fully translated. Fix in the core: the hidden radio of a `.seg-group` label stays inside its segment, so a segment in an off-screen pane no longer widens the phone layout.
 
