@@ -118,6 +118,8 @@ export let wrList = {};
 export function setWrList(v) { wrList = v; }
 async function loadWr() { wrList = await api('GET', '/api/wordreplace').catch(() => ({})); }
 const wrMenu = document.createElement('div');
+wrMenu.className = 'ctxmenu';
+wrMenu.style.display = 'none';
 let wrCtx = null;
 function wrApply(el, hit, word) {
   const a = el.selectionStart, lineStart = el.value.lastIndexOf('\n', a - 1) + 1;
@@ -135,7 +137,7 @@ function wordReplaceAt(el) {
   if (hit.words.length === 1) return wrApply(el, hit, hit.words[0]);
   const r = el.getBoundingClientRect();
   Object.assign(wrMenu.style, { display: 'block', left: r.left + 'px', top: r.bottom + 2 + 'px' });
-  writeHtml(wrMenu, hit.words.map((w, i) => html`<div data-wi="${i}"><b>${i + 1}</b> ${w}</div>`));
+  writeHtml(wrMenu, hit.words.map((w, i) => html`<button type="button" data-wi="${i}"><span translate="no">${w}</span><kbd>${i + 1}</kbd></button>`));
   wrCtx = { el, hit };
 }
 // ---- skrót klawiszowy strony

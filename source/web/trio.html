@@ -25,9 +25,6 @@
   #pages .item { display: grid; grid-template-columns: 12px 52px 1fr auto; gap: 8px; }
   #pages .num { font-family: var(--mono); font-weight: 600; color: var(--acc); }
   #pages .tpl { font-size: 11px; color: var(--dim); }
-  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--panel3); }
-  .dot.on { background: var(--red); box-shadow: 0 0 8px rgba(239, 68, 68, .7); }
-  .dot.cue { background: var(--green); }
   #tpls .item { justify-content: space-between; }
   #editor .ehead { display: grid; grid-template-columns: 90px 1fr auto; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); align-items: center; background: var(--panel-h); }
   #enum { font: 600 18px var(--mono); color: var(--acc); text-align: center; }
@@ -92,11 +89,7 @@
   #eplay .row { gap: 6px; margin-top: 4px; flex-wrap: wrap; }
   #eplay input { width: 64px; font-size: 11px; padding: 1px 4px; }
   #eplay select { font-size: 11px; padding: 1px 2px; }
-  .segm { display: flex; gap: 0; flex-wrap: wrap; }
-  .segm label { padding: 6px 14px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); cursor: pointer; margin-right: -1px; font-weight: 600; text-transform: uppercase; font-size: 12px; letter-spacing: .04em; }
-  .segm label:first-child { border-radius: var(--r-sm) 0 0 var(--r-sm); } .segm label:last-child { border-radius: 0 var(--r-sm) var(--r-sm) 0; }
-  .segm label.on { background: var(--acc); color: var(--acc-ink); border-color: var(--acc); }
-  .segm input { display: none; }
+  .seg-group { flex-wrap: wrap; }
   .fl textarea.big { font-size: 16px; padding: 6px 8px; }
   .cnt { font: 11px var(--mono); color: var(--dim); text-align: right; margin-top: 2px; }
   .cnt.warn { color: var(--acc); } .cnt.bad { color: var(--red-t); font-weight: 700; }
@@ -105,8 +98,6 @@
   .rtb select { font-size: 11px; padding: 1px 2px; }
   .rtb input[type=color] { width: 24px; height: 22px; }
   .hlp { color: var(--dim); font-size: 11px; margin-top: 2px; }
-  #wrMenu { position: fixed; z-index: 1200; background: var(--panel2); border: 1px solid var(--acc-d); border-radius: var(--r-sm); padding: 4px; display: none; min-width: 160px; box-shadow: var(--shadow-lg); }
-  #wrMenu div { padding: 4px 8px; cursor: pointer; border-radius: var(--r-xs); } #wrMenu div:hover, #wrMenu div.sel { background: var(--sel); }
   .pvhit { position: absolute; z-index: 40; pointer-events: none; outline: 2px dashed var(--acc); outline-offset: 1px; display: none; }
   #pvBox.edit { cursor: text; }
   #pvBox.pan, #pvBox.pan.edit { cursor: grabbing; }
@@ -115,18 +106,13 @@
   #bgCol { width: 24px; height: 20px; padding: 0; }
   .sq {  display: flex; gap: 10px; margin-top: 4px; font: 11px var(--mono); color: var(--dim); }
   .sq .warn { color: var(--acc); } .sq .bad { color: var(--red-t); }
-  /* ⚙ Stan – okno jak .overlay/.dialog Live */
-  #sysModal { position: fixed; inset: 0; background: rgba(4, 5, 8, .6); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
-  #sysModal.open { display: flex; animation: fade 160ms var(--ease); }
-  #sysBox { width: min(860px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--r-lg); padding: 18px 20px; box-shadow: var(--shadow-lg); animation: pop 200ms var(--ease); }
-  #sysBox > .row:first-child b { font-size: 17px !important; font-weight: 650; }
-  #sysBox h4 { display: flex; align-items: center; gap: 10px; margin: 18px 0 8px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--acc); }
-  #sysBox table { font-size: 12px; border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; margin-top: 10px; }
-  #sysBox td, #sysBox th { padding: 5px 10px; white-space: normal; }
-  #sysBox th { position: static; width: 1%; white-space: nowrap; }
-  #sysBox .mono { font-family: var(--mono); font-size: 11px; }
+  /* ⚙ Stan – okno .overlay/.dialog z rdzenia; tu tylko szerokość, kolejność nad szufladą i tabele w treści okna */
+  #sysModal { z-index: 1000; }
+  #sysBox { width: min(860px, 100%); gap: 8px; }
+  #sysBox .sec { margin: 10px 0 0; }
+  #sysBox td { white-space: normal; }
+  #sysBox th { position: static; width: 1%; }
   .pend { color: var(--acc); font-size: 11px; }
-  .keys { font-size: 11px; color: var(--dim); padding: 6px 12px; display: flex; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--line); background: var(--bg-deep); }
   /* narzędzia stanowiska w pasku górnym – wysokość jak w Live */
   #tools > button, #tools > select { height: 30px; }
   #antSel, #showSel { max-width: 220px; }
@@ -179,7 +165,7 @@
     .list .item { min-height: 52px; padding: 7px 10px; }
     #pages .item { grid-template-columns: 12px 46px minmax(0, 1fr) auto; }
     #pages .item > span:nth-child(3) > div:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .dot { width: 11px; height: 11px; }
+    .led { width: 11px; height: 11px; }
     #cmd { width: 74px; font-size: 16px; }
     #filter { flex: 1; width: auto !important; }
 
@@ -423,8 +409,8 @@
   <button data-pane-tab="air"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.6 4.6a10.5 10.5 0 0 0 0 14.8M19.4 4.6a10.5 10.5 0 0 1 0 14.8"/></svg>Antena<b id="airN"></b></button>
   <button data-pane-tab="queue"><svg viewBox="0 0 24 24"><path d="M5 5v6l5-3zM14 8h6M5 16h15M5 20h15"/></svg>Kolejka</button>
 </nav>
-<div class="keys"><span><kbd>F1</kbd> Take</span><span><kbd>F2</kbd> Continue</span><span><kbd>F3</kbd> Out</span><span><kbd>F4</kbd> Update</span><span><kbd>0-9</kbd>+<kbd>Enter</kbd> wczytaj stronę</span><span><kbd>↑</kbd><kbd>↓</kbd> poprzednia/następna</span><span><kbd>F6</kbd> Arm (preview)</span><span><kbd>F8</kbd> Next (rundown)</span><span><kbd>Ctrl+S</kbd> zapisz stronę</span><span><kbd>Shift+Esc</kbd> Clear all</span></div>
-<div id="sysModal"><div id="sysBox"></div></div>
+<div class="statusbar keys"><span><kbd>F1</kbd> Take</span><span><kbd>F2</kbd> Continue</span><span><kbd>F3</kbd> Out</span><span><kbd>F4</kbd> Update</span><span><kbd>0-9</kbd>+<kbd>Enter</kbd> wczytaj stronę</span><span><kbd>↑</kbd><kbd>↓</kbd> poprzednia/następna</span><span><kbd>F6</kbd> Arm (preview)</span><span><kbd>F8</kbd> Next (rundown)</span><span><kbd>Ctrl+S</kbd> zapisz stronę</span><span><kbd>Shift+Esc</kbd> Clear all</span></div>
+<div id="sysModal" class="overlay" hidden><div id="sysBox" class="dialog" role="dialog" aria-modal="true"></div></div>
 <datalist id="fontlist"></datalist>
 <input type="file" id="fileIn" hidden>
 

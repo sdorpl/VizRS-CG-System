@@ -479,7 +479,7 @@ Format (ZIP): `manifest.json` (`_type: "vizrs_pack"`, `_packVersion: 1`, lista s
 
 ### 9.1 Układ
 
-**Wygląd** jak panel VizRS CG Playout (wspólny rdzeń `vizrs-ui.css` + style stanowiska `ui.css`): pasek górny z logo, pigułki stanu z kropką (błąd i brak połączenia pulsują), panele jako karty z nagłówkami, zakładki podkreślone akcentem, przyciski komend w stylu Live z kolorami TAKE (czerwony), CONTINUE (bursztynowy), OUT, UPDATE (niebieski), ARM (zielony); okna pytań i ⚙ Stan jak okna Live. Kontrolki wspólne (okna pytań, pasek narzędzi, listy, pasek stanu) są w `vizrs-ui.css` – galeria: `/ui-kit` (§14). Zamrożony `/artist` i strona startowa zostają przy dawnym wyglądzie (`ui-frozen.css`).
+**Wygląd** jak panel VizRS CG Playout (wspólny rdzeń `vizrs-ui.css` + style stanowiska `ui.css`): pasek górny z logo, pigułki stanu z kropką (błąd i brak połączenia pulsują), panele jako karty z nagłówkami, zakładki podkreślone akcentem, przyciski komend w stylu Live z kolorami TAKE (czerwony), CONTINUE (bursztynowy), OUT, UPDATE (niebieski), ARM (zielony); okna pytań i ⚙ Stan jak okna Live. Kontrolki wspólne (okna pytań, pasek narzędzi, listy, pasek stanu, diody `.led`, segmenty `.seg-group`, menu kontekstowe `.ctxmenu`, okno ⚙ Stan jako `.overlay .dialog`) są w `vizrs-ui.css`, Trio nie definiuje ich na nowo (PLAN-ui U4) – galeria: `/ui-kit` (§14). Zamrożony `/artist` i strona startowa zostają przy dawnym wyglądzie (`ui-frozen.css`).
 
 | Kolumna | Zawartość |
 |---|---|

@@ -21,24 +21,24 @@ async function openSys() {
   ]);
   const aRows = aud.slice().reverse().map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
   writeHtml($('#sysBox'), html`
-    <div class="row"><b style="font-size:15px">Stan systemu</b><span class="grow"></span><button id="sysClose">Zamknij (Esc)</button></div>
+    <div class="row"><h2>Stan systemu</h2><span class="grow"></span><button id="sysClose">Zamknij (Esc)</button></div>
     <table><tr><th>Status</th><td>${esc(h.status)} · VizRS ${esc(h.version)} (${esc(h.build)}) · działa ${Math.round((h.uptimeS || 0) / 60)} min · rev ${h.rev}</td></tr>
     <tr><th>Wyjścia</th><td>${h.outputs} połączone · na antenie warstw: ${h.layersOnAir} · ostatnie zdarzenie: ${h.lastEventAgeS == null ? '—' : Math.round(h.lastEventAgeS) + ' s temu'}</td></tr>
     <tr><th>Zapis</th><td>${h.saveError ? html`<b style="color:var(--red-t)">${esc(h.saveError)}</b>` : 'OK'} · kopii: ${h.backups}</td></tr>
     <tr><th>Ty (blokady edycji)</th><td><input id="whoIn" value="${esc(who)}" style="width:200px"> <span class="dim">nazwa widoczna dla innych operatorów przy edycji strony</span></td></tr>
     <tr><th>Fonty offline</th><td>${esc(fonts.join(', '))}</td></tr></table>
-    <h4>Błędy scen na wyjściu (${errs.length}) <button id="errClear" ${errs.length ? '' : 'disabled'}>Wyczyść</button></h4>
+    <div class="sec">Błędy scen na wyjściu (${errs.length}) <button id="errClear" ${errs.length ? '' : 'disabled'}>Wyczyść</button></div>
     ${errs.length ? html`<table>${errs.map((e) => html`<tr><td>${esc(e.scene)}</td><td class="mono">${esc(e.layer)}</td><td>${esc(e.message)}</td><td>×${e.count}</td><td class="mono">${fmtT(e.last)}</td></tr>`)}</table>` : html`<div class="dim">Brak błędów.</div>`}
-    <h4>Word Replace – lista zamian słów stanowiska <span class="dim" style="text-transform:none;letter-spacing:0">(w polu tekstowym: skrót + Ctrl+Spacja)</span></h4>
+    <div class="sec">Word Replace – lista zamian słów stanowiska <span class="dim" style="text-transform:none;letter-spacing:0">(w polu tekstowym: skrót + Ctrl+Spacja)</span></div>
     <textarea id="wrText" rows="5" style="width:100%;font:12px var(--mono)" placeholder="@p: Prezydent | Premier&#10;@m: Minister&#10;# wiersz = skrót: słowo1 | słowo2 (skrót 1–8 znaków, bez spacji)">${esc(window.CGText ? CGText.wordReplaceFormat(wrList) : '')}</textarea>
     <div class="row" style="margin-top:4px"><button id="wrSave">Zapisz listę zamian</button></div>
-    <h4>Kopie zapasowe show</h4>
+    <div class="sec">Kopie zapasowe show</div>
     <div class="row"><select id="bkSel" style="flex:1">${bks.map((b) => html`<option>${b}</option>`)}</select><button id="bkRestore" class="danger">Przywróć wybraną</button></div>
-    <h4>Ostatnie komendy (log audytowy)</h4>
+    <div class="sec">Ostatnie komendy (log audytowy)</div>
     <table>${orEmpty(aRows.map((r) => html`<tr><td class="mono">${fmtT(r.t)}</td><td class="mono">${esc(r.src)}</td><td class="mono">${esc(r.cmd)}</td><td>${r.status ?? ''}</td></tr>`), html`<tr><td class="dim">Pusty.</td></tr>`)}</table>`);
-  $('#sysModal').classList.add('open');
+  $('#sysModal').hidden = false;
   $('#whoIn').onchange = (e) => { setWho(e.target.value.trim() || who); try { localStorage.setItem('vizrs.who', who); } catch { /* ignoruj */ } toast('Zapisano nazwę operatora'); };
-  $('#sysClose').onclick = () => $('#sysModal').classList.remove('open');
+  $('#sysClose').onclick = () => $('#sysModal').hidden = true;
   $('#wrSave').onclick = async () => {
     try { setWrList(await api('PUT', '/api/wordreplace', CGText.wordReplaceParse($('#wrText').value))); toast('Zapisano listę zamian'); $('#wrText').value = CGText.wordReplaceFormat(wrList); }
     catch (e) { toast(e.message, true); }
@@ -47,7 +47,7 @@ async function openSys() {
   $('#bkRestore').onclick = async () => {
     const n = $('#bkSel').value;
     if (!n || !(await ask(`Przywrócić show z kopii ${n}?\nBieżący stan zostanie zachowany jako najnowsza kopia.`, { ok: 'Przywróć' }))) return;
-    try { await api('POST', '/api/backups/restore/' + encodeURIComponent(n)); setSelId(null); setDirtyFlag(false); await loadShow(); toast('Przywrócono show'); $('#sysModal').classList.remove('open'); }
+    try { await api('POST', '/api/backups/restore/' + encodeURIComponent(n)); setSelId(null); setDirtyFlag(false); await loadShow(); toast('Przywrócono show'); $('#sysModal').hidden = true; }
     catch (e) { toast(e.message, true); }
   };
 }
@@ -84,7 +84,7 @@ export function init() {
     location.replace(location.pathname);
   };
   $('#errPill').onclick = openSys;
-  $('#sysModal').addEventListener('mousedown', (e) => { if (e.target.id === 'sysModal') $('#sysModal').classList.remove('open'); });
+  $('#sysModal').addEventListener('mousedown', (e) => { if (e.target.id === 'sysModal') $('#sysModal').hidden = true; });
   addEventListener('vizrs-font-fail', (e) => toast(`Font „${e.detail.name}” niedostępny offline – użyto zastępczego`, true));
   $('#showSel').onchange = async () => {
     const id = $('#showSel').value, s = shows.shows.find((x) => x.id === id);
@@ -196,7 +196,7 @@ export function init() {
   // okno natywne (vizrs-shell): zasobnik i skróty globalne wołają te same akcje co F1–F8 i Shift+Esc
   if (window.__vizrsShell) window.__vizrsAction = (a) => { const A = { take, cont, out, next: rdNext, clear: clearAll }; if (A[a]) A[a](); };
   addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && $('#sysModal').classList.contains('open')) { $('#sysModal').classList.remove('open'); return; }
+    if (e.key === 'Escape' && !$('#sysModal').hidden) { $('#sysModal').hidden = true; return; }
     const F = { F1: take, F2: cont, F3: out, F4: upd, F6: arm, F8: rdNext };
     if (F[e.key]) { e.preventDefault(); F[e.key](); return; }
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); take(); return; }

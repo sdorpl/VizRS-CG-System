@@ -17,7 +17,7 @@ export function renderPages() {
   setHtml($('#pages'), orEmpty(list.map((p) => {
     const L = onAirLayer(p.id), s = sceneOf(p);
     return html`<div class="item ${p.id === selId ? 'sel' : ''}" data-id="${p.id}" title="warstwa: ${s?.layer || 'main'}">
-      <span class="dot ${L ? 'on' : ''}"></span><span class="num">${p.number}</span>
+      <span class="led ${L ? 'on' : ''}"></span><span class="num">${p.number}</span>
       <span><div><span translate="no">${p.name}</span>${otherLocks().find((l) => l.id === p.id) ? html` <span class="pend" title="Edytuje: ${otherLocks().find((l) => l.id === p.id).who}">🔒 ${otherLocks().find((l) => l.id === p.id).who}</span>` : ''}</div><div class="tpl">${s ? html`<span translate="no">${s.name}</span>` : '⚠ brak szablonu'}</div></span>
       <span class="pill">${s?.layer || 'main'}</span></div>`;
   }), html`<div class="empty">Brak stron. Kliknij ＋ przy szablonie poniżej.</div>`));
@@ -80,7 +80,7 @@ function fieldInput(f, v) {
     case 'bool': return html`<input type="checkbox" ${id} ${v === true || v === 'true' ? 'checked' : ''}>`;
     case 'color': return html`<div class="row"><input type="color" data-fc="${f.id}" value="${hex6(v)}"><input class="grow mono" ${id} value="${v}"></div>`;
     case 'select': return html`<select ${id}>${f.opts.map((o) => html`<option ${o == v ? 'selected' : ''}>${o}</option>`)}</select>`;
-    case 'variant': return html`<div class="segm">${f.opts.map((o) => html`<label class="${o == v ? 'on' : ''}"><input type="radio" name="v_${f.id}" ${id} value="${o}" ${o == v ? 'checked' : ''}>${o}</label>`)}</div>`;
+    case 'variant': return html`<div class="seg-group">${f.opts.map((o) => html`<label class="${o == v ? 'on' : ''}"><input type="radio" name="v_${f.id}" ${id} value="${o}" ${o == v ? 'checked' : ''}>${o}</label>`)}</div>`;
     case 'font': return html`<input list="fontlist" ${id} value="${v}">`;
     case 'image': {
       const imgs = assets.filter((a) => !/\.(ttf|otf|woff2?)$/i.test(a.name)).map((a) => a.name);
@@ -96,7 +96,7 @@ function fieldInput(f, v) {
       const rows = f.nodeType === 'ticker' ? 6 : Math.max(2, maxLines);
       const attrs = html`${id} ${R.readonly ? 'readonly' : ''} ${R.spell === false ? html`spellcheck="false"` : html`spellcheck="true" lang="pl"`}`;
       const rich = f.nodeType === 'text' && R.rich !== false && !R.readonly;
-      const tb = rich ? html`<div class="rtb" data-rtb="${f.id}"><button data-fmt="b" title="Pogrubienie {b}"><b>B</b></button><button data-fmt="i" title="Kursywa {i}"><i>I</i></button><button data-fmt="u" title="Podkreślenie {u}"><u>U</u></button><input type="color" data-fmtc="${f.id}" value="#e30613" title="Kolor zaznaczenia {c=…}"><select data-fmtsz="${f.id}" title="Rozmiar zaznaczenia {sz=…}"><option value="">rozm.</option><option>70</option><option>85</option><option>120</option><option>150</option><option>200</option></select><button data-fmt="hl" title="Wyróżnienie [[…]]">[[ ]]</button><button data-fmt="clr" title="Usuń formatowanie z zaznaczenia (lub całego pola)">✕</button></div>` : '';
+      const tb = rich ? html`<div class="rtb tb" data-rtb="${f.id}"><button data-fmt="b" title="Pogrubienie {b}"><b>B</b></button><button data-fmt="i" title="Kursywa {i}"><i>I</i></button><button data-fmt="u" title="Podkreślenie {u}"><u>U</u></button><input type="color" data-fmtc="${f.id}" value="#e30613" title="Kolor zaznaczenia {c=…}"><select data-fmtsz="${f.id}" title="Rozmiar zaznaczenia {sz=…}"><option value="">rozm.</option><option>70</option><option>85</option><option>120</option><option>150</option><option>200</option></select><button data-fmt="hl" title="Wyróżnienie [[…]]">[[ ]]</button><button data-fmt="clr" title="Usuń formatowanie z zaznaczenia (lub całego pola)">✕</button></div>` : '';
       const ctl = multi ? html`<textarea class="big" ${attrs} rows="${rows}">${v}</textarea>` : html`<input class="big" ${attrs} value="${v}">`;
       return html`${tb}${ctl}<div class="cnt" data-cnt="${f.id}"></div><div class="sq" data-sq="${f.id}"></div>`;
     }

@@ -309,12 +309,12 @@ kbd { font-family: var(--mono); font-size: 11px; background: var(--input); borde
 
 /* segmenty: wybór jednej z kilku opcji (przyciski z .on albo etykiety z ukrytym polem radio) */
 .seg-group { display: inline-flex; vertical-align: middle; }
-.seg-group > button, .seg-group > label { display: inline-flex; align-items: center; gap: 4px; margin: 0 0 0 -1px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 0; background: var(--panel2); color: var(--text2); line-height: 1.35; white-space: nowrap; cursor: pointer; transition: background var(--t), color var(--t), border-color var(--t); }
+.seg-group > button, .seg-group > label { position: relative; display: inline-flex; align-items: center; gap: 4px; margin: 0 0 0 -1px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 0; background: var(--panel2); color: var(--text2); line-height: 1.35; white-space: nowrap; cursor: pointer; transition: background var(--t), color var(--t), border-color var(--t); }
 .seg-group > :first-child { margin-left: 0; border-radius: var(--r-sm) 0 0 var(--r-sm); }
 .seg-group > :last-child { border-radius: 0 var(--r-sm) var(--r-sm) 0; }
 .seg-group > :hover { background: var(--panel3); color: var(--text); }
 .seg-group > .on, .seg-group > label:has(input:checked) { position: relative; z-index: 1; background: var(--acc); border-color: var(--acc); color: var(--acc-ink); font-weight: 600; }
-.seg-group input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.seg-group input { position: absolute; inset: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .seg-group.sm > button, .seg-group.sm > label { padding: 1px 7px; font-size: 12px; }
 
 /* przełącznik (włącz / wyłącz) – pole wyboru z klasą .switch; gałka rysowana tłem, bez pseudoelementów pola */

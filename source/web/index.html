@@ -15,20 +15,19 @@
   main { display: block; overflow: visible; max-width: 980px; margin: 0 auto; padding: 32px 20px 60px; }
   h1 { font-size: 34px; margin: 0 0 4px; letter-spacing: .02em; }
   h1 b { color: var(--acc); }
-  h2 { font-size: 16px; margin: 34px 0 10px; color: var(--acc); }
-  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 22px; padding: 0; }
-  .card { display: block; text-decoration: none; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; box-shadow: var(--shadow); transition: border-color var(--t); }
-  .card:hover { border-color: var(--acc); }
-  .card h3 { font-size: 18px; color: var(--text); text-transform: none; letter-spacing: 0; margin-bottom: 6px; }
-  .card p { margin: 0; color: var(--dim); }
+  /* układ dokumentu; karty (.cards .mc), nagłówki sekcji (.sec) i tabela – z vizrs-ui.css */
+  .sec { margin-top: 34px; }
+  .cards { grid-template-columns: repeat(3, 1fr); margin-top: 22px; padding: 0; }
+  .cards .mc { text-decoration: none; color: inherit; }
+  .cards .mc .tx { padding: 14px 16px; gap: 4px; }
+  .cards .mc .tx b { font-size: 16px; }
+  .cards .mc .tx .dim { white-space: normal; }
   code, pre { font-family: var(--mono); font-size: 12.5px; }
   code { background: var(--input); border: 1px solid var(--line); border-radius: var(--r-xs); padding: 0 4px; }
   pre { background: var(--input); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 12px; overflow: auto; line-height: 1.55; }
   ol, ul { margin: 8px 0; padding-left: 24px; }
   ol li, ul li { margin: 4px 0; }
-  table { border-collapse: collapse; width: 100%; }
-  td { border-bottom: 1px solid var(--line); padding: 6px 8px; vertical-align: top; }
-  td:first-child { white-space: nowrap; font-family: var(--mono); font-size: 12.5px; color: var(--text2); }
+  td:first-child { font-family: var(--mono); font-size: 12.5px; color: var(--text2); }
   @media (max-width: 900px) { .cards { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 720px) { .cards { grid-template-columns: 1fr; } }
 </style>
@@ -45,12 +44,12 @@
   <div class="dim">Grafika CG na żywo dla OBS Studio — projektowanie szablonów (jak Viz Artist) i playout stron (jak Viz Trio).</div>
 
   <div class="cards">
-    <a class="card" href="/artist"><h3>🎨 Artist</h3><p>Projektuj sceny: drzewo kontenerów, keyframe'y, stop pointy, pola kontrolne.</p></a>
-    <a class="card" href="/trio"><h3>🎛 Trio</h3><p>Strony z szablonów, edycja danych, TAKE / CONTINUE / OUT, karuzela – na stanowisku i na telefonie.</p></a>
-    <a class="card" href="/output?checker=1&status=1" target="_blank"><h3>📺 Wyjście</h3><p>Przezroczysta strona 1920×1080 dla Browser Source w OBS.</p></a>
+    <a class="mc" href="/artist"><div class="tx"><b>🎨 Artist</b><span class="dim">Projektuj sceny: drzewo kontenerów, keyframe'y, stop pointy, pola kontrolne.</span></div></a>
+    <a class="mc" href="/trio"><div class="tx"><b>🎛 Trio</b><span class="dim">Strony z szablonów, edycja danych, TAKE / CONTINUE / OUT, karuzela – na stanowisku i na telefonie.</span></div></a>
+    <a class="mc" href="/output?checker=1&status=1" target="_blank"><div class="tx"><b>📺 Wyjście</b><span class="dim">Przezroczysta strona 1920×1080 dla Browser Source w OBS.</span></div></a>
   </div>
 
-  <h2>Podłączenie do OBS Studio</h2>
+  <h2 class="sec">Podłączenie do OBS Studio</h2>
   <ol>
     <li>W OBS: <b>Źródła → + → Przeglądarka</b> (Browser).</li>
     <li>URL: <code id="outUrl">http://localhost:8088/output</code>, szerokość <code>1920</code>, wysokość <code>1080</code>.</li>
@@ -59,7 +58,7 @@
   </ol>
   <p class="dim">Osobne warstwy jako osobne źródła: <code>/output?layers=front</code>, <code>/output?layers=back,main</code>. Tło chroma: <code>/output?bg=%2300ff00</code>.</p>
 
-  <h2>Model pracy (jak w Vizrt)</h2>
+  <h2 class="sec">Model pracy (jak w Vizrt)</h2>
   <ul>
     <li><b>Scena</b> (Artist) = szablon. Kontenery: grupa, prostokąt, elipsa, tekst, kod QR, obraz/wideo, zegar, ticker.</li>
     <li><b>Pola kontrolne</b> (⛓, odpowiednik Control Object) — właściwości, które operator wypełnia w Trio.</li>
@@ -68,27 +67,27 @@
     <li><b>Warstwy</b>: <code>back</code> &lt; <code>main</code> &lt; <code>front</code> (+ dowolne nazwy). TAKE na zajętej warstwie zdejmuje poprzednią grafikę.</li>
   </ul>
 
-  <h2>HTTP API (automatyzacja, Stream Deck / Bitfocus Companion)</h2>
-  <table>
-    <tr><td>GET|POST /api/take/1001</td><td>TAKE strony 1001. Nadpisanie pól: <code>?name=Jan&amp;title=Reporter</code> lub JSON <code>{"values":{...}}</code></td></tr>
-    <tr><td>GET|POST /api/continue/main</td><td>CONTINUE warstwy (albo numer strony)</td></tr>
-    <tr><td>GET|POST /api/out/main</td><td>OUT warstwy (albo numer strony)</td></tr>
-    <tr><td>GET|POST /api/clear</td><td>zdejmij wszystko</td></tr>
-    <tr><td>GET|POST /api/update/5001?homeScore=3</td><td>zmień pola strony; jeśli jest na antenie — podmiana na żywo bez animacji. <code>&amp;save=0</code> = bez zapisu</td></tr>
-    <tr><td>GET|POST /api/carousel/start/pl1</td><td>start karuzeli playlisty (id lub nazwa); <code>/api/carousel/stop</code></td></tr>
-    <tr><td>GET|POST /api/rundown/{id}/next</td><td>NEXT w rundownie</td></tr>
-    <tr><td>GET|POST /api/macro/{nazwa}</td><td>uruchom makro</td></tr>
-    <tr><td>GET|POST /api/ticker/3001/add?item=SPORT|Gol</td><td>dodaj wiadomość do tickera</td></tr>
-    <tr><td>GET /api/state</td><td>co jest na antenie</td></tr>
-    <tr><td>GET|PUT /api/show</td><td>cały show; <code>PUT</code> = import</td></tr>
-    <tr><td>POST /api/{rodzaj}</td><td>nowy obiekt; rodzaje: <code>scenes</code>, <code>pages</code>, <code>playlists</code>, <code>rundowns</code>, <code>macros</code></td></tr>
-    <tr><td>PUT|DELETE /api/{rodzaj}/{id}</td><td>zapis lub usunięcie obiektu</td></tr>
-    <tr><td>POST /api/assets?name=logo.png</td><td>upload pliku (surowe body); pliki pod <code>/assets/…</code></td></tr>
-    <tr><td>GET /events</td><td>strumień zdarzeń SSE</td></tr>
-  </table>
+  <h2 class="sec">HTTP API (automatyzacja, Stream Deck / Bitfocus Companion)</h2>
+  <div class="panel tw"><table>
+    <tr><td>GET|POST /api/take/1001</td><td class="w">TAKE strony 1001. Nadpisanie pól: <code>?name=Jan&amp;title=Reporter</code> lub JSON <code>{"values":{...}}</code></td></tr>
+    <tr><td>GET|POST /api/continue/main</td><td class="w">CONTINUE warstwy (albo numer strony)</td></tr>
+    <tr><td>GET|POST /api/out/main</td><td class="w">OUT warstwy (albo numer strony)</td></tr>
+    <tr><td>GET|POST /api/clear</td><td class="w">zdejmij wszystko</td></tr>
+    <tr><td>GET|POST /api/update/5001?homeScore=3</td><td class="w">zmień pola strony; jeśli jest na antenie — podmiana na żywo bez animacji. <code>&amp;save=0</code> = bez zapisu</td></tr>
+    <tr><td>GET|POST /api/carousel/start/pl1</td><td class="w">start karuzeli playlisty (id lub nazwa); <code>/api/carousel/stop</code></td></tr>
+    <tr><td>GET|POST /api/rundown/{id}/next</td><td class="w">NEXT w rundownie</td></tr>
+    <tr><td>GET|POST /api/macro/{nazwa}</td><td class="w">uruchom makro</td></tr>
+    <tr><td>GET|POST /api/ticker/3001/add?item=SPORT|Gol</td><td class="w">dodaj wiadomość do tickera</td></tr>
+    <tr><td>GET /api/state</td><td class="w">co jest na antenie</td></tr>
+    <tr><td>GET|PUT /api/show</td><td class="w">cały show; <code>PUT</code> = import</td></tr>
+    <tr><td>POST /api/{rodzaj}</td><td class="w">nowy obiekt; rodzaje: <code>scenes</code>, <code>pages</code>, <code>playlists</code>, <code>rundowns</code>, <code>macros</code></td></tr>
+    <tr><td>PUT|DELETE /api/{rodzaj}/{id}</td><td class="w">zapis lub usunięcie obiektu</td></tr>
+    <tr><td>POST /api/assets?name=logo.png</td><td class="w">upload pliku (surowe body); pliki pod <code>/assets/…</code></td></tr>
+    <tr><td>GET /events</td><td class="w">strumień zdarzeń SSE</td></tr>
+  </table></div>
   <p class="dim">Pełna lista komend: <code>docs/API.md</code> w repozytorium.</p>
 
-  <h2>Port komend TCP (domyślnie 6100)</h2>
+  <h2 class="sec">Port komend TCP (domyślnie 6100)</h2>
 <pre>TAKE 1001
 TAKE 1001 name=Anna Nowak|title=Ekspertka
 CONTINUE main

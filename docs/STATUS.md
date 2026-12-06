@@ -47,7 +47,7 @@
 
 ## Następne zadanie
 Wybierz z [LUKI.md](LUKI.md) pozycję o najwyższym priorytecie (G1 → G2 → G3). Otwarte plany (szczegóły w [plany/README.md](plany/README.md)):
-- spójny UI pakietu (sdorpl/VizRS PLAN-ui): U2 wydane w 26.12.6; dalej U4 (usunięcie lokalnych kontrolek z Trio), U5 (wspólne toast i menu – moduł JS);
+- spójny UI pakietu (sdorpl/VizRS PLAN-ui): U2 wydane w 26.12.6; U4 w Trio i na stronie startowej zrobione w `main` (dalej Artist i panel w ich repo), U5 (wspólne toast i menu – moduł JS);
 - renderer natywny – reszta N3/N4, pomiar na A1 (N0, PLAN-ampere A1/A3/A4), N5;
 - L5 – wskaźnik scen z ciągłym ruchem w Artist (LUKI #20, praca w VizRS CG Artist);
 - do decyzji: A5 (`.cgpack` w Ruście), T3 (usunięcie `/artist`, 3.0), A3/B5 ruchu belek, P5 przenoszenia, T5.2 tickera, N5; GTK 4 – plan pakietu PLAN-gtk4.md w sdorpl/VizRS (najpierw K0: Tauri 2.13).

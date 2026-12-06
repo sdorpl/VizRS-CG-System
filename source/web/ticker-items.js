@@ -4,6 +4,7 @@
 import { parseTickerItems, serializeTickerItems, parseCatColors, pageCatColors, catColorOf, checkTickerItems, TICKER_LIMITS } from '/ticker-model.js';
 import { openColorPicker, normHex } from '/color-picker.js';
 import { esc, html, setHtml, replaceHtml } from './dom.js';
+import { ask, askText } from './dialogs.js';
 
 const STYLE = `
 .tkx { border: 1px solid var(--line, #333); border-radius: 4px; background: var(--panel2, #1b1d21); }
@@ -197,16 +198,19 @@ export function mountTickerEditor(host, o = {}) {
       const at = g ? g.idx[g.idx.length - 1] + 1 : items.length;
       if (insert(at, newItem(b.dataset.cat, b.dataset.color))) { regroup(); render({ i: at }); }
     },
-    gdel: (b) => {
+    // okna pytań dialogs.js zamiast confirm() / prompt() przeglądarki (zasada pakietu Z14)
+    gdel: async (b) => {
       const g = groups().find((x) => x.cat === b.dataset.cat);
-      if (g && (g.idx.every((k) => !items[k].text.trim()) || confirm(`Usunąć grupę „${g.cat || 'bez kategorii'}” (${g.idx.length} wiad.)?`))) {
-        items = items.filter((x) => x.cat.toUpperCase() !== b.dataset.cat.toUpperCase());
-        if (!items.length) items.push(newItem());
-        emit(); render();
-      }
+      if (!g) return;
+      const cat = b.dataset.cat.toUpperCase();
+      if (!g.idx.every((k) => !items[k].text.trim())
+        && !(await ask(`Usunąć grupę „${g.cat || 'bez kategorii'}” (${g.idx.length} wiad.)?`, { title: 'Usuń grupę', ok: 'Usuń', danger: true }))) return;
+      items = items.filter((x) => x.cat.toUpperCase() !== cat);
+      if (!items.length) items.push(newItem());
+      emit(); render();
     },
-    newgroup: () => {
-      const name = prompt('Nazwa kategorii (np. PILNE, SPORT; kolor: SPORT#1f8a4c)', ''); if (name === null) return;
+    newgroup: async () => {
+      const name = await askText('Nazwa kategorii (np. PILNE, SPORT; kolor: SPORT#1f8a4c)', { title: 'Nowa grupa', ok: 'Dodaj' }); if (name === null) return;
       const c = catParse(name);
       if (insert(items.length, newItem(c.cat, c.color))) { regroup(); render({ i: items.length - 1 }); }
     },
