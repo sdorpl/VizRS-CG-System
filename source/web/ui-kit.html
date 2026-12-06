@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<script src="/i18n.js" data-langs="pl en"></script>
+<title>VizRS · wzorzec UI</title>
+<link rel="icon" href="/trio-icon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- tylko wspólny rdzeń: każdy komponent na tej stronie musi wyglądać tak samo w każdej aplikacji pakietu (PLAN-ui U2) -->
+<link rel="stylesheet" href="/vizrs-ui.css">
+<style>
+  /* układ galerii – bez definicji kontrolek (te są wyłącznie w vizrs-ui.css) */
+  body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+  body > main { flex: 1; min-height: 0; }
+  .kit { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); align-items: start; }
+  .kit .panel .pad { display: grid; gap: 12px; }
+  .demo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .kit code { font: 11.5px var(--mono); color: var(--text2); }
+  .kit .panel > header code { flex: none; color: var(--dim); }
+  #ctxArea { padding: 22px 14px; border: 1px dashed var(--line-strong); border-radius: var(--r-sm); color: var(--dim); text-align: center; }
+  #overlay .dialog p { margin: 0; color: var(--text2); }
+  /* telefon: w nagłówku zostaje logo, stan i język (nawigacja i przyciski pokazowe – tylko na szerokim ekranie) */
+  @media (max-width: 760px) { .topbar nav, .topbar > button, .topbar .brand span { display: none; } }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="brand">Viz<b>RS</b><span>wzorzec UI</span></span>
+  <nav><a href="/">Start</a><a href="/trio">Trio</a><a href="/ui-kit" class="on">Wzorzec UI</a></nav>
+  <span class="pill ok" title="Stan połączenia: jedna pigułka w nagłówku, szczegóły w podpowiedzi">Połączono</span>
+  <span class="grow"></span>
+  <button type="button" data-toast="ok">Akcja bez ramki</button>
+  <button type="button" class="acc" data-toast="ok">Główna akcja</button>
+  <select data-lang-select></select>
+</div>
+<main>
+  <div class="head">
+    <h1>Wzorzec UI pakietu VizRS</h1>
+    <p>Komponenty wspólnego pliku <code>vizrs-ui.css</code> – jedno źródło wyglądu VizRS CG System, VizRS CG Artist i panelu VizRS CG Playout. Aplikacja dokłada tylko układ i treść, kontrolek nie definiuje na nowo (zasada pakietu Z14, PLAN-ui).</p>
+  </div>
+
+  <div class="kit">
+    <section class="panel" data-comp="przyciski">
+      <header><h2>Przyciski</h2><code>button · .acc · .danger · .icon</code></header>
+      <div class="pad">
+        <div class="demo">
+          <button type="button">Zwykły</button>
+          <button type="button" class="acc">Główny</button>
+          <button type="button" class="danger">Niebezpieczny</button>
+          <button type="button" class="danger solid">Usuń na stałe</button>
+          <button type="button" disabled>Wyłączony</button>
+        </div>
+        <div class="demo">
+          <button type="button" class="icon" title="Ustawienia" aria-label="Ustawienia">⚙</button>
+          <button type="button" class="icon" title="Dodaj" aria-label="Dodaj">＋</button>
+          <button type="button" class="icon" title="Odśwież" aria-label="Odśwież">↻</button>
+          <span class="dim">Ikona: <code>button.icon</code> – przezroczysty, ramka po najechaniu.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" data-comp="pasek-narzedzi">
+      <header><h2>Pasek narzędzi</h2><code>.tb · .on · .sep</code></header>
+      <div class="pad">
+        <div class="demo tb" id="tbDemo">
+          <button type="button" class="on">Zaznacz</button>
+          <button type="button">Przesuń</button>
+          <button type="button">Tekst</button>
+          <span class="sep"></span>
+          <button type="button">Eksport</button>
+          <button type="button">Import</button>
+          <span class="sep"></span>
+          <button type="button" class="acc">Wyślij</button>
+        </div>
+        <p class="dim">Przyciski bez ramki do najechania; włączone narzędzie – <code>.on</code>, główna czynność – <code>.acc</code>.</p>
+      </div>
+    </section>
+
+    <section class="panel" data-comp="pola">
+      <header><h2>Pola i formularz</h2><code>.form · .sec · .hint · .chk</code></header>
+      <div class="form">
+        <div class="sec">Kanał</div>
+        <label for="kName">Nazwa</label><input id="kName" placeholder="np. Kanał informacyjny">
+        <label for="kNum">Numer</label><input id="kNum" type="number" value="1">
+        <label for="kRes">Rozdzielczość</label><select id="kRes"><option>1920×1080</option><option>1280×720</option></select>
+        <span class="hint">Podpowiedź pod polem: krótko, czego pole dotyczy.</span>
+        <div class="sec">Opcje</div>
+        <label for="kNote">Notatka</label><textarea id="kNote" rows="2" placeholder="Tekst wielowierszowy"></textarea>
+        <span></span><label class="chk"><input type="checkbox" checked> Pole wyboru</label>
+        <span></span><label class="chk"><input type="radio" name="kR" checked> Opcja A <input type="radio" name="kR"> Opcja B</label>
+        <label for="kFile">Plik</label><input id="kFile" type="file">
+      </div>
+    </section>
+
+    <section class="panel" data-comp="przelaczniki">
+      <header><h2>Segmenty i przełącznik</h2><code>.seg-group · .switch</code></header>
+      <div class="pad">
+        <div class="demo">
+          <div class="seg-group" data-seg-demo><button type="button" class="on">Lewo</button><button type="button">Środek</button><button type="button">Prawo</button></div>
+          <div class="seg-group sm"><label><input type="radio" name="sgR" checked>back</label><label><input type="radio" name="sgR">main</label><label><input type="radio" name="sgR">front</label></div>
+        </div>
+        <div class="demo">
+          <label class="chk"><input type="checkbox" class="switch" checked> Grafika włączona</label>
+          <label class="chk"><input type="checkbox" class="switch"> Pętla</label>
+          <label class="chk"><input type="checkbox" class="switch" disabled> Niedostępne</label>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" data-comp="zakladki">
+      <header><h2>Zakładki</h2><code>.tabs · .on</code></header>
+      <div class="tabs" id="tabsDemo"><button type="button" class="on">Rundown</button><button type="button">Playlisty</button><button type="button">Makra</button></div>
+      <div class="pad"><p class="dim">Zakładka: <b id="tabsInfo">Rundown</b></p></div>
+    </section>
+
+    <section class="panel" data-comp="panel-lista">
+      <header><h2>Panel z listą</h2><code>.panel · .list .item · .empty</code><button type="button" class="icon" title="Dodaj stronę" aria-label="Dodaj stronę">＋</button></header>
+      <div class="list" id="listDemo">
+        <div class="item sel"><span class="led on"></span><b class="num">1001</b><span class="grow">Pasek rozmówcy</span><span class="pill on">NA ANTENIE</span></div>
+        <div class="item"><span class="led ok"></span><b class="num">1002</b><span class="grow">Pasek tematu</span><span class="pill ok">w kolejce</span></div>
+        <div class="item"><span class="led"></span><b class="num">2001</b><span class="grow">Zegar</span></div>
+      </div>
+      <div class="empty">Pusty stan: brak elementów – co zrobić, żeby się pojawiły.</div>
+    </section>
+
+    <section class="panel" data-comp="pigulki">
+      <header><h2>Pigułki i diody stanu</h2><code>.pill · .led</code></header>
+      <div class="pad">
+        <div class="demo">
+          <span class="pill">zwykła</span><span class="pill ok">połączono</span><span class="pill warn">uwaga</span>
+          <span class="pill bad">błąd</span><span class="pill info">informacja</span><span class="pill on">NA ANTENIE</span>
+        </div>
+        <div class="demo">
+          <span class="led"></span> brak <span class="led ok"></span> gotowe <span class="led warn"></span> uwaga
+          <span class="led info"></span> informacja <span class="led on"></span> na antenie <span class="led on blink"></span> miga
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" data-comp="tabela">
+      <header><h2>Tabela</h2><code>table · .tw · tr.sel · .num</code></header>
+      <div class="tw">
+        <table>
+          <thead><tr><th>Godzina</th><th>Pozycja</th><th>Stan</th></tr></thead>
+          <tbody id="tableDemo">
+            <tr class="click sel"><td class="num">18:00:00</td><td>Wiadomości</td><td><span class="pill on">NA ANTENIE</span></td></tr>
+            <tr class="click"><td class="num">18:25:00</td><td>Prognoza pogody</td><td><span class="pill">następna</span></td></tr>
+            <tr class="click"><td class="num">18:30:00</td><td>Reklamy</td><td><span class="pill warn">bez grafiki</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" data-comp="karty">
+      <header><h2>Karty</h2><code>.cards · .mc</code></header>
+      <div class="cards">
+        <div class="mc" tabindex="0"><div class="th checker">16:9</div><div class="tx"><b>Pasek rozmówcy</b><span class="dim">scena · main</span></div></div>
+        <div class="mc" tabindex="0"><div class="th">16:9</div><div class="tx"><b>Ticker</b><span class="dim">scena · front</span></div></div>
+      </div>
+    </section>
+
+    <section class="panel" data-comp="teksty">
+      <header><h2>Notatki, opis i skróty</h2><code>.note · dl.kv · kbd · pre.out</code></header>
+      <div class="pad">
+        <div class="note">Notatka: wyjaśnienie na ekranie, bez przerywania pracy.</div>
+        <div class="note err">Notatka o błędzie: co się stało i co zrobić.</div>
+      </div>
+      <dl class="kv"><dt>Wersja</dt><dd class="num">26.12.5</dd><dt>Skrót TAKE</dt><dd><kbd>F1</kbd> albo <kbd>Ctrl</kbd>+<kbd>Enter</kbd></dd></dl>
+      <div class="pad"><pre class="out">OK {"layer":"main","page":1001}</pre></div>
+    </section>
+
+    <section class="panel" data-comp="komunikaty">
+      <header><h2>Komunikaty i okna</h2><code>.toast · .overlay .dialog · dialogs.js</code></header>
+      <div class="pad">
+        <div class="demo">
+          <button type="button" data-toast="">Komunikat</button>
+          <button type="button" data-toast="ok">Sukces</button>
+          <button type="button" data-toast="bad">Błąd</button>
+        </div>
+        <div class="demo">
+          <button type="button" id="bAsk">Pytanie (ask)</button>
+          <button type="button" id="bAskText">Nazwa (askText)</button>
+          <button type="button" id="bChoose">Wybór (choose)</button>
+          <button type="button" id="bDialog">Okno z formularzem</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" data-comp="menu">
+      <header><h2>Menu kontekstowe</h2><code>.ctxmenu · kbd · hr · .h</code><button type="button" id="bMenu">Menu ▾</button></header>
+      <div class="pad"><div id="ctxArea">Kliknij tu prawym przyciskiem myszy</div></div>
+    </section>
+  </div>
+</main>
+<div class="statusbar"><span>Pasek stanu</span><span class="hint">podpowiedź: <kbd>F1</kbd> TAKE · <kbd>F2</kbd> CONTINUE · <kbd>F3</kbd> OUT</span><span class="grow"></span><span>.statusbar</span></div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+    <h2 id="dlgTitle">Nowy kanał</h2>
+    <p>Okno dialogowe z formularzem: <code>.overlay</code> i <code>.dialog</code>, przyciski w <code>.dlg-btns</code>.</p>
+    <input placeholder="Nazwa kanału">
+    <div class="dlg-btns"><button type="button" data-close>Anuluj</button><button type="button" class="acc" data-close>Utwórz</button></div>
+  </div>
+</div>
+<script type="module" src="/ui-kit.js"></script>
+</body>
+</html>

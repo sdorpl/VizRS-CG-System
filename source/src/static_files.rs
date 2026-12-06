@@ -32,6 +32,8 @@ pub(crate) const STATIC: &[Static] = &[
     Static { path: "/output.js", ctype: "text/javascript; charset=utf-8", body: include_str!("../web/output.js") },
     Static { path: "/artist.js", ctype: "text/javascript; charset=utf-8", body: include_str!("../web/artist.js") },
     Static { path: "/index.js", ctype: "text/javascript; charset=utf-8", body: include_str!("../web/index.js") },
+    Static { path: "/ui-kit", ctype: "text/html; charset=utf-8", body: include_str!("../web/ui-kit.html") },
+    Static { path: "/ui-kit.js", ctype: "text/javascript; charset=utf-8", body: include_str!("../web/ui-kit.js") },
     Static { path: "/login.js", ctype: "text/javascript; charset=utf-8", body: include_str!("../web/login.js") },
     Static { path: "/i18n.js", ctype: "text/javascript; charset=utf-8", body: include_str!("../web/i18n.js") },
     Static { path: "/i18n-en.js", ctype: "text/javascript; charset=utf-8", body: include_str!("../web/i18n-en.js") },
@@ -55,7 +57,7 @@ pub(crate) const STATIC: &[Static] = &[
     Static { path: "/vizrs-ui.css", ctype: "text/css; charset=utf-8", body: include_str!("../web/vizrs-ui.css") },
 ];
 
-/// CSP stron UI (Trio, `/output`, `/artist`, strona startowa, logowanie): skrypty tylko z plików serwera –
+/// CSP stron UI (Trio, `/output`, `/artist`, strona startowa, logowanie, wzorzec UI `/ui-kit`): skrypty tylko z plików serwera –
 /// bez skryptów inline, `eval` i obcych skryptów. Style inline zostają (sceny i edytor ustawiają `style`),
 /// obrazy i wideo scen mogą być z dowolnego adresu (`src` z `http(s):`), fonty Google z `renderer.js`.
 /// `ipc:` i `ipc.localhost` – most okna natywnego (Tauri). Bez `frame-ancestors`: `/output` osadza panel

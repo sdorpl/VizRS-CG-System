@@ -479,7 +479,7 @@ Format (ZIP): `manifest.json` (`_type: "vizrs_pack"`, `_packVersion: 1`, lista s
 
 ### 9.1 Układ
 
-**Wygląd** jak panel VizRS CG Playout (wspólny rdzeń `vizrs-ui.css` + style stanowiska `ui.css`): pasek górny z logo, pigułki stanu z kropką (błąd i brak połączenia pulsują), panele jako karty z nagłówkami, zakładki podkreślone akcentem, przyciski komend w stylu Live z kolorami TAKE (czerwony), CONTINUE (bursztynowy), OUT, UPDATE (niebieski), ARM (zielony); okna pytań i ⚙ Stan jak okna Live. Zamrożony `/artist` i strona startowa zostają przy dawnym wyglądzie (`ui-frozen.css`).
+**Wygląd** jak panel VizRS CG Playout (wspólny rdzeń `vizrs-ui.css` + style stanowiska `ui.css`): pasek górny z logo, pigułki stanu z kropką (błąd i brak połączenia pulsują), panele jako karty z nagłówkami, zakładki podkreślone akcentem, przyciski komend w stylu Live z kolorami TAKE (czerwony), CONTINUE (bursztynowy), OUT, UPDATE (niebieski), ARM (zielony); okna pytań i ⚙ Stan jak okna Live. Kontrolki wspólne (okna pytań, pasek narzędzi, listy, pasek stanu) są w `vizrs-ui.css` – galeria: `/ui-kit` (§14). Zamrożony `/artist` i strona startowa zostają przy dawnym wyglądzie (`ui-frozen.css`).
 
 | Kolumna | Zawartość |
 |---|---|
@@ -888,6 +888,7 @@ node tests/motion.js                                 # ruch: krzywe, presety, ef
 node tests/e2e/motion.js target/release/vizrs        # E2E ruchu (panel Artist, /output, klatki lekkiego wyjścia ?fps/?fx=step)
 node tests/e2e/golden.js target/release/vizrs [--update]   # zrzuty wzorcowe
 node tests/e2e/app.js target/release/vizrs          # okna aplikacji (udawana przeglądarka)
+node tests/e2e/ui-kit.js target/release/vizrs [katalog]   # wzorzec UI /ui-kit: komponenty vizrs-ui.css, menu, okna, przekład, telefon
 node tests/e2e/shell.js target/release/vizrs shell/target/release/vizrs-shell   # okno natywne w działaniu
 node tests/e2e/native-smoke.js target/release/vizrs shell/target/release/vizrs-shell   # test dymny okna (CI: Windows z instalatora --installed, macOS)
 node tools/engines.js target/release/vizrs shell/target/release/vizrs-shell     # zgodność WebView okna z Chromium (0 różnic)
@@ -906,6 +907,8 @@ node tools/native-compare.js                         # zgodność renderera naty
 | `tools/out_choreo.py plik.show.json` | wygenerowanie animacji OUT całego show |
 | `tools/render_video.py` + `steps_*.py` | filmy demonstracyjne (np. IN, potem OUT zwolnione 2,5×) |
 | `tools/gen_fonts.py` | wbudowane fonty (`fonts_data.rs`) |
+
+**Wzorzec UI (`/ui-kit`).** Galeria komponentów wspólnego rdzenia wyglądu `vizrs-ui.css` (sdorpl/VizRS PLAN-ui U2, zasada pakietu Z14): przyciski (zwykły, `.acc`, `.danger`, `.danger.solid`, `.icon`), pasek narzędzi `.tb` (`.on`, `.sep`), pola i formularz (`.form`, `.sec`, `.hint`, `.chk`), segmenty `.seg-group`, przełącznik `input.switch`, zakładki `.tabs`, panel z listą (`.panel`, `.list .item`, `.empty`), pigułki `.pill` i diody `.led`, tabela, karty `.cards .mc`, notatki `.note`, `dl.kv`, `kbd`, komunikat `.toast`, okna `.overlay .dialog` i okna pytań `dialogs.js`, menu kontekstowe `.ctxmenu`, pasek stanu `.statusbar`. Strona ładuje tylko `vizrs-ui.css` – każdy komponent wygląda tu tak, jak w każdej aplikacji pakietu; nowy wspólny element trafia najpierw do rdzenia i na tę stronę. Wymaga tokenu jak Trio, nie woła API. Pliki: `web/ui-kit.html`, `web/ui-kit.js`; test `tests/e2e/ui-kit.js`.
 
 Pełna bramka przed commitem: [../CLAUDE.md](../CLAUDE.md#testy-bramka-przed-commitem). Zapisana galeria: `media/galeria/index.html`, film: `media/vizrs_WSZYSTKIE_PACZKI.mp4`.
 

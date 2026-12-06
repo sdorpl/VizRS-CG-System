@@ -19,20 +19,7 @@ h3 { margin: 0; font-size: 11px; font-weight: 600; text-transform: uppercase; le
 /* przyciski z ikoną w nagłówkach paneli: przezroczyste jak w Live, ale szerokie na tekst („OBS ⧉”, „＋”) */
 button.icon { width: auto; height: auto; min-width: 28px; min-height: 26px; padding: 2px 7px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
 
-/* listy (strony, szablony, warstwy, playlisty, rundown) – jak wiersze tabel Live */
-.list .item { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--line-soft); cursor: pointer; user-select: none; transition: background var(--t); }
-.list .item:hover { background: var(--hover); }
-.list .item.sel { background: var(--sel); box-shadow: 3px 0 0 var(--acc) inset; }
 
-/* pasek górny: odnośniki do innych stron (w przeglądarce) */
-.topbar nav { display: flex; gap: 2px; }
-.topbar nav a { color: var(--text2); text-decoration: none; padding: 4px 10px; border-radius: var(--r-sm); transition: background var(--t), color var(--t); }
-.topbar nav a:hover { color: var(--text); background: var(--panel2); }
-.topbar nav a.on { color: #fff; background: var(--acc-soft); box-shadow: 0 -2px 0 var(--acc) inset; }
-.toast { transition: opacity .3s; }
-.toast.err { border-color: rgba(239, 68, 68, .6); color: var(--red-t); }
-.toast.err::before { background: var(--red); }
-kbd { font-family: var(--mono); font-size: 11px; background: var(--input); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: var(--r-xs); padding: 0 4px; color: var(--dim); }
 
 /* ---------- wygląd aplikacji desktopowej (Artist i Trio; w oknie natywnym html.native) ---------- */
 /* interfejs to nie dokument: bez zaznaczania tekstu i „rączki” nad przyciskami; tekst zaznacza się tylko w polach */
@@ -42,10 +29,6 @@ button, .list .item, .topbar nav a, input[type=color], select { cursor: default;
 button:active:not(:disabled) { transform: none; background: var(--panel3); }
 /* okno natywne: zakładki stron i logo są w menu i tytule okna */
 html.native .topbar .brand, html.native .topbar nav, html.native .topbar .navsep { display: none; }
-/* płaskie paski narzędzi: przycisk widać dopiero po najechaniu (jak w programach desktopowych) */
-.tb button:not(.acc):not(.on) { background: transparent; border-color: transparent; }
-.tb button:not(.acc):not(.on):hover { background: var(--panel2); border-color: var(--line); }
-.tb button.icon { min-width: 26px; padding: 2px 5px; }
 /* ikony monochromatyczne (kolor = kolor tekstu) zamiast emoji */
 .ico { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; background: currentColor; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
 .ico.del { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5'/%3E%3C/svg%3E"); }
@@ -55,32 +38,10 @@ html.native .topbar .brand, html.native .topbar nav, html.native .topbar .navsep
 .ico.font { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 13.5L8 2.5l5 11M5 9.5h6'/%3E%3C/svg%3E"); }
 .ico.gear { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5'%3E%3Ccircle cx='8' cy='8' r='2.3'/%3E%3Cpath d='M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4'/%3E%3C/svg%3E"); }
 .ico.lock { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5'%3E%3Crect x='3' y='7' width='10' height='7' rx='1'/%3E%3Cpath d='M5.5 7V5a2.5 2.5 0 0 1 5 0v2'/%3E%3C/svg%3E"); }
-/* pasek stanu na dole okna */
-.statusbar { display: flex; align-items: center; gap: 12px; height: 24px; padding: 0 10px; background: var(--bg-deep); border-top: 1px solid var(--line); font-size: 11px; color: var(--dim); flex: none; white-space: nowrap; overflow: hidden; }
-.statusbar .hint { overflow: hidden; text-overflow: ellipsis; }
 
-/* ---------- okna pytań (dialogs.js) zamiast confirm()/prompt() przeglądarki – jak .overlay/.dialog Live ---------- */
-.dlg-back { position: fixed; inset: 0; background: rgba(4, 5, 8, .6); backdrop-filter: blur(4px); z-index: 3000; display: flex; align-items: center; justify-content: center; padding: 16px; animation: fade 160ms var(--ease); }
-.dlg { width: min(440px, 100%); background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--r-lg); padding: 18px 20px; box-shadow: var(--shadow-lg); animation: pop 200ms var(--ease); }
-.dlg-title { font-size: 17px; font-weight: 650; margin-bottom: 10px; }
-.dlg-text { white-space: pre-line; line-height: 1.45; margin-bottom: 16px; overflow-wrap: anywhere; color: var(--text2); }
-.dlg-input { display: block; width: 100%; margin-bottom: 16px; padding: 6px 9px; }
-.dlg-btns { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
-.dlg-btns button { min-width: 84px; padding: 5px 12px; }
-.dlg-btns button.dlg-danger { background: var(--red); border-color: var(--red); color: #fff; font-weight: 600; }
-.dlg-btns button.dlg-danger:hover { background: #f05a52; }
+/* nawigacja .topbar nav, okna pytań (dialogs.js), pasek narzędzi .tb, listy .list .item, pasek stanu .statusbar i kbd – w vizrs-ui.css (PLAN-ui U2) */
 
 /* ---------- zachowania przeglądarki, których aplikacja nie ma ---------- */
 /* obrazki i linki nie dają się wyciągnąć z okna; brak „gumowego” przewijania całej strony */
 img, a { -webkit-user-drag: none; }
 html, body { overscroll-behavior: none; }
-/* okna pytań na telefonie: arkusz od dołu z dużymi przyciskami (ten sam warunek co układ telefonu w Trio) */
-@media (max-width: 760px), (pointer: coarse) and (max-height: 560px) {
-  .dlg-back { align-items: flex-end; padding: 0; }
-  .dlg { width: 100%; border-radius: 16px 16px 0 0; padding: 10px 14px calc(14px + env(safe-area-inset-bottom)); max-height: 85dvh; overflow: auto; }
-  .dlg::before { content: ""; display: block; width: 40px; height: 4px; margin: 0 auto 10px; border-radius: 2px; background: var(--line-strong); }
-  .dlg-title, .dlg-text { text-align: center; }
-  .dlg-input { font-size: 16px; padding: 10px; }
-  .dlg-btns { flex-direction: column-reverse; gap: 8px; }
-  .dlg-btns button { width: 100%; min-height: 50px; font-size: 16px; font-weight: 600; border-radius: var(--r); }
-}
