@@ -2,6 +2,7 @@
 
 import { listFields, layerZ, PROPS, stripMarkup } from '/renderer.js';
 import { ask, askText } from '/dialogs.js';
+import { openMenu, closeMenu, menuOpen } from '/menu.js';
 import { visLen, limitText, polish } from '/field-rules.js';
 import { setHtml as writeHtml } from '/dom.js';
 import { $, $$, api, draft, esc, html, loadState, lockedBy, onAirLayer, onAnt, pv, sceneOf, selId, setAssets, setDirtyFlag, setDraft, show, state, toast } from './core.js';
@@ -118,15 +119,15 @@ export let wrList = {};
 export function setWrList(v) { wrList = v; }
 async function loadWr() { wrList = await api('GET', '/api/wordreplace').catch(() => ({})); }
 const wrMenu = document.createElement('div');
-wrMenu.className = 'ctxmenu';
-wrMenu.style.display = 'none';
+wrMenu.hidden = true;
 let wrCtx = null;
+const wrClose = () => { if (menuOpen() && !wrMenu.hidden) closeMenu(); wrCtx = null; };
 function wrApply(el, hit, word) {
   const a = el.selectionStart, lineStart = el.value.lastIndexOf('\n', a - 1) + 1;
   const startIdx = lineStart + hit.start; // indeks w znakach (UTF-16 ≈ znaki dla typowych skrótów)
   el.value = el.value.slice(0, startIdx) + word + el.value.slice(a);
   el.setSelectionRange(startIdx + word.length, startIdx + word.length);
-  wrMenu.style.display = 'none'; wrCtx = null;
+  wrClose();
   el.focus(); el.dispatchEvent(new Event('input', { bubbles: true }));
 }
 function wordReplaceAt(el) {
@@ -136,8 +137,8 @@ function wordReplaceAt(el) {
   if (!hit) return toast('Brak skrótu przed kursorem (lista zamian: ⚙ Stan)', true);
   if (hit.words.length === 1) return wrApply(el, hit, hit.words[0]);
   const r = el.getBoundingClientRect();
-  Object.assign(wrMenu.style, { display: 'block', left: r.left + 'px', top: r.bottom + 2 + 'px' });
   writeHtml(wrMenu, hit.words.map((w, i) => html`<button type="button" data-wi="${i}"><span translate="no">${w}</span><kbd>${i + 1}</kbd></button>`));
+  openMenu(wrMenu, r.left, r.bottom + 2, { onClose: () => { wrCtx = null; } });
   wrCtx = { el, hit };
 }
 // ---- skrót klawiszowy strony
@@ -225,9 +226,9 @@ export function init() {
   wrMenu.addEventListener('mousedown', (e) => { e.preventDefault(); const d = e.target.closest('[data-wi]'); if (d && wrCtx) wrApply(wrCtx.el, wrCtx.hit, wrCtx.hit.words[+d.dataset.wi]); });
   $('#fields').addEventListener('keydown', (e) => {
     const el = e.target;
-    if (wrCtx && wrMenu.style.display === 'block') {
+    if (wrCtx && !wrMenu.hidden) {
       if (/^[1-9]$/.test(e.key) && wrCtx.hit.words[+e.key - 1] !== undefined) { e.preventDefault(); wrApply(wrCtx.el, wrCtx.hit, wrCtx.hit.words[+e.key - 1]); return; }
-      if (e.key === 'Escape') { e.preventDefault(); wrMenu.style.display = 'none'; wrCtx = null; return; }
+      if (e.key === 'Escape') { e.preventDefault(); wrClose(); return; }
     }
     if (e.ctrlKey && e.code === 'Space' && /^(INPUT|TEXTAREA)$/.test(el.tagName) && el.dataset.f) { e.preventDefault(); wordReplaceAt(el); return; }
     // Enter w polu jednoliniowym / przy limicie linii nie wstawia nowego wiersza
@@ -236,7 +237,6 @@ export function init() {
       if (ml && el.value.split('\n').length >= ml && !e.ctrlKey) { e.preventDefault(); if (ml > 1) toast(`Maksymalnie ${ml} linie`, true); }
     }
   });
-  addEventListener('mousedown', (e) => { if (!e.target.closest('#wrMenu')) { wrMenu.style.display = 'none'; wrCtx = null; } });
   $('#fields').addEventListener('input', (e) => {
     const el = e.target;
     if (el.dataset.f && /^(INPUT|TEXTAREA)$/.test(el.tagName) && !enforceRules(el)) return;

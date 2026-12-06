@@ -22,7 +22,7 @@ let failures = 0;
 const ok = (cond, msg, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + msg + (!cond && info !== undefined ? ' → ' + JSON.stringify(info) : '')); if (!cond) failures++; };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // komponenty wspólne z PLAN-ui U-D2 – każdy ma sekcję galerii
-const COMPS = ['przyciski', 'pasek-narzedzi', 'pola', 'przelaczniki', 'zakladki', 'panel-lista', 'pigulki', 'tabela', 'karty', 'teksty', 'komunikaty', 'menu'];
+const COMPS = ['przyciski', 'komendy', 'pasek-narzedzi', 'pola', 'przelaczniki', 'zakladki', 'panel-lista', 'pigulki', 'tabela', 'karty', 'teksty', 'komunikaty', 'menu'];
 
 (async () => {
   const { chromium } = loadPlaywright();
@@ -65,6 +65,8 @@ const COMPS = ['przyciski', 'pasek-narzedzi', 'pola', 'przelaczniki', 'zakladki'
     ok(look.seg === 'rgb(245, 165, 36)', 'segment .on w kolorze akcentu', look);
     ok(look.tb === 'rgba(0, 0, 0, 0)', 'pasek narzędzi .tb – przyciski bez tła', look);
     ok(look.led === '50%' && look.bar === '24px', 'dioda .led i pasek stanu .statusbar', look);
+    const cmd = await p.evaluate(() => Object.fromEntries(['take', 'cont', 'go', 'stop'].map((k) => [k, getComputedStyle(document.querySelector('button.cmd.' + k)).borderTopColor])));
+    ok(cmd.take === 'rgb(239, 68, 68)' && cmd.cont === 'rgb(245, 165, 36)' && cmd.go === 'rgb(34, 197, 94)' && cmd.stop === 'rgb(239, 68, 68)', 'przyciski komend .cmd z rdzenia', cmd);
 
     // wybór w grupie
     await p.click('[data-seg-demo] button:nth-child(2)');

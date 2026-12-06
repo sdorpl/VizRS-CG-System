@@ -50,12 +50,9 @@ export async function api(method, url, body) {
   if (!r.ok) throw new Error(j.error || r.statusText);
   return j;
 }
-let toastT;
-export function toast(msg, err) {
-  let el = $('.toast'); if (!el) { el = document.createElement('div'); el.className = 'toast'; document.body.appendChild(el); }
-  el.textContent = msg; el.classList.toggle('err', !!err); el.style.opacity = 1;
-  clearTimeout(toastT); toastT = setTimeout(() => (el.style.opacity = 0), 2400);
-}
+// komunikat – wspólny moduł pakietu (toast(msg, err): err = błąd)
+import { toast } from '/toast.js';
+export { toast };
 export let show = { scenes: [], pages: [], playlists: [] }, state = { layers: [] }, assets = [];
 // przypisanie z innych modułów (import ES jest tylko do odczytu)
 export function setAssets(v) { assets = v; }

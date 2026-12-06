@@ -4,6 +4,9 @@ Entries up to 26.12.1 are in Polish.
 
 ## Unreleased
 
+- **Broadcast command buttons in the core (`button.cmd`):** TAKE, CONTINUE, OUT, UPDATE, ARM and the panel's let-in / take-off buttons now share one definition in `vizrs-ui.css` (`.take`, `.cont`, `.out`, `.update`, `.arm`, `.go`, `.stop`, `.stop.confirm`), shown on `/ui-kit`; Trio drops its own colors for them.
+- **Shared toast and context-menu modules (sdorpl/VizRS PLAN-ui U5):** `toast.js` (one message at a time, errors stay longer) and `menu.js` (context menu kept inside the window, closed by a click outside, Esc or leaving the window) – used by Trio (messages, Word Replace menu) and `/ui-kit`, copied to VizRS CG Artist and the VizRS CG Playout panel. Trio's phone app caches both for offline start.
+
 ## 26.12.7 (2026-12-06)
 
 - **Translated hints in multi-line fields:** `i18n.js` now translates the placeholder, `title` and `aria-label` of a `textarea` (Trio macros and Word Replace, the panel's events and live shows, VizRS CG Artist fields); the text typed into it is still never translated.

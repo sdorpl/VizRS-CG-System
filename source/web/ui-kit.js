@@ -1,19 +1,11 @@
 // Wzorzec UI (/ui-kit): galeria komponentów vizrs-ui.css (PLAN-ui U2). Tylko pokaz zachowań – bez API serwera.
 // Poza HTML, bo CSP stron nie wpuszcza skryptów inline.
 import { ask, askText, choose } from '/dialogs.js';
+import { toast } from '/toast.js';
+import { openMenu, buildMenu } from '/menu.js';
 
 const $ = (s) => document.querySelector(s);
 
-// komunikat (.toast): jeden naraz, znika po kilku sekundach
-let toastEl, toastTimer;
-function toast(text, kind) {
-  if (!toastEl) { toastEl = document.createElement('div'); document.body.append(toastEl); }
-  toastEl.className = 'toast' + (kind ? ' ' + kind : '');
-  toastEl.textContent = text;
-  toastEl.hidden = false;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { toastEl.hidden = true; }, kind === 'bad' ? 6000 : 3000);
-}
 const TOASTS = { '': 'Komunikat: krótka informacja o wyniku czynności.', ok: 'Zapisano zmiany.', bad: 'Nie udało się zapisać: serwer nie odpowiada.' };
 for (const b of document.querySelectorAll('[data-toast]')) b.addEventListener('click', () => toast(TOASTS[b.dataset.toast], b.dataset.toast));
 
@@ -53,7 +45,7 @@ $('#bDialog').addEventListener('click', () => { overlay.hidden = false; overlay.
 overlay.addEventListener('click', (e) => { if (e.target === overlay || e.target.closest('[data-close]')) closeDialog(); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !overlay.hidden) closeDialog(); });
 
-// menu kontekstowe (.ctxmenu)
+// menu kontekstowe (.ctxmenu) – wspólny moduł menu.js (zamykanie: klik obok, Esc, utrata fokusu)
 const MENU = [
   { h: 'Strona 1001' },
   { label: 'TAKE', key: 'F1' },
@@ -63,35 +55,6 @@ const MENU = [
   { label: 'Duplikuj stronę', key: 'Ctrl+D' },
   { label: 'Usuń stronę…', key: 'Del', danger: true },
 ];
-let menu;
-function closeMenu() { menu?.remove(); menu = null; }
-function openMenu(x, y) {
-  closeMenu();
-  menu = document.createElement('div');
-  menu.className = 'ctxmenu';
-  menu.setAttribute('role', 'menu');
-  for (const it of MENU) {
-    if (it === '-') { menu.append(document.createElement('hr')); continue; }
-    if (it.h) { const h = document.createElement('div'); h.className = 'h'; h.textContent = it.h; menu.append(h); continue; }
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.setAttribute('role', 'menuitem');
-    if (it.danger) b.className = 'danger';
-    b.disabled = !!it.disabled;
-    const l = document.createElement('span'); l.textContent = it.label;
-    const k = document.createElement('kbd'); k.textContent = it.key;
-    b.append(l, k);
-    b.addEventListener('click', () => { closeMenu(); toast(`${it.label} (pokaz)`); });
-    menu.append(b);
-  }
-  document.body.append(menu);
-  // menu nie wychodzi poza okno
-  const r = menu.getBoundingClientRect();
-  menu.style.left = Math.max(4, Math.min(x, innerWidth - r.width - 4)) + 'px';
-  menu.style.top = Math.max(4, Math.min(y, innerHeight - r.height - 4)) + 'px';
-}
-$('#ctxArea').addEventListener('contextmenu', (e) => { e.preventDefault(); openMenu(e.clientX, e.clientY); });
-$('#bMenu').addEventListener('click', (e) => { e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); openMenu(r.left, r.bottom + 4); });
-addEventListener('mousedown', (e) => { if (menu && !menu.contains(e.target)) closeMenu(); });
-addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
-addEventListener('blur', closeMenu);
+const openAt = (x, y) => openMenu(buildMenu(MENU, (it) => toast(`${it.label} (pokaz)`)), x, y);
+$('#ctxArea').addEventListener('contextmenu', (e) => { e.preventDefault(); openAt(e.clientX, e.clientY); });
+$('#bMenu').addEventListener('click', (e) => { e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); openAt(r.left, r.bottom + 4); });

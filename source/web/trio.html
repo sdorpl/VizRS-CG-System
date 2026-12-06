@@ -62,17 +62,7 @@
   #mc textarea { width: 100%; height: 100%; font: 12px var(--mono); resize: none; }
   #ehotkey { width: 110px; text-align: center; font: 600 12px var(--mono); }
   /* przyciski komend w stylu Live (button.big), kolory TAKE / CONTINUE / OUT / UPDATE / ARM zostają */
-  #ctl button { padding: 13px 6px; font-size: 16px; font-weight: 800; letter-spacing: .06em; border-radius: var(--r); }
-  #ctl button small { display: block; font-size: 10px; font-weight: 500; opacity: .75; letter-spacing: 0; }
-  #bTake { background: linear-gradient(180deg, #f05a52, #d42f28); border-color: var(--red); color: #fff; box-shadow: 0 1px 0 rgba(255, 255, 255, .2) inset, 0 4px 18px rgba(239, 68, 68, .3); }
-  #bTake:hover { background: linear-gradient(180deg, #ff6b63, var(--red)); border-color: #ff6b63; }
-  #bCont { background: linear-gradient(180deg, var(--acc-hi), var(--acc)); border-color: var(--acc); color: var(--acc-ink); box-shadow: 0 1px 0 rgba(255, 255, 255, .25) inset, 0 4px 14px rgba(245, 165, 36, .18); }
-  #bCont:hover { background: linear-gradient(180deg, #ffc866, var(--acc-hi)); border-color: var(--acc-hi); }
-  #bOut:hover { border-color: var(--red); color: var(--red-t); }
-  #bUpd { background: var(--info-bg); border-color: rgba(59, 130, 246, .6); color: var(--blue-t); }
-  #bUpd:hover { background: rgba(59, 130, 246, .25); border-color: var(--blue); }
-  #bArm { background: var(--ok-bg); border-color: rgba(34, 197, 94, .5); color: var(--green-t); }
-  #bArm:hover { background: rgba(34, 197, 94, .22); border-color: var(--green); }
+  #ctl button { padding: 13px 6px; }
   #layers .item { cursor: default; display: flex; gap: 6px; align-items: center; }
   #layers .item > span:nth-child(2) { flex: 1; min-width: 0; }
   #layers .lname { width: 56px; flex: none; }
@@ -190,7 +180,7 @@
     #monitors { padding: 0; }
     #monitors .mon { max-height: 42dvh; }
     #layers .item button.icon { min-width: 48px; min-height: 44px; }
-    #bClear2 { margin: 8px 10px; min-height: 50px; background: var(--bad-bg); border-color: var(--red); color: var(--red-t); font-weight: 700; border-radius: var(--r); }
+    #bClear2 { margin: 8px 10px; min-height: 50px; }
 
     /* Kolejka */
     #queueView > header { flex-wrap: wrap; }
@@ -320,11 +310,11 @@
       </div>
     </section>
     <div id="ctl">
-      <button id="bTake">TAKE<small>F1 · Ctrl+Enter</small></button>
-      <button id="bCont">CONTINUE<small>F2</small></button>
-      <button id="bOut">OUT<small>F3</small></button>
-      <button id="bUpd" title="Podmień dane na antenie bez ponownej animacji">UPDATE<small>F4</small></button>
-      <button id="bArm" title="Uzbrój stronę na wyjściu Preview (bez wejścia na antenę)">ARM<small>F6 · preview</small></button>
+      <button id="bTake" class="cmd take">TAKE<small>F1 · Ctrl+Enter</small></button>
+      <button id="bCont" class="cmd cont">CONTINUE<small>F2</small></button>
+      <button id="bOut" class="cmd out">OUT<small>F3</small></button>
+      <button id="bUpd" class="cmd update" title="Podmień dane na antenie bez ponownej animacji">UPDATE<small>F4</small></button>
+      <button id="bArm" class="cmd arm" title="Uzbrój stronę na wyjściu Preview (bez wejścia na antenę)">ARM<small>F6 · preview</small></button>
     </div>
   </div>
 
@@ -343,7 +333,7 @@
     <section class="panel" style="flex:1">
       <header><h3>Na antenie – warstwy</h3></header>
       <div class="scroll list" id="layers"></div>
-      <button id="bClear2" class="ph">✖ CLEAR ALL</button>
+      <button id="bClear2" class="ph cmd stop">✖ CLEAR ALL</button>
     </section>
    </div>
     <section class="panel" id="queueView" data-pane="queue" style="flex:1.6">

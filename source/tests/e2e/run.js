@@ -410,7 +410,7 @@ async function waitUp() {
     ok((await sf2.inputValue()) === 'Spotkał się z Prezydent', 'Word Replace: @p + Ctrl+Spacja → Prezydent', await sf2.inputValue());
     await sf2.fill('@m'); await sf2.click(); await sf2.evaluate((e) => e.setSelectionRange(2, 2));
     await trio.keyboard.press('Control+Space'); await sleep(200);
-    ok(await trio.evaluate(() => document.querySelector('#wrMenu').style.display === 'block'), 'Word Replace: wiele słów → menu wyboru');
+    ok(await trio.evaluate(() => !document.querySelector('#wrMenu').hidden), 'Word Replace: wiele słów → menu wyboru');
     await trio.keyboard.press('2'); await sleep(200);
     ok((await sf2.inputValue()) === 'Ministra', 'Word Replace: wybór klawiszem 2', await sf2.inputValue());
     // klik w element podglądu przenosi do pola
