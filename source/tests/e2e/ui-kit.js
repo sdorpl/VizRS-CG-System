@@ -106,6 +106,18 @@ const COMPS = ['przyciski', 'pasek-narzedzi', 'pola', 'przelaczniki', 'zakladki'
     await sleep(200);
     ok((await p.textContent('h1')) === 'VizRS suite UI kit', 'przekład angielski nagłówka', await p.textContent('h1'));
     ok((await p.textContent('[data-comp=przyciski] h2')) === 'Buttons', 'przekład angielski sekcji');
+    // pole wielowierszowe: podpowiedź to tekst UI (przekład), treść – użytkownika (bez przekładu, także dopisana później)
+    const ta = await p.evaluate(async () => {
+      const t = document.querySelector('#kNote');
+      t.value = 'Zapisz'; t.setAttribute('title', 'Notatka');
+      const extra = document.createElement('textarea'); extra.placeholder = 'Tekst wielowierszowy'; extra.textContent = 'Zapisz'; document.body.append(extra);
+      await new Promise((r) => setTimeout(r, 50));
+      const out = { ph: t.placeholder, title: t.title, val: t.value, ph2: extra.placeholder, val2: extra.value };
+      extra.remove();
+      return out;
+    });
+    ok(ta.ph === 'Multi-line text' && ta.ph2 === 'Multi-line text' && ta.title === 'Note', 'pole wielowierszowe: podpowiedź i title przetłumaczone', ta);
+    ok(ta.val === 'Zapisz' && ta.val2 === 'Zapisz', 'pole wielowierszowe: treść bez przekładu', ta);
     if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'ui-kit-en.png'), fullPage: true });
 
     // telefon: nagłówek bez przewijania w bok
