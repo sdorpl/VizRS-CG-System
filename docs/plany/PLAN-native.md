@@ -14,11 +14,16 @@ z tym samym wyglądem i ruchem. OBS, Trio i Artist zostają przy `renderer.js`.
    pilnuje `tools/native-compare.js` (strona po stronie z Chromium) i testy jednostkowe (krzywe, `trackValue`,
    dopasowanie tekstu, model tickera, strefy czasowe). Zmiana w `renderer.js` → ta sama zmiana w `source/render/`.
 2. **Wyjątek od „zero zależności”** tylko w osobnym workspace `source/render/` (jak `source/shell/`): tiny-skia,
-   rustybuzz (z ttf-parser), wuff, serde_json, png, jpeg-decoder – lista w nagłówku `Cargo.toml`. Serwer `vizrs` bez zmian.
+   rustybuzz (z ttf-parser), wuff, serde_json, png, jpeg-decoder, image-webp i `vizrs-model` z tego repo – lista w nagłówku
+   `Cargo.toml`. Serwer `vizrs` bez zmian.
 3. **Kanał protokołu:** renderer sam czyta `/events`, `/fonts` i `/assets` jak strona `/output` (serwer bez zmian);
    klatki oddaje playoutowi przez stdin/stdout procesu podrzędnego (rekordy RGBA w rozmiarze kanału lub obszaru).
 4. **Braki zgłaszane, nie zgadywane:** czego renderer nie umie (`check`, flaga w każdej klatce), to playout rysuje
    Chromium (`renderer: auto`). Grafika nigdy nie znika z powodu renderera natywnego.
+5. **Lista braków w jednym miejscu – `vizrs-model`.** Co renderer obsługuje (presety ruchu, formaty obrazów, tryby
+   tickera, rodziny systemowe) i statyczne sprawdzenie sceny są w `source/model/src/native.rs` (`check`, flaga w klatce
+   i VizRS CG Artist – plan Artist `PLAN-kanal-natywny.md`, KN1). Zmiana obsługi w `source/render/` → ta sama zmiana
+   w `source/model/src/native.rs`, w tym samym commicie.
 
 ## Etapy
 

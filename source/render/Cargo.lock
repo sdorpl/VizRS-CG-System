@@ -354,6 +354,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "383ad40bb927465ec0ce7720e033cb4ca06912855fc35db31b5755d0de75b1ee"
 
 [[package]]
+name = "vizrs-model"
+version = "26.12.8"
+
+[[package]]
 name = "vizrs-render"
 version = "0.3.0"
 dependencies = [
@@ -363,6 +367,7 @@ dependencies = [
  "rustybuzz",
  "serde_json",
  "tiny-skia",
+ "vizrs-model",
  "wuff",
 ]
 

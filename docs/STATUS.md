@@ -49,7 +49,7 @@
 Wybierz z [LUKI.md](LUKI.md) pozycję o najwyższym priorytecie (G1 → G2 → G3). Otwarte plany (szczegóły w [plany/README.md](plany/README.md)):
 - spójny UI pakietu (sdorpl/VizRS PLAN-ui): U2 wydane w 26.12.6; U4 w Trio i na stronie startowej wydane w 26.12.7, U5 (`toast.js`, `menu.js`, `button.cmd`) i U7 (bramka `tools/ui-gate.mjs`) wydane w 26.12.8 (Artist, panel i AppManager – w ich wydaniach);
 - renderer natywny – reszta N3/N4, pomiar na A1 (N0, PLAN-ampere A1/A3/A4), N5;
-- KN1 planu VizRS CG Artist `docs/plany/PLAN-kanal-natywny.md` (S22, decyzje przyjęte 2026-12-07): sprawdzenie obsługi sceny przez renderer natywny (`native::check_scene`) przenosi się z `source/render` do `vizrs-model`, żeby Artist pokazywał przy scenie „natywnie / Chromium”;
+- KN1 planu VizRS CG Artist `docs/plany/PLAN-kanal-natywny.md` (S22) – **zrobione w `main`** (2026-12-07): sprawdzenie „pójdzie natywnie?” w `vizrs-model` (`source/model/src/native.rs`), `vizrs-render` z niego korzysta; czeka na wydanie CG System, potem KN2 w Artist;
 - L5 – wskaźnik scen z ciągłym ruchem w Artist (LUKI #20, praca w VizRS CG Artist);
 - odłożone: A5 (`.cgpack` w Ruście, decyzja 2026-12-07); do decyzji: T3 (usunięcie `/artist`, 3.0), A3/B5 ruchu belek, P5 przenoszenia, T5.2 tickera, N5; GTK 4 – plan pakietu PLAN-gtk4.md w sdorpl/VizRS (najpierw K0: Tauri 2.13).
 

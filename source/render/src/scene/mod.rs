@@ -11,10 +11,11 @@ use tiny_skia::Transform;
 
 use crate::clock;
 use crate::display::{mul, Color, DNode, Fill, Paint, Radius, TextBlock};
-use crate::model::{has_follow, num_of, parse_color, str_of, truthy, Node, Scene};
+use crate::model::{has_follow, num_of, parse_color, str_of, to_model_json, truthy, Node, Scene};
 use crate::res::Resources;
 use crate::text::{self, Fit, Layout, Style};
 use crate::ticker::{self, Item};
+use vizrs_model::native::Kind;
 
 mod text_node;
 mod ticker_node;
@@ -474,7 +475,7 @@ impl Player {
         if db.has_family(font) {
             return true;
         }
-        let system = crate::font::SYSTEM_FAMILIES.iter().any(|f| f.eq_ignore_ascii_case(font));
+        let system = crate::font::is_system_family(font);
         drop(db);
         if !system {
             self.issue(i, &format!("font „{font}” spoza wbudowanych (Chromium pobrałby go z Google Fonts)"));
@@ -519,10 +520,8 @@ impl Player {
             if !vis {
                 continue;
             }
-            if let Some(m) = &node.motion {
-                for why in crate::motion::unsupported(m) {
-                    self.issue(i, &why);
-                }
+            for why in &node.unsupported {
+                self.issue(i, why);
             }
             self.states[i].w = self.num(i, "w").max(0.0);
             self.states[i].h = self.num(i, "h").max(0.0);
@@ -856,49 +855,30 @@ pub fn motion_used(m: &Value) -> bool {
     })
 }
 
-/// Statyczny przegląd sceny: co na pewno nie jest obsługiwane natywnie (bez rysowania).
-pub fn check_scene(scene: &Scene, fonts: &crate::font::FontDb) -> Vec<String> {
+/// Powód przejścia do Chromium jako wiersz `vizrs-render check` i flagi `unsupported` w klatce.
+pub fn reason_text(kind: Kind, slot: &str, arg: &str) -> String {
+    match (kind, slot) {
+        (Kind::Motion, "in" | "out") => format!("ruch {slot}: {arg}"),
+        (Kind::Motion, "loop") => "ruch: pętla uwagi".into(),
+        (Kind::Motion, "bg") => "ruch: efekt tła".into(),
+        (Kind::Motion, _) => format!("ruch {slot} (efekt tekstu)"),
+        (Kind::Image, _) => format!("obraz {arg} (format)"),
+        (Kind::Ticker, _) => format!("ticker w trybie {arg}"),
+        (Kind::Font, _) => format!("font „{arg}” spoza wbudowanych (Chromium pobrałby go z Google Fonts)"),
+    }
+}
+
+/// Statyczny przegląd sceny (`show.scenes[]`): co na pewno nie jest obsługiwane natywnie (bez rysowania) – wiersze
+/// „scena / węzeł: powód” z `vizrs_model::native::check_scene`, bez powtórzeń.
+pub fn check_scene(scene: &Value, fonts: &crate::font::FontDb) -> Vec<String> {
+    let label = Scene::from_json(scene).label().to_string();
     let mut out = Vec::new();
-    fn walk(nodes: &[Node], scene: &Scene, fonts: &crate::font::FontDb, out: &mut Vec<String>) {
-        for n in nodes {
-            let mut add = |why: String| {
-                let msg = format!("{} / {}: {why}", scene.label(), n.label());
-                if !out.contains(&msg) {
-                    out.push(msg);
-                }
-            };
-            for why in n.motion.as_ref().map(crate::motion::unsupported).unwrap_or_default() {
-                add(why);
-            }
-            let p = |k: &str| n.prop_at(k, 0.0, &Map::new());
-            match n.kind.as_str() {
-                "image" => {
-                    let src = str_of(&p("src"));
-                    if !src.is_empty() && !crate::image::supported_name(&src) {
-                        add(format!("obraz {src} (format)"));
-                    }
-                }
-                "ticker" => {
-                    let m = str_of(&p("tickerMode"));
-                    if !matches!(m.as_str(), "crawl" | "roll" | "wipe" | "whip") {
-                        add(format!("ticker w trybie {m}"));
-                    }
-                }
-                _ => {}
-            }
-            if matches!(n.kind.as_str(), "text" | "clock" | "ticker") {
-                let font = str_of(&p("font"));
-                let known = crate::font::is_font_file(&font)
-                    || fonts.has_family(&font)
-                    || crate::font::SYSTEM_FAMILIES.iter().any(|f| f.eq_ignore_ascii_case(&font));
-                if !known {
-                    add(format!("font „{font}” spoza wbudowanych (Chromium pobrałby go z Google Fonts)"));
-                }
-            }
-            walk(&n.children, scene, fonts, out);
+    for i in vizrs_model::native::check_scene(&to_model_json(scene), &|f| fonts.has_family(f)) {
+        let msg = format!("{label} / {}: {}", i.label, reason_text(i.kind, i.slot, &i.arg));
+        if !out.contains(&msg) {
+            out.push(msg);
         }
     }
-    walk(&scene.nodes, scene, fonts, &mut out);
     out
 }
 
@@ -933,6 +913,21 @@ mod tests {
         assert!(!motion_used(&serde_json::json!({"in":"none","origin":[0,0]})));
         assert!(motion_used(&serde_json::json!({"in":{"type":"slide"}})));
         assert!(motion_used(&serde_json::json!({"loop":{"type":"breathe"}})));
+    }
+
+    #[test]
+    fn unsupported_motion_and_check_lines() {
+        let n = Node::from_json(
+            &serde_json::json!({"id":"a","motion":{"in":{"type":"flip"},"textIn":{"type":"chars-up"},"loop":{"type":"pulse"},"bg":"glow"}}),
+        );
+        assert_eq!(n.unsupported, ["ruch in: flip", "ruch textIn (efekt tekstu)", "ruch: pętla uwagi", "ruch: efekt tła"]);
+        assert!(Node::from_json(&serde_json::json!({"motion":{"in":{"type":"wipe"},"out":{"type":"clip"}}})).unsupported.is_empty());
+        // dwa węzły o tej samej nazwie z tym samym brakiem – jeden wiersz
+        let s = serde_json::json!({"name":"S","nodes":[
+            {"id":"x","name":"T","type":"image","props":{"src":"a.gif"}},
+            {"id":"y","name":"T","type":"image","props":{"src":"a.gif"}},
+            {"id":"z","type":"ticker","props":{"tickerMode":"slots","font":"Arial"}}]});
+        assert_eq!(check_scene(&s, &crate::font::FontDb::new()), ["S / T: obraz a.gif (format)", "S / z: ticker w trybie slots"]);
     }
 
     #[test]

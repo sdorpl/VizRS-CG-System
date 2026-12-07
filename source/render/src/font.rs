@@ -116,9 +116,9 @@ pub fn decode_font(data: &[u8]) -> Result<Vec<u8>, String> {
     }
 }
 
-/// Rodziny systemowe, którym w rendererze odpowiada font zastępczy (bez pobierania z Google Fonts).
-pub const SYSTEM_FAMILIES: [&str; 11] =
-    ["Arial", "Helvetica", "Verdana", "Georgia", "Times New Roman", "Courier New", "Tahoma", "Impact", "sans-serif", "serif", "monospace"];
+/// Rodziny systemowe, którym w rendererze odpowiada font zastępczy, i rozpoznanie pliku fontu – z `vizrs-model`
+/// (wspólne ze sprawdzeniem „pójdzie natywnie?” w VizRS CG Artist).
+pub use vizrs_model::native::{is_font_file, is_system_family, SYSTEM_FAMILIES};
 
 #[derive(Default)]
 pub struct FontDb {
@@ -272,11 +272,6 @@ impl FontDb {
     pub fn face_for(&self, chain: &[usize], c: char) -> Option<usize> {
         chain.iter().copied().find(|&i| self.faces[i].has_char(c)).or_else(|| chain.first().copied())
     }
-}
-
-pub fn is_font_file(name: &str) -> bool {
-    let l = name.to_ascii_lowercase();
-    l.ends_with(".ttf") || l.ends_with(".otf") || l.ends_with(".woff") || l.ends_with(".woff2")
 }
 
 fn family_name(face: &ttf_parser::Face) -> Option<String> {

@@ -4,7 +4,8 @@
 //!
 //! Natywnie: presety, które dają się wyrazić przekształceniem 2D, kryciem, przycięciem prostokątnym i rozmyciem.
 //! Reszta (odwrócenia 3D z perspektywą, maska ukośna, żaluzja, glitch i rozdzielenie RGB, efekty tekstu, pętle uwagi,
-//! efekty tła) – `unsupported` zgłasza ją, a strona wraca do Chromium (zasada „czego nie umie, zgłasza”).
+//! efekty tła) – zgłasza ją `vizrs_model::native::motion_unsupported` (lista presetów `MOTION_TYPES`), a strona wraca
+//! do Chromium (zasada „czego nie umie, zgłasza”).
 
 use serde_json::Value;
 use std::collections::HashMap;
@@ -185,27 +186,6 @@ pub fn ease(name: &str, x: f64) -> f64 {
 // ---------------------------------------------------------------- presety
 const SLIDE_X: f64 = 1920.0;
 const SLIDE_Y: f64 = 1080.0;
-
-/// Presety wejścia/wyjścia, które renderer natywny rysuje.
-pub const NATIVE_TYPES: &[&str] = &[
-    "none",
-    "",
-    "slide",
-    "fade",
-    "zoom",
-    "zoom-in",
-    "pop",
-    "wipe",
-    "wipe-y",
-    "clip",
-    "blur",
-    "rotate",
-    "skew",
-    "drop",
-    "slide-overshoot",
-    "split-reveal",
-    "bar-grow",
-];
 
 fn clip_inset(dir: &str, a: f64) -> [f64; 4] {
     match dir {
@@ -494,7 +474,7 @@ pub fn origin_of(m: &Value) -> Option<[f64; 2]> {
     Some([num(a.first(), 0.5), num(a.get(1), 0.5)])
 }
 
-/// Koniec wejścia węzła (s od początku sceny), bez efektów tekstu (te zgłasza `unsupported`).
+/// Koniec wejścia węzła (s od początku sceny), bez efektów tekstu (te zgłasza `vizrs_model::native`).
 fn in_end(m: &Value, shift: f64) -> f64 {
     match m.get("in") {
         Some(spec) if kind(Some(spec)).is_some() => {
@@ -528,30 +508,6 @@ pub fn sequence_shifts<'a>(nodes: impl Iterator<Item = (&'a str, Option<&'a Valu
     let mut busy = Vec::new();
     for id in ids {
         shift(id, &by_id, &mut out, &mut busy);
-    }
-    out
-}
-
-/// Czego z ruchu węzła renderer natywny nie narysuje (puste – wszystko natywnie).
-pub fn unsupported(m: &Value) -> Vec<String> {
-    let mut out = Vec::new();
-    for k in ["in", "out"] {
-        if let Some(t) = kind(m.get(k)) {
-            if !NATIVE_TYPES.contains(&t) {
-                out.push(format!("ruch {k}: {t}"));
-            }
-        }
-    }
-    for k in ["textIn", "textOut"] {
-        if kind(m.get(k)).is_some_and(|t| t != "none") {
-            out.push(format!("ruch {k} (efekt tekstu)"));
-        }
-    }
-    if kind(m.get("loop")).is_some_and(|t| t != "none") {
-        out.push("ruch: pętla uwagi".into());
-    }
-    if m.get("bg").and_then(Value::as_str).is_some_and(|b| !b.is_empty() && b != "none") {
-        out.push("ruch: efekt tła".into());
     }
     out
 }
@@ -597,13 +553,5 @@ mod tests {
         let cyc2 = json!({"after":"x"});
         let sh = sequence_shifts([("x", Some(&cyc)), ("y", Some(&cyc2))].into_iter());
         assert!(sh.values().all(|v| v.is_finite()));
-    }
-
-    #[test]
-    fn co_zostaje_w_chromium() {
-        assert!(unsupported(&json!({"in":{"type":"wipe"},"out":{"type":"clip"},"origin":[0,0]})).is_empty());
-        let u = unsupported(&json!({"in":{"type":"flip"},"textIn":{"type":"chars-up"},"loop":{"type":"pulse"},"bg":"glow"}));
-        assert_eq!(u.len(), 4, "{u:?}");
-        assert!(unsupported(&json!({"in":{"type":"none"},"loop":{"type":"none"},"bg":"none"})).is_empty());
     }
 }

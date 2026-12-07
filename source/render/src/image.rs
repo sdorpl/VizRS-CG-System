@@ -16,11 +16,8 @@ pub fn decode(data: &[u8]) -> Result<Pixmap, String> {
     Err("nieobsługiwany format obrazu".into())
 }
 
-/// Czy renderer natywny umie narysować plik o tej nazwie.
-pub fn supported_name(src: &str) -> bool {
-    let l = src.to_ascii_lowercase();
-    l.ends_with(".png") || l.ends_with(".jpg") || l.ends_with(".jpeg") || l.ends_with(".webp")
-}
+/// Czy renderer natywny umie narysować plik o tej nazwie (lista rozszerzeń – `vizrs_model::native::IMAGE_EXTS`).
+pub use vizrs_model::native::image_supported as supported_name;
 
 fn premultiplied(mut rgba: Vec<u8>, w: u32, h: u32) -> Result<Pixmap, String> {
     for p in rgba.as_chunks_mut::<4>().0 {

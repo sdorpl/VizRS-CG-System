@@ -144,7 +144,7 @@ fn check(a: &Args) -> Result<(), String> {
     let (mut ok, mut all) = (0, 0);
     for s in scenes(&show) {
         let scene = Scene::from_json(&s);
-        let issues = check_scene(&scene, &db);
+        let issues = check_scene(&s, &db);
         all += 1;
         if issues.is_empty() {
             ok += 1;

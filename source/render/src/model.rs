@@ -4,6 +4,19 @@
 
 use serde_json::{Map, Value};
 
+/// Wartość `serde_json` jako `Json` z `vizrs-model` (sprawdzenie „pójdzie natywnie?”).
+pub fn to_model_json(v: &Value) -> vizrs_model::json::Json {
+    use vizrs_model::json::Json;
+    match v {
+        Value::Null => Json::Null,
+        Value::Bool(b) => Json::Bool(*b),
+        Value::Number(n) => Json::Num(n.as_f64().unwrap_or(0.0)),
+        Value::String(s) => Json::Str(s.clone()),
+        Value::Array(a) => Json::Arr(a.iter().map(to_model_json).collect()),
+        Value::Object(o) => Json::Obj(o.iter().map(|(k, v)| (k.clone(), to_model_json(v))).collect()),
+    }
+}
+
 /// Typ właściwości (jak `t` w `PROPS`).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Kind {
@@ -359,6 +372,8 @@ pub struct Node {
     pub fields: Map<String, Value>,
     pub show_if: Option<(String, String)>,
     pub motion: Option<Value>,
+    /// Czego z ruchu renderer natywny nie narysuje (`vizrs_model::native`, liczone raz przy wczytaniu).
+    pub unsupported: Vec<String>,
     pub children: Vec<Node>,
 }
 
@@ -370,6 +385,15 @@ impl Node {
             Some((field, c.get("value").map(str_of).unwrap_or_default()))
         });
         let motion = v.get("motion").filter(|m| m.is_object()).cloned();
+        let unsupported = motion
+            .as_ref()
+            .map(|m| {
+                vizrs_model::native::motion_unsupported(&to_model_json(m))
+                    .into_iter()
+                    .map(|(slot, arg)| crate::scene::reason_text(vizrs_model::native::Kind::Motion, slot, &arg))
+                    .collect()
+            })
+            .unwrap_or_default();
         Node {
             id: v.get("id").map(str_of).unwrap_or_default(),
             name: v.get("name").map(str_of).unwrap_or_default(),
@@ -380,6 +404,7 @@ impl Node {
             fields: obj("fields"),
             show_if,
             motion,
+            unsupported,
             children: v.get("children").and_then(Value::as_array).map(|c| c.iter().map(Node::from_json).collect()).unwrap_or_default(),
         }
     }

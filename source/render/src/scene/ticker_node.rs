@@ -13,7 +13,7 @@ impl Player {
             self.states[i].tk_raw = Some((raw, label.clone()));
         }
         let mode = self.txt(i, "tickerMode");
-        if !matches!(mode.as_str(), "crawl" | "roll" | "wipe" | "whip") {
+        if !vizrs_model::native::ticker_mode_supported(&mode) {
             let msg = format!("ticker w trybie {mode}");
             self.issue(i, &msg);
             return;

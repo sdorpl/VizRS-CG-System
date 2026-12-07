@@ -4,6 +4,8 @@ Entries up to 26.12.1 are in Polish.
 
 ## Unreleased
 
+- **"Will it go native?" check in `vizrs-model` (VizRS CG Artist plan PLAN-kanal-natywny, KN1):** the list of what the native renderer supports (motion presets, image formats, ticker modes, system font families) and the static scene check moved from `vizrs-render` to `vizrs-model` (`native::check_scene`, returning structured issues: node, kind, motion slot, argument). `vizrs-render check` and the per-frame "all native" flag use it, with unchanged output (INFO24, R7); VizRS CG Artist will use the same check to mark scenes that go through Chromium on the channel. `vizrs-render` now depends on `vizrs-model` by path (same repository).
+
 ## 26.12.8 (2026-12-06)
 
 - **Broadcast command buttons in the core (`button.cmd`):** TAKE, CONTINUE, OUT, UPDATE, ARM and the panel's let-in / take-off buttons now share one definition in `vizrs-ui.css` (`.take`, `.cont`, `.out`, `.update`, `.arm`, `.go`, `.stop`, `.stop.confirm`), shown on `/ui-kit`; Trio drops its own colors for them.
