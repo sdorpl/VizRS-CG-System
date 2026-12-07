@@ -4,11 +4,11 @@ version = 4
 
 [[package]]
 name = "vizrs"
-version = "26.12.8"
+version = "26.12.9"
 dependencies = [
  "vizrs-model",
 ]
 
 [[package]]
 name = "vizrs-model"
-version = "26.12.8"
+version = "26.12.9"

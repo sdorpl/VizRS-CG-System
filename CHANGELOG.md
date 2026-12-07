@@ -4,6 +4,8 @@ Entries up to 26.12.1 are in Polish.
 
 ## Unreleased
 
+## 26.12.9 (2026-12-07)
+
 - **"Will it go native?" check in `vizrs-model` (VizRS CG Artist plan PLAN-kanal-natywny, KN1):** the list of what the native renderer supports (motion presets, image formats, ticker modes, system font families) and the static scene check moved from `vizrs-render` to `vizrs-model` (`native::check_scene`, returning structured issues: node, kind, motion slot, argument). `vizrs-render check` and the per-frame "all native" flag use it, with unchanged output (INFO24, R7); VizRS CG Artist will use the same check to mark scenes that go through Chromium on the channel. `vizrs-render` now depends on `vizrs-model` by path (same repository).
 - **Security:** `serde_json` 1.0.157 in `vizrs-render` and the window (`vizrs-shell`) – fixes RUSTSEC-2026-0649 and RUSTSEC-2026-0650 (stack overflow when parsing deeply nested JSON); the dependency audit is green again.
 
