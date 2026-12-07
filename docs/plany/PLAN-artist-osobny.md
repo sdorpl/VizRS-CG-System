@@ -1,6 +1,6 @@
 # PLAN: VizRS CG Artist jako osobna aplikacja (osobne repo), Rust tam, gdzie się opłaca
 
-> Stan (2026-11-24): **A0–A4, A6, A7 wykonane; A1 (wydanie 26.11.12, 2026-11-24): crate `source/model/` (`json.rs`, `validate.rs`, `ticker.rs`), serwer z niego korzysta, VizRS CG Artist 26.11.12 waliduje nim zapis sceny i import show (tag `v26.11.12`, LUKI Artist #7 zamknięta). A5 (`.cgpack` w Ruście) – do zrobienia** (wcześniej 2026-11-07: A0, A2–A4, A6, A7), VizRS CG Artist wydany (0.3.0). Decyzja użytkownika (2026-11-07): **nie przepisujemy wszystkiego na Rust
+> Stan (2026-11-24): **A0–A4, A6, A7 wykonane; A1 (wydanie 26.11.12, 2026-11-24): crate `source/model/` (`json.rs`, `validate.rs`, `ticker.rs`), serwer z niego korzysta, VizRS CG Artist 26.11.12 waliduje nim zapis sceny i import show (tag `v26.11.12`, LUKI Artist #7 zamknięta). A5 (`.cgpack` w Ruście) – odłożone (decyzja użytkownika 2026-12-07: `cgpack.js` wystarcza; wrócić, gdy okno ma importować paczki bez strony)** (wcześniej 2026-11-07: A0, A2–A4, A6, A7), VizRS CG Artist wydany (0.3.0). Decyzja użytkownika (2026-11-07): **nie przepisujemy wszystkiego na Rust
 > na siłę – kanwa zostaje w JS** (`renderer.js`, `ScenePlayer`), zasada „Jeden renderer” obowiązuje dalej.
 > Opis bieżącego działania Artist w [DOKUMENTACJA](../DOKUMENTACJA.md) dotyczy zamrożonego `/artist`.
 
@@ -77,7 +77,7 @@ Zasady:
 | **A2** | Nowe repo **VizRS CG Artist**: workspace, CI (Linux), kopia `web/` Artist + `sync-cg.sh --check`, okno GTK 4 + WebKitGTK 6.0 (prototyp G0 z PLAN-gtk4: skalowanie ułamkowe, pisownia pl, most IPC), moduły bez GUI z `source/shell/` | okno otwiera Artist z działającym zdalnym serwerem; `tools/engines.js` – 0 różnic WebKitGTK 6.0 wobec Chromium | M |
 | **A3** | Lokalny serwer API w procesie Artist: show z pliku, assets, fonty, kopia robocza, kopie zapasowe, walidacja | Artist działa bez `vizrs`; `tests/e2e/artist.js` przechodzi na trybie pliku | M |
 | **A4** | Tryb anteny: połączenie z `vizrs` (token, `rev`/409, blokady, `/events`), deploy sceny / zestawu scen, okno scalania | edycja lokalna → deploy → strona w Trio na antenie | M |
-| **A5** | `.cgpack` w Ruście (`vizrs-pack`); strona woła IPC/API zamiast `cgpack.js` | dla `examples/*.cgpack` wynik identyczny z JS (test porównawczy), potem usunięcie JS | M |
+| **A5** (odłożone, 2026-12-07) | `.cgpack` w Ruście (`vizrs-pack`); strona woła IPC/API zamiast `cgpack.js` | dla `examples/*.cgpack` wynik identyczny z JS (test porównawczy), potem usunięcie JS | M |
 | **A6** | Integracja z systemem: AppImage/.deb (Linux), potem Windows (§7 pkt 1), skojarzenia `.show.json`/`.cgpack`, ostatnie pliki | instalacja na czystym Linuksie i Windows | S |
 | **A7** | Przełączenie w CG System: `/artist` z serwera zamrożony (§7 pkt 2), menu Artist znika z `source/shell/`, CLAUDE.md i DOKUMENTACJA odsyłają do nowego repo | wykonane (2026-11-07): `vizrs-shell` tylko Trio/wyjście, `/artist` zamrożony zapas w przeglądarce, testy E2E zaliczone | S |
 | **A8** (opcja) | Kolejne części do Rusta tylko z konkretnym powodem (np. eksport filmu/miniatur przez `vizrs-render`, wyszukiwanie w dużych show) | – | – |
