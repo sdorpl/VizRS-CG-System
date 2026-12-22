@@ -1,7 +1,8 @@
 # PLAN – lekkie `/output` dla bezgłowego Chromium (Ampere A1)
 
 Status: **L1–L4 wdrożone** (2026-10-24): `?fps=N`, `?fx=step` (efekty ruchowe wyłączone), uśpienie pętli bez stron,
-wskazówki w DOKUMENTACJA §10 i instrukcji; test klatek screencastu w `tests/e2e/motion.js`. L5 (wskaźnik w Artist) – później.
+wskazówki w DOKUMENTACJA §10 i instrukcji; test klatek screencastu w `tests/e2e/motion.js`. L5 (wskaźnik w VizRS CG Artist) – otwarte, pierwsze
+w kolejce Artist (jego `docs/STATUS.md`, LUKI #20).
 Decyzje z §6: osobne parametry `fps` i `fx=step` (bez `lite=1`); w L2 efekty ruchowe wyłączone.
 Dotyczy wypalania `/output` w obraz kanału przez bezgłowy Chromium bez GPU: VizRS CG Playout (ErsatzTV)
 (wcześniej także VizRS ffPlayout System – od 2026-10-24 archiwum). Docelowo Oracle Cloud Free, Ampere A1 (arm64, do 4 OCPU), gdzie grafika ma się
@@ -131,7 +132,7 @@ okazji L1: zatrzymać pętlę przy pustym `players` i wznowić przy pierwszym `n
 - **Wideo w grafice:** nie na kanale wypalanym. Każda klatka filmu to pełna klatka screencastu.
 - **Rozmiar elementu nie ma znaczenia:** liczy się tylko to, czy obraz się zmienia.
 
-### L5. (później, G3) Wskaźnik kosztu w Artist
+### L5. (otwarte, G3) Wskaźnik kosztu w Artist
 
 Artist mógłby wskazywać sceny z animacją ciągłą w stanie ustalonym (`blink`, `motion.loop`,
 `motion.bg`, ticker `crawl`, wideo), np. ikoną „ciągły ruch” na liście scen.
@@ -145,7 +146,7 @@ Artist mógłby wskazywać sceny z animacją ciągłą w stanie ustalonym (`blin
 - Po wdrożeniu parametry trafiają do `docs/API.md` (sekcja „Wyjście `/output`”) i do dokumentacji
   VizRS CG Playout.
 
-## 6. Decyzje do podjęcia
+## 6. Decyzje (rozstrzygnięte – zob. nagłówek)
 
 1. Nazwy parametrów: `fps` i `fx=step` (propozycja) albo jeden `?lite=1` (25 kl./s + schodki).
 2. Czy w L2 efekty ruchowe wyłączać, czy też próbkować schodkami (np. `float` w 4 pozycjach).

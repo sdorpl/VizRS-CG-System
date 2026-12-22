@@ -4,6 +4,10 @@ Entries up to 26.12.1 are in Polish.
 
 ## Unreleased
 
+- **`vizrs-render` builds with `--locked` again:** `source/render/Cargo.lock` still pointed at `vizrs-model` 26.12.8 in the 26.12.9 tag, so an image that builds the renderer from that tag with `cargo build --locked` (VizRS CG Playout, `VIZRS_REF`) would fail. CI now builds and tests the renderer with `--locked`. VizRS CG Playout should skip 26.12.9 as `VIZRS_REF` and use the next release.
+- **Weekly release check:** `tools/check-release.sh` (shared by the suite, run by `audit.yml`) fails when the newest version tag has no published GitHub release.
+- **Docs:** status, plans and the renderer documentation brought up to date (N5 – `renderer: auto` by default – has been done in VizRS CG Playout since 2026-11-01).
+
 ## 26.12.9 (2026-12-07)
 
 - **"Will it go native?" check in `vizrs-model` (VizRS CG Artist plan PLAN-kanal-natywny, KN1):** the list of what the native renderer supports (motion presets, image formats, ticker modes, system font families) and the static scene check moved from `vizrs-render` to `vizrs-model` (`native::check_scene`, returning structured issues: node, kind, motion slot, argument). `vizrs-render check` and the per-frame "all native" flag use it, with unchanged output (INFO24, R7); VizRS CG Artist will use the same check to mark scenes that go through Chromium on the channel. `vizrs-render` now depends on `vizrs-model` by path (same repository).
