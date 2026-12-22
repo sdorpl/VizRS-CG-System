@@ -4,6 +4,7 @@
 //! Zero zależności zewnętrznych: własny HTTP/1.1, SSE i JSON.
 
 mod app;
+mod asset_hash;
 mod audit;
 mod backup;
 mod client;
@@ -650,6 +651,31 @@ mod tests {
         assert!(b.contains("_.._x.png") || b.contains("__x.png") || b.contains("x.png"));
         assert!(!d.join("x.png").exists());
         assert_eq!(call(&e, &cfg, "GET", "/assets/..%2fshow.json", "").0, 404);
+        std::fs::remove_dir_all(d).ok();
+    }
+
+    #[test]
+    fn asset_hashes_follow_content() {
+        let (e, cfg, d) = setup("asset-hash");
+        let sha = |q: &str| {
+            let (c, b) = call(&e, &cfg, "GET", &format!("/api/assets{q}"), "");
+            assert_eq!(c, 200);
+            let list = Json::parse(&b).unwrap();
+            let Json::Arr(a) = &list else { panic!("lista") };
+            let it = a.iter().find(|x| x.str("name") == Some("logo.png")).unwrap();
+            (it.num("size"), it.str("sha256").map(String::from))
+        };
+        assert_eq!(call(&e, &cfg, "POST", "/api/assets?name=logo.png", "abc").0, 200);
+        assert_eq!(sha(""), (None, None), "bez hash=1 odpowiedź jak dotąd");
+        let abc = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+        assert_eq!(sha("?hash=1"), (Some(3.0), Some(abc.into())));
+        // nadpisanie treścią tej samej długości: nowy skrót, bez śmieci po zapisie podmienianym
+        assert_eq!(call(&e, &cfg, "POST", "/api/assets?name=logo.png", "abd").0, 200);
+        let (size, other) = sha("?hash=1");
+        assert_eq!(size, Some(3.0));
+        assert_ne!(other.as_deref(), Some(abc));
+        assert_eq!(std::fs::read(d.join("assets/logo.png")).unwrap(), b"abd");
+        assert!(!std::fs::read_dir(&d).unwrap().flatten().any(|f| f.file_name().to_string_lossy().ends_with(".tmp")));
         std::fs::remove_dir_all(d).ok();
     }
 

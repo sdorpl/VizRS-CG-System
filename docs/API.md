@@ -40,7 +40,7 @@ Kody: `400` zły argument/walidacja · `401` brak tokenu · `403` obca witryna a
 ## Zasoby i narzędzia
 | Ścieżka | Opis |
 |---|---|
-| `GET /assets`, `POST /assets?name=plik.png`, `DELETE /assets/<nazwa>` | obrazy/wideo/fonty (dozwolone: png jpg jpeg gif webp svg mp4 webm ttf otf woff woff2; plik do 64 MB, łącznie do 2 GB) |
+| `GET /assets`, `POST /assets?name=plik.png`, `DELETE /assets/<nazwa>` | obrazy/wideo/fonty (dozwolone: png jpg jpeg gif webp svg mp4 webm ttf otf woff woff2; plik do 64 MB, łącznie do 2 GB). `POST` o zajętej nazwie zastępuje plik. `GET /assets?hash=1` (od 26.12.10) dodaje do każdej pozycji `size` (bajty) i `sha256` (szesnastkowo) – porównanie treści bez pobierania; starszy serwer pomija parametr i pól nie ma |
 | `GET /fonts` | rodziny fontów dostępnych offline (wbudowane) |
 | `GET\|PUT /animpresets` | biblioteka presetów animacji (Artist) |
 | `GET\|PUT /wordreplace` | lista zamian słów stanowiska (`{"@p":["Prezydent"]}`) |

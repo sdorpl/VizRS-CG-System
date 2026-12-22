@@ -10,7 +10,7 @@ use crate::engine::{self, Engine};
 use crate::http::{Request, Response};
 use crate::json::Json;
 use crate::static_files::{self, safe_name};
-use crate::{fonts, ticker, HEALTH_PINGS};
+use crate::{asset_hash, fonts, ticker, HEALTH_PINGS};
 
 /// Limit łącznego rozmiaru katalogu assets.
 const MAX_ASSETS_TOTAL: u64 = 2 * 1024 * 1024 * 1024;
@@ -224,9 +224,16 @@ fn assets_api(a: Api, m: &str, rest: &[&str]) -> Response {
                 .map(|rd| rd.flatten().filter_map(|e| e.file_name().into_string().ok()).collect())
                 .unwrap_or_default();
             list.sort();
+            let hashes = req.q("hash") == Some("1");
             Response::json(&Json::Arr(
                 list.into_iter()
-                    .map(|n| Json::obj().with("name", n.as_str()).with("url", format!("/assets/{n}")))
+                    .map(|n| {
+                        let item = Json::obj().with("name", n.as_str()).with("url", format!("/assets/{n}"));
+                        match hashes.then(|| asset_hash::of(&engine.data_dir.join("assets").join(&n))).flatten() {
+                            Some((size, sha)) => item.with("size", size as f64).with("sha256", sha.as_str()),
+                            None => item,
+                        }
+                    })
                     .collect(),
             ))
         }
@@ -245,14 +252,23 @@ fn assets_api(a: Api, m: &str, rest: &[&str]) -> Response {
                 return Response::err(413, "przekroczony limit rozmiaru katalogu assets");
             }
             let p: &Path = &engine.data_dir.join("assets").join(&name);
-            match std::fs::write(p, &req.body) {
+            // zapis podmieniany: wyjście, które właśnie pobiera nadpisywany plik, nie dostanie uciętego
+            let tmp = engine.data_dir.join(format!(".asset-{}-{:?}.tmp", std::process::id(), std::thread::current().id()));
+            let saved = std::fs::write(&tmp, &req.body).and_then(|_| std::fs::rename(&tmp, p));
+            asset_hash::forget(p);
+            if saved.is_err() {
+                std::fs::remove_file(&tmp).ok();
+            }
+            match saved {
                 Ok(_) => Response::json(&Json::obj().with("name", name.as_str()).with("url", format!("/assets/{name}"))),
                 Err(e) => Response::err(500, &e.to_string()),
             }
         }
         ("DELETE", ["assets", name]) => {
             if let Some(n) = safe_name(name) {
-                std::fs::remove_file(engine.data_dir.join("assets").join(n)).ok();
+                let p = engine.data_dir.join("assets").join(n);
+                std::fs::remove_file(&p).ok();
+                asset_hash::forget(&p);
             }
             Response::ok()
         }
