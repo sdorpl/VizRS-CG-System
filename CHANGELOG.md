@@ -4,6 +4,8 @@ Entries up to 26.12.1 are in Polish.
 
 ## Unreleased
 
+## 26.12.10 (2026-12-23)
+
 - **Asset hashes in the API:** `GET /api/assets?hash=1` adds `size` and `sha256` to every asset, so a client sending scenes (VizRS CG Artist) can tell that a file with the same name has different content without downloading it. Hashes are computed on the first request and kept until the file changes; without the parameter the response is unchanged. `POST /api/assets` now replaces a file atomically, so an output downloading it at that moment never gets a truncated image. SHA-256 lives in `vizrs-model` (`sha256`), shared with VizRS CG Artist.
 - **`vizrs-render` builds with `--locked` again:** `source/render/Cargo.lock` still pointed at `vizrs-model` 26.12.8 in the 26.12.9 tag, so an image that builds the renderer from that tag with `cargo build --locked` (VizRS CG Playout, `VIZRS_REF`) would fail. CI now builds and tests the renderer with `--locked`. VizRS CG Playout should skip 26.12.9 as `VIZRS_REF` and use the next release.
 - **Weekly release check:** `tools/check-release.sh` (shared by the suite, run by `audit.yml`) fails when the newest version tag has no published GitHub release.
