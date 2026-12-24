@@ -98,7 +98,8 @@ function boards(MO) {
   const srv = spawn(VIZRS, ['--port', String(port), '--tcp', '0', '--data', data], { stdio: 'ignore' });
   if (OUT) fs.mkdirSync(OUT, { recursive: true });
   const { chromium } = loadPlaywright();
-  const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
+  // chrome-headless-shell domyślnie dopasowuje litery do siatki pikseli (hinting „full”), zwykły Chrome – nie
+  const browser = await chromium.launch({ args: ['--font-render-hinting=none'], ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}) });
   const worst = new Map(), whole = [];
   let frames = 0;
   try {
