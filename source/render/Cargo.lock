@@ -355,7 +355,7 @@ checksum = "383ad40bb927465ec0ce7720e033cb4ca06912855fc35db31b5755d0de75b1ee"
 
 [[package]]
 name = "vizrs-model"
-version = "26.12.10"
+version = "26.12.11"
 
 [[package]]
 name = "vizrs-render"

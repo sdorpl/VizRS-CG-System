@@ -4,6 +4,8 @@ Entries up to 26.12.1 are in Polish.
 
 ## Unreleased
 
+## 26.12.11 (2026-12-24)
+
 - **Native renderer (`vizrs-render`): all of `node.motion`** (PLAN-native N3, N4). 3D flips, diagonal mask, shutter, glitch, RGB split, every text effect (`textIn` / `textOut`), attention loops and background effects are now drawn without Chromium, so scenes using them stay native on a channel. `vizrs-model` (`native::check_scene`) reports them as supported from this version on.
 - **Native renderer: animated WebP**, looped like in the browser; files over 128 MB when decoded still go through Chromium.
 - **Native renderer is faster, with ARM (Ampere A1) in mind:** blur, shadows and layer blending use plain integer loops that the compiler vectorizes on both x86 and ARM. Moving elements with a shadow cost up to 5 times less CPU. `vizrs-render bench` now measures the same path as `stream` (only the changed area is sent).

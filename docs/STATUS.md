@@ -2,10 +2,10 @@
 
 > Aktualizuj w tym samym commicie, który zmienia stan. Plan: [plany/PLAN-rozbudowy.md](plany/PLAN-rozbudowy.md).
 >
-> **Ostatnia aktualizacja:** 2026-12-23
+> **Ostatnia aktualizacja:** 2026-12-24
 
 ## Bieżący etap
-**Wydanie 26.12.10** (2026-12-23): skróty zasobów w `GET /api/assets?hash=1` (wysyłka z VizRS CG Artist wykrywa zmienione pliki) i `source/render/Cargo.lock` zgodny z `vizrs-model`. Znacznika v26.12.9 nie używać jako `VIZRS_REF` – budowa renderera z `--locked` z niego pada. Historia wydań – [CHANGELOG.md](../CHANGELOG.md), wersje sąsiadów – `ZGODNOSC.md` w [sdorpl/VizRS](https://github.com/sdorpl/VizRS/blob/main/ZGODNOSC.md).
+**Wydanie 26.12.11** (2026-12-24): renderer natywny rysuje cały ruch `node.motion` (3D, efekty tekstu, pętle, tło, glitch, RGB) i animowany WebP, z mniejszym kosztem na x86 i ARM. Znacznika v26.12.9 nie używać jako `VIZRS_REF` – budowa renderera z `--locked` z niego pada. Historia wydań – [CHANGELOG.md](../CHANGELOG.md), wersje sąsiadów – `ZGODNOSC.md` w [sdorpl/VizRS](https://github.com/sdorpl/VizRS/blob/main/ZGODNOSC.md).
 
 **Ruch belek (powiązania dock)** – [plany/PLAN-ruch-belek.md](plany/PLAN-ruch-belek.md): wdrożony (2026-11-16) – cel na innej warstwie w wyjściu jednej warstwy (A0b), krzywa `ease` (A1), edytor w VizRS CG Artist (A2), reguła krawędzi z obrysu celu, łańcuch, największe przesunięcie, powrót po OUT celu (B1–B4). Odłożone: ustawianie w Trio (A3), nazwany stos (B5).
 
@@ -49,7 +49,6 @@
 Kolejność prac całego pakietu – sdorpl/VizRS [PLAN-domkniecie.md](https://github.com/sdorpl/VizRS/blob/main/PLAN-domkniecie.md). W tym repo:
 
 1. pomiar na Ampere A1: `vizrs-render bench`, potem A3 i test 24 h ([plany/PLAN-ampere-optymalizacja.md](plany/PLAN-ampere-optymalizacja.md) A1, A3, A4);
-2. reszta N3/N4 renderera ([plany/PLAN-native.md](plany/PLAN-native.md)) – kolejność według wyniku pomiaru i scen, które dziś idą przez Chromium.
 
 **Do decyzji użytkownika:** T3 (usunięcie `/artist`, 3.0), A3 / B5 ruchu belek, P5 przenoszenia, T5.2 tickera, N4.4 i N5 (relay i kanały) planu okien i serwera, certyfikaty podpisu (LUKI #19).
 **Odłożone:** A5 (`.cgpack` w Ruście, decyzja 2026-12-07); GTK 4 – sdorpl/VizRS PLAN-gtk4.md (K0 zrobione, K2–K5 czekają na Tauri z GTK 4).
