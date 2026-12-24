@@ -158,10 +158,41 @@ jobs:
       - run: npm install --no-save playwright@$PLAYWRIGHT_VERSION && npx playwright install --with-deps chromium
       - name: Zgodność z Chromium
         run: PLAYWRIGHT_DIR=$PWD node tools/native-compare.js && PLAYWRIGHT_DIR=$PWD node tools/native-compare.js ../examples/archiwum/R7_NEWS.show.json
+      - name: Zgodność ruchu z Chromium (presety, efekty tekstu, pętle, tło, animowany WebP)
+        run: PLAYWRIGHT_DIR=$PWD node tools/motion-compare.js
       - uses: actions/upload-artifact@v7
         with:
           name: vizrs-render-linux
           path: source/render/target/release/vizrs-render
+
+  # renderer natywny na ARM: kanał działa na Oracle Ampere A1 (aarch64) – te same testy i ta sama zgodność z Chromium
+  render-arm:
+    needs: test
+    runs-on: ubuntu-24.04-arm
+    defaults:
+      run:
+        working-directory: source
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            source
+            source/render
+      - name: Budowa serwera (strona /output do porównania)
+        run: cargo build --release --locked --bin vizrs
+      - name: vizrs-render – testy, budowa
+        working-directory: source/render
+        run: cargo test --locked && cargo build --release --locked
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright@$PLAYWRIGHT_VERSION && npx playwright install --with-deps chromium
+      - name: Zgodność z Chromium
+        run: PLAYWRIGHT_DIR=$PWD node tools/native-compare.js && PLAYWRIGHT_DIR=$PWD node tools/native-compare.js ../examples/archiwum/R7_NEWS.show.json
+      - name: Zgodność ruchu z Chromium
+        run: PLAYWRIGHT_DIR=$PWD node tools/motion-compare.js
 
   # okno natywne vizrs-shell (osobny workspace z zależnościami; rdzeń vizrs bez zmian)
   shell:
