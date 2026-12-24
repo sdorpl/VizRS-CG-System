@@ -554,24 +554,8 @@ impl Raster {
         };
         let (w, h, radius) = (node.w, node.h, radius.clone());
         self.blit(dst, key, m, mask, alpha, |lin, out_pix_bounds| {
-            // kształt przesunięty o dy, rozmyty, z wyciętym polem (cień tylko na zewnątrz)
-            let e = 3.0 * sigma + 2.0;
-            let b = Bounds::mapped(-e, dy - e, w + e, h + dy + e, &lin);
-            let pad = blur::extent(sigma * scale_of(&lin));
-            let b = b.inflate(pad);
-            let (ox, oy) = (b.l.floor(), b.t.floor());
-            let (pw, ph) = ((b.r.ceil() - ox) as u32, (b.b.ceil() - oy) as u32);
-            *out_pix_bounds = (ox as i32, oy as i32);
-            let mut pix = Pixmap::new(pw.max(1), ph.max(1))?;
-            let tf = mul(Transform::from_translate(-ox, -oy), lin);
-            let path = shape(0.0, dy, w, h, &radius)?;
-            let paint = SkPaint { shader: Shader::SolidColor(sk_color(color, 1.0)), anti_alias: true, ..SkPaint::default() };
-            pix.fill_path(&path, &paint, FillRule::Winding, tf, None);
-            let (pw, ph) = (pix.width() as usize, pix.height() as usize);
-            blur::tinted(pix.data_mut(), pw, ph, sigma * scale_of(&lin), [color[0], color[1], color[2]]);
-            let cut = shape(0.0, 0.0, w, h, &radius)?;
-            let clear = SkPaint { blend_mode: BlendMode::Clear, anti_alias: true, ..SkPaint::default() };
-            pix.fill_path(&cut, &clear, FillRule::Winding, tf, None);
+            let (pix, origin) = raster_box_shadow(w, h, &radius, sigma, dy, color, lin, true)?;
+            *out_pix_bounds = origin;
             Some(pix)
         });
     }
@@ -610,6 +594,120 @@ impl Raster {
         c.used = frame;
         compose(dst, &c.pix, ix as i32 + c.ox, iy as i32 + c.oy, alpha, mask);
     }
+}
+
+/// Najmniej pikseli środka, przy których opłaca się go pominąć i powielić.
+const MIDDLE_MIN: i32 = 16;
+
+/// Ile pikseli środka boku `side` (px elementu, skala `s`) można pominąć: przy każdym końcu zostaje narożnik `corner`,
+/// `dy` (px elementu) i zasięg rozmycia `reach` (px urządzenia) – dalej wszystkie wiersze albo kolumny cienia są takie same.
+/// Wynik: (pierwszy pomijalny piksel od początku kształtu, liczba pikseli).
+fn middle(side: f32, s: f32, corner: f32, dy: f32, reach: f32) -> (i32, i32) {
+    let end = ((corner + dy.abs()) * s + reach).ceil() as i32 + 2;
+    let n = (side * s).floor() as i32 - 2 * end;
+    if n >= MIDDLE_MIN {
+        (end, n)
+    } else {
+        (end, 0)
+    }
+}
+
+/// Raster cienia pudełka i jego lewy górny róg: kształt przesunięty o `dy`, rozmyty, z wyciętym polem (cień tylko na zewnątrz).
+/// `short` – bez obrotu i pochylenia środek boków się powtarza: rozmywany jest kształt bez niego, a wynik rozciągany
+/// powieleniem kolumny i wiersza (poświata `bg: glow` zmienia σ co klatkę, więc pamięć podręczna jej nie pomaga).
+#[allow(clippy::too_many_arguments)]
+fn raster_box_shadow(
+    w: f32,
+    h: f32,
+    radius: &Radius,
+    sigma: f32,
+    dy: f32,
+    color: Color,
+    lin: Transform,
+    short: bool,
+) -> Option<(Pixmap, (i32, i32))> {
+    let s = sigma * scale_of(&lin);
+    let e = 3.0 * sigma + 2.0;
+    let pad = blur::extent(s);
+    let b = Bounds::mapped(-e, dy - e, w + e, h + dy + e, &lin).inflate(pad);
+    let (ox, oy) = (b.l.floor(), b.t.floor());
+    let (pw, ph) = (((b.r.ceil() - ox) as u32).max(1), ((b.b.ceil() - oy) as u32).max(1));
+    // zaokrąglenie dopasowane do całego pola – krótszy kształt ma mieć te same narożniki
+    let (radius, corner) = match radius {
+        Radius::Px(r) => {
+            let r = r.min(w / 2.0).min(h / 2.0).max(0.0);
+            (Radius::Px(r), Some((r, r)))
+        }
+        Radius::Corners(c) => {
+            let c = fit_corners(w, h, c);
+            let most = |k: usize| c.iter().map(|r| r[k]).fold(0.0, f32::max);
+            (Radius::Corners(c), Some((most(0), most(1))))
+        }
+        Radius::Ellipse => (Radius::Ellipse, None),
+    };
+    let straight = lin.kx == 0.0 && lin.ky == 0.0 && lin.sx > 0.0 && lin.sy > 0.0;
+    let ((ex, nx), (ey, ny)) = match corner {
+        Some((rx, ry)) if short && straight => (middle(w, lin.sx, rx, 0.0, pad), middle(h, lin.sy, ry, dy, pad)),
+        _ => ((0, 0), (0, 0)),
+    };
+    let mut pix = Pixmap::new(pw - nx as u32, ph - ny as u32)?;
+    let tf = mul(Transform::from_translate(-ox, -oy), lin);
+    let at = |origin: f32, end: i32| origin.floor() as i32 + end;
+    let (cx, cy) = (at(tf.tx, ex), at(tf.ty, ey));
+    // wycięcie środka już w px urządzenia: krawędzie trafiają w te same ułamki piksela co w całym kształcie
+    let short_path = |y: f32| shorten(&shape(0.0, y, w, h, &radius)?.transform(tf)?, (cx, nx), (cy, ny));
+    let paint = SkPaint { shader: Shader::SolidColor(sk_color(color, 1.0)), anti_alias: true, ..SkPaint::default() };
+    pix.fill_path(&short_path(dy)?, &paint, FillRule::Winding, Transform::identity(), None);
+    let (sw, sh) = (pix.width() as usize, pix.height() as usize);
+    blur::tinted(pix.data_mut(), sw, sh, s, [color[0], color[1], color[2]]);
+    let clear = SkPaint { blend_mode: BlendMode::Clear, anti_alias: true, ..SkPaint::default() };
+    pix.fill_path(&short_path(0.0)?, &clear, FillRule::Winding, Transform::identity(), None);
+    let pix = stretch(pix, (cx as usize, nx as usize), (cy as usize, ny as usize))?;
+    Some((pix, (ox as i32, oy as i32)))
+}
+
+/// Kształt bez `nx` kolumn od `cx` i `ny` wierszy od `cy`: punkty za wycięciem przesunięte o pełne piksele.
+fn shorten(path: &Path, (cx, nx): (i32, i32), (cy, ny): (i32, i32)) -> Option<Path> {
+    use tiny_skia::{PathSegment, Point};
+    let cut = |v: f32, c: i32, n: i32| if v > c as f32 + n as f32 / 2.0 { v - n as f32 } else { v };
+    let at = |p: Point| Point::from_xy(cut(p.x, cx, nx), cut(p.y, cy, ny));
+    let mut out = PathBuilder::new();
+    for seg in path.segments() {
+        match seg {
+            PathSegment::MoveTo(p) => out.move_to(at(p).x, at(p).y),
+            PathSegment::LineTo(p) => out.line_to(at(p).x, at(p).y),
+            PathSegment::QuadTo(a, p) => out.quad_to(at(a).x, at(a).y, at(p).x, at(p).y),
+            PathSegment::CubicTo(a, b, p) => out.cubic_to(at(a).x, at(a).y, at(b).x, at(b).y, at(p).x, at(p).y),
+            PathSegment::Close => out.close(),
+        }
+    }
+    out.finish()
+}
+
+/// Wstawia `nx` powtórzeń kolumny `cx` i `ny` powtórzeń wiersza `cy`.
+fn stretch(src: Pixmap, (cx, nx): (usize, usize), (cy, ny): (usize, usize)) -> Option<Pixmap> {
+    if nx == 0 && ny == 0 {
+        return Some(src);
+    }
+    let (sw, sh) = (src.width() as usize, src.height() as usize);
+    let mut out = Pixmap::new((sw + nx) as u32, (sh + ny) as u32)?;
+    let row = (sw + nx) * 4;
+    let (from, to) = (src.data(), out.data_mut());
+    for y in 0..sh {
+        let s = &from[y * sw * 4..(y + 1) * sw * 4];
+        let first = if y > cy { y + ny } else { y };
+        let d = &mut to[first * row..(first + 1) * row];
+        let (left, right) = s.split_at(cx * 4);
+        d[..left.len()].copy_from_slice(left);
+        d[left.len()..left.len() + nx * 4].as_chunks_mut::<4>().0.fill([right[0], right[1], right[2], right[3]]);
+        d[left.len() + nx * 4..].copy_from_slice(right);
+        if y == cy {
+            for k in 1..=ny {
+                to.copy_within(cy * row..(cy + 1) * row, (cy + k) * row);
+            }
+        }
+    }
+    Some(out)
 }
 
 /// Gotowy raster na płótno w pełnych pikselach; z maską (zaokrąglone przycięcie dzieci) – przez tiny-skia.
@@ -1092,6 +1190,37 @@ mod tests {
         let a = shape(0.0, 0.0, 200.0, 100.0, &Radius::Corners([[20.0, 20.0]; 4])).unwrap().bounds();
         let b = shape(0.0, 0.0, 200.0, 100.0, &Radius::Px(20.0)).unwrap().bounds();
         assert_eq!(a, b);
+    }
+
+    #[test]
+    fn short_shadow_equals_whole() {
+        let corners = Radius::Corners([[30.0, 12.0], [0.0, 0.0], [8.0, 20.0], [90.0, 90.0]]);
+        let color = [0.76, 0.13, 0.13, 1.0];
+        // wszystkie wymiary, σ, przesunięcia i skale dla jednego zaokrąglenia; wynik – ile razy skrót zadziałał
+        let check = |radius: &Radius| {
+            let mut cut = 0;
+            for (w, h) in [(230.0, 110.0), (130.5, 120.25), (50.0, 140.0), (40.0, 30.0)] {
+                for (sigma, dy) in [(3.0, 0.0), (8.37, 0.0), (13.0, 0.0), (10.0, 6.67), (0.1, 3.0)] {
+                    for (sx, sy, tx, ty) in [(1.0, 1.0, 0.0, 0.0), (0.8333, 0.8333, 0.25, 0.390625), (1.31, 0.77, 0.75, 0.5)] {
+                        let lin = Transform::from_row(sx, 0.0, 0.0, sy, tx, ty);
+                        let [a, b] = [true, false].map(|short| raster_box_shadow(w, h, radius, sigma, dy, color, lin, short).unwrap());
+                        assert_eq!((a.1, a.0.width(), a.0.height()), (b.1, b.0.width(), b.0.height()), "{w}x{h} σ {sigma}");
+                        assert!(a.0.data() == b.0.data(), "{w}x{h} σ {sigma} dy {dy} skala {sx}x{sy}: inny obraz");
+                        cut += usize::from(middle(w, sx, 10.0, 0.0, blur::extent(sigma * scale_of(&lin))).1 > 0);
+                    }
+                }
+            }
+            cut
+        };
+        let check = &check;
+        std::thread::scope(|s| {
+            let runs = [Radius::Px(0.0), Radius::Px(10.0), Radius::Px(999.0), corners, Radius::Ellipse].map(|r| s.spawn(move || check(&r)));
+            assert!(runs.into_iter().all(|r| r.join().unwrap() > 0));
+        });
+        // obrót – bez skrótu
+        let turned = Transform::from_rotate(5.0);
+        let [a, b] = [true, false].map(|k| raster_box_shadow(400.0, 300.0, &Radius::Px(4.0), 5.0, 0.0, [1.0; 4], turned, k).unwrap().0);
+        assert_eq!(a.data(), b.data());
     }
 
     #[test]
