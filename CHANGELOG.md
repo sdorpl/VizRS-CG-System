@@ -4,6 +4,8 @@ Entries up to 26.12.1 are in Polish.
 
 ## Unreleased
 
+## 26.12.12 (2026-12-24)
+
 - **Native renderer: the `glow` background costs about 40% less CPU.** The glow changes its blur every frame, so the shadow of the whole box was blurred again each time. Now only the corners and edges are blurred and the repeating middle is copied; the picture is the same to the byte. The same shortcut serves every box shadow that is not rotated or skewed.
 
 ## 26.12.11 (2026-12-24)
