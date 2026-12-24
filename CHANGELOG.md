@@ -4,6 +4,12 @@ Entries up to 26.12.1 are in Polish.
 
 ## Unreleased
 
+- **Native renderer (`vizrs-render`): all of `node.motion`** (PLAN-native N3, N4). 3D flips, diagonal mask, shutter, glitch, RGB split, every text effect (`textIn` / `textOut`), attention loops and background effects are now drawn without Chromium, so scenes using them stay native on a channel. `vizrs-model` (`native::check_scene`) reports them as supported from this version on.
+- **Native renderer: animated WebP**, looped like in the browser; files over 128 MB when decoded still go through Chromium.
+- **Native renderer is faster, with ARM (Ampere A1) in mind:** blur, shadows and layer blending use plain integer loops that the compiler vectorizes on both x86 and ARM. Moving elements with a shadow cost up to 5 times less CPU. `vizrs-render bench` now measures the same path as `stream` (only the changed area is sent).
+- **Closer to the browser:** text baseline in moving elements, highlight (`[[…]]`) backgrounds under the text shadow, and no background bleeding through a rounded border.
+- **`tools/motion-compare.js`** compares every motion effect with Chromium frame by frame (133 variants, at most 2% different pixels). CI runs it, together with `native-compare.js`, on x86 and on ARM.
+
 ## 26.12.10 (2026-12-23)
 
 - **Asset hashes in the API:** `GET /api/assets?hash=1` adds `size` and `sha256` to every asset, so a client sending scenes (VizRS CG Artist) can tell that a file with the same name has different content without downloading it. Hashes are computed on the first request and kept until the file changes; without the parameter the response is unchanged. `POST /api/assets` now replaces a file atomically, so an output downloading it at that moment never gets a truncated image. SHA-256 lives in `vizrs-model` (`sha256`), shared with VizRS CG Artist.

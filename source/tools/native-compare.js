@@ -46,7 +46,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const B = `http://127.0.0.1:${port}`;
   if (OUT) fs.mkdirSync(OUT, { recursive: true });
   const { chromium } = loadPlaywright();
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
   let worst = 0, fails = 0;
   try {
     for (let i = 0; i < 80; i++) { try { await fetch(B + '/api/state'); break; } catch (e) { await sleep(100); } }

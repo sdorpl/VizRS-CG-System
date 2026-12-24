@@ -11,6 +11,7 @@ use std::time::{Duration, Instant};
 use tiny_skia::Pixmap;
 
 use crate::font::{self, FontDb};
+use crate::image::{Anim, Decoded};
 
 /// Pobranie pliku: ścieżka serwera (`/assets/x.png`, `/fonts/x.woff2`) → bajty.
 pub type Fetch = dyn Fn(&str) -> Result<Vec<u8>, String> + Send + Sync;
@@ -19,6 +20,9 @@ pub type Fetch = dyn Fn(&str) -> Result<Vec<u8>, String> + Send + Sync;
 enum Img {
     Loading,
     Ready(Arc<Pixmap>),
+    Anim(Arc<Anim>),
+    /// Animacja za duża dla renderera natywnego.
+    TooBig,
     /// Nieudane wczytanie: następna próba nie wcześniej niż …
     Failed(Instant),
 }
@@ -82,8 +86,13 @@ impl Resources {
                 let state = fetch(&asset_path(&src)).and_then(|b| crate::image::decode(&b));
                 let mut images = self.images.lock().unwrap_or_else(|e| e.into_inner());
                 match state {
-                    Ok(p) => {
-                        images.insert(src, Img::Ready(Arc::new(p)));
+                    Ok(d) => {
+                        let img = match d {
+                            Decoded::Still(p) => Img::Ready(Arc::new(p)),
+                            Decoded::Anim(a) => Img::Anim(Arc::new(a)),
+                            Decoded::TooBig => Img::TooBig,
+                        };
+                        images.insert(src, img);
                     }
                     Err(e) => {
                         eprintln!("vizrs-render: obraz {src}: {e}");
@@ -119,25 +128,41 @@ impl Resources {
         }
     }
 
-    /// Obraz z assets (adres `http…`/`data:` – nieobsługiwany); `None`, dopóki się nie wczyta.
-    pub fn image(&self, src: &str) -> Option<Arc<Pixmap>> {
+    /// Stan obrazu z assets (adres `http…`/`data:` – nieobsługiwany); pierwsze użycie zamawia wczytanie.
+    fn img(&self, src: &str) -> Option<Img> {
         let mut images = self.images.lock().unwrap_or_else(|e| e.into_inner());
         match images.get(src).cloned() {
-            Some(Img::Ready(p)) => return Some(p),
-            Some(Img::Loading) => return None,
-            Some(Img::Failed(at)) if at.elapsed() < RETRY => return None,
-            _ => {}
+            Some(Img::Failed(at)) if at.elapsed() >= RETRY => {}
+            None => {}
+            known => return known,
         }
         self.fetch.as_ref()?;
         images.insert(src.to_string(), Img::Loading);
         drop(images);
         self.submit(Job::Image(src.to_string()));
-        if self.blocking {
-            if let Some(Img::Ready(p)) = self.images.lock().unwrap_or_else(|e| e.into_inner()).get(src) {
-                return Some(Arc::clone(p));
-            }
+        self.images.lock().unwrap_or_else(|e| e.into_inner()).get(src).cloned()
+    }
+
+    /// Obraz (przy animowanym – klatka `frame`); `None`, dopóki się nie wczyta.
+    pub fn image_frame(&self, src: &str, frame: u32) -> Option<Arc<Pixmap>> {
+        match self.img(src)? {
+            Img::Ready(p) => Some(p),
+            Img::Anim(a) => a.frames.get(frame as usize).or(a.frames.last()).cloned(),
+            _ => None,
         }
-        None
+    }
+
+    /// Animacja obrazu: `None` – nieruchomy albo jeszcze niewczytany.
+    pub fn anim(&self, src: &str) -> Option<Arc<Anim>> {
+        match self.img(src)? {
+            Img::Anim(a) => Some(a),
+            _ => None,
+        }
+    }
+
+    /// Animacja przekracza `image::ANIM_MAX_BYTES`: strona idzie przez Chromium.
+    pub fn too_big(&self, src: &str) -> bool {
+        matches!(self.img(src), Some(Img::TooBig))
     }
 
     /// Font węzła z assets (`*.ttf` …) – zamawiany przy pierwszym użyciu. Czy jest gotowy.
@@ -190,7 +215,7 @@ mod tests {
     #[test]
     fn missing_fetch_gives_nothing() {
         let r = Resources::new(FontDb::new(), None, true);
-        assert!(r.image("a.png").is_none());
+        assert!(r.image_frame("a.png", 0).is_none());
         assert!(!r.asset_font("x.ttf"));
         assert!(r.asset_font("Inter"));
     }

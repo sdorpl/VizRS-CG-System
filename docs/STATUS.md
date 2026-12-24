@@ -15,7 +15,7 @@
 
 **Playout kanału** – [plany/PLAN-kanal.md](plany/PLAN-kanal.md): własny playout na bazie ffplayout („VizRS Playout”, repo `VizRS ffPlayout System`) **porzucony 2026-10-24** – repozytorium zostaje jako archiwum i wzorzec. Kanał z grafiką VizRS: **VizRS CG Playout** (sidecar dla ErsatzTV, `../VizRS CG Playout`) – komendy na start klipu, reklamy bez grafiki, wtapianie `/output` bezgłowym Chromium.
 
-**Renderer natywny** – [plany/PLAN-native.md](plany/PLAN-native.md): `vizrs-render` (`source/render/`, w `main`) rysuje antenę bez Chromium dla playoutu kanału (VizRS CG Playout wkompilowuje go w obraz `vizrs-cg`); N1, N2 zrobione, N3/N4 częściowo w 26.11.13 (ruch 2D, WebP nieruchome); następne: reszta N3/N4 (3D, efekty tekstu, pętle, tło, glitch/RGB) i pomiar na Ampere A1. N5 (`renderer: auto` domyślnie) zrobione w VizRS CG Playout 2026-11-01.
+**Renderer natywny** – [plany/PLAN-native.md](plany/PLAN-native.md): `vizrs-render` (`source/render/`, w `main`) rysuje antenę bez Chromium dla playoutu kanału (VizRS CG Playout wkompilowuje go w obraz `vizrs-cg`); N1–N4 zrobione (cały `node.motion`, animowany WebP; CI także na ARM); następne: pomiar na Ampere A1 (N0). N5 (`renderer: auto` domyślnie) zrobione w VizRS CG Playout 2026-11-01.
 
 **Artist i model** – A1 [plany/PLAN-artist-osobny.md](plany/PLAN-artist-osobny.md): crate `vizrs-model` (`source/model/`) w 26.11.12, VizRS CG Artist 26.11.12 waliduje nim magazyn lokalny. A5 (`.cgpack` w Ruście) odłożony (decyzja 2026-12-07); T3 (usunięcie `/artist`) – wydanie 3.0.
 

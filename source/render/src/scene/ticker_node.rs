@@ -181,7 +181,7 @@ impl Player {
         }
         // okno taśmy: przycięte, za etykietą
         let mut window = DNode::new(Transform::from_translate(lab_w, 0.0), vw as f32, h);
-        window.overflow = Some(0.0);
+        window.overflow = Some(Radius::Px(0.0));
         let shift = vw - tk.d;
         for sg in &tk.segs {
             let mut s = (*sg.node).clone();
@@ -193,7 +193,7 @@ impl Player {
             let lab_style = Style { size: lab_size, weight: lab_weight, ..style.clone() };
             let bg = ticker::cat_color_of(&Item { cat: label.clone(), color: String::new(), text: String::new() }, &colors, &cat_bg, "");
             let mut lab = DNode::new(Transform::identity(), lab_w, h);
-            lab.overflow = Some(0.0);
+            lab.overflow = Some(Radius::Px(0.0));
             if let Some(c) = color(&bg) {
                 lab.paints.push(Paint::Box { radius: Radius::Px(0.0), fill: Fill::Solid(c) });
             }
@@ -259,7 +259,7 @@ pub(super) fn slot_nodes(o: &SlotOpts, x: &Item) -> (DNode, DNode) {
     // etykieta: kategoria albo etykieta domyślna, tło w kolorze kategorii
     let lab = if x.cat.is_empty() { o.label.to_string() } else { x.cat.clone() };
     let mut cat = DNode::new(Transform::identity(), cat_w, h);
-    cat.overflow = Some(0.0);
+    cat.overflow = Some(Radius::Px(0.0));
     if !lab.is_empty() {
         if let Some(c) = color(&ticker::cat_color_of(x, o.colors, o.cat_bg, o.label)) {
             cat.paints.push(Paint::Box { radius: Radius::Px(0.0), fill: Fill::Solid(c) });
@@ -272,7 +272,7 @@ pub(super) fn slot_nodes(o: &SlotOpts, x: &Item) -> (DNode, DNode) {
     // treść: od catW, margines 18 px, dopasowanie jak `fill` w `tickerSlots`
     let bw = (w - cat_w).max(0.0);
     let mut bx = DNode::new(Transform::from_translate(cat_w, 0.0), bw, h);
-    bx.overflow = Some(0.0);
+    bx.overflow = Some(Radius::Px(0.0));
     let body = if o.up { x.text.to_uppercase() } else { x.text.clone() };
     let avail = (w - cat_w - 36.0).max(1.0);
     let (mut block, sw, _) = line_block(o.res, o.style, &body, h);
@@ -304,7 +304,7 @@ pub(super) fn slot_nodes(o: &SlotOpts, x: &Item) -> (DNode, DNode) {
         }
         block = Arc::new(TextBlock { key: block.key ^ u64::from(sx.to_bits()).rotate_left(17), lines, span: [0.0; 4] });
     }
-    bx.paints.push(Paint::Text { block, color: o.fg, shadow: o.shadow, x: 18.0, y: 0.0 });
+    bx.paints.push(Paint::Text { block, color: o.fg, shadow: o.shadow, x: 18.0, y: 0.0, snap: 0.0 });
     (bx, cat)
 }
 
@@ -505,7 +505,7 @@ pub(super) fn line_block(res: &Resources, style: &Style, text: &str, h: f32) -> 
 /// Etykieta tickera: tekst wyśrodkowany w polu `w`×`h`.
 pub(super) fn label_text(res: &Resources, style: &Style, text: &str, w: f32, h: f32, fg: Color) -> Option<(Paint, f32)> {
     let (block, tw, _) = line_block(res, style, text, h);
-    Some((Paint::Text { block, color: fg, shadow: None, x: (w - tw) / 2.0, y: 0.0 }, tw))
+    Some((Paint::Text { block, color: fg, shadow: None, x: (w - tw) / 2.0, y: 0.0, snap: 0.0 }, tw))
 }
 
 /// Pas błysku (gleam) etykiety: pozycja z czasu.
@@ -559,13 +559,13 @@ pub(super) fn segment(c: &SegCtx, x: &Item) -> (DNode, f64) {
             });
         }
         if let Some(fg) = color(c.cat_fg) {
-            node.paints.push(Paint::Text { block, color: fg, shadow: None, x: cx + px, y: 0.0 });
+            node.paints.push(Paint::Text { block, color: fg, shadow: None, x: cx + px, y: 0.0, snap: 0.0 });
         }
         cx += bw + bst.size * 0.5; // margin-right: .5em plakietki (jej własny rozmiar fontu)
     }
     let body = if c.up { x.text.to_uppercase() } else { x.text.clone() };
     let (block, tw, _) = line_block(c.res, c.style, &body, c.h);
-    node.paints.push(Paint::Text { block, color: c.fg, shadow: c.shadow, x: cx, y: 0.0 });
+    node.paints.push(Paint::Text { block, color: c.fg, shadow: c.shadow, x: cx, y: 0.0, snap: 0.0 });
     cx += tw;
     if !c.sep_style.is_empty() && c.sep_style != "text" {
         let (w, h, round, skew) = match c.sep_style {
@@ -587,7 +587,7 @@ pub(super) fn segment(c: &SegCtx, x: &Item) -> (DNode, f64) {
     } else {
         let sep_fg = color(c.sep_color).filter(|_| !c.sep_color.is_empty()).unwrap_or(c.fg);
         let (block, tw, _) = line_block(c.res, c.style, c.sep, c.h);
-        node.paints.push(Paint::Text { block, color: sep_fg, shadow: c.shadow, x: cx, y: 0.0 });
+        node.paints.push(Paint::Text { block, color: sep_fg, shadow: c.shadow, x: cx, y: 0.0, snap: 0.0 });
         cx += tw;
     }
     // offsetWidth odcinka (całkowite px), najmniej 1

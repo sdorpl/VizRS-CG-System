@@ -2,17 +2,16 @@
 //! i wyjścia, składanie, sekwencja „po węźle”. Stan składa się z właściwościami węzła tak jak w `renderer.js`:
 //! przesunięcie, obrót, pochylenie i rozmycie się dodają, skala i krycie mnożą, przycięcie – część wspólna.
 //!
-//! Natywnie: presety, które dają się wyrazić przekształceniem 2D, kryciem, przycięciem prostokątnym i rozmyciem.
-//! Reszta (odwrócenia 3D z perspektywą, maska ukośna, żaluzja, glitch i rozdzielenie RGB, efekty tekstu, pętle uwagi,
-//! efekty tła) – zgłasza ją `vizrs_model::native::motion_unsupported` (lista presetów `MOTION_TYPES`), a strona wraca
-//! do Chromium (zasada „czego nie umie, zgłasza”).
+//! Efekty tekstu, pętle uwagi i efekty tła liczy `fx`. Nazwy spoza list w `vizrs_model::native` zgłasza
+//! `motion_unsupported`, a strona wraca do Chromium (zasada „czego nie umie, zgłasza”).
 
 use serde_json::Value;
 use std::collections::HashMap;
 use std::f64::consts::PI;
 
 /// Stan ruchu: przesunięcie (px), skala, obrót i pochylenie (°), krycie, punkt odniesienia (ułamki pola),
-/// widoczny obszar `[l, t, r, b]` (ułamki pola), rozmycie (px).
+/// widoczny obszar `[l, t, r, b]` (ułamki pola), rozmycie (px), odwrócenia 3D (°, perspektywa 1200 px),
+/// żaluzja (odsłonięta część listwy, 1 – bez maski), maska ukośna (postęp i kierunek), rozdzielenie RGB (0–1).
 #[derive(Clone, Debug, PartialEq)]
 pub struct State {
     pub tx: f64,
@@ -25,11 +24,32 @@ pub struct State {
     pub origin: Option<[f64; 2]>,
     pub clip: Option<[f64; 4]>,
     pub blur: f64,
+    pub flip_x: f64,
+    pub flip_y: f64,
+    pub shutter: f64,
+    pub diag: Option<(f64, bool)>,
+    pub rgb: f64,
 }
 
 impl Default for State {
     fn default() -> Self {
-        State { tx: 0.0, ty: 0.0, sx: 1.0, sy: 1.0, rot: 0.0, skew: 0.0, opacity: 1.0, origin: None, clip: None, blur: 0.0 }
+        State {
+            tx: 0.0,
+            ty: 0.0,
+            sx: 1.0,
+            sy: 1.0,
+            rot: 0.0,
+            skew: 0.0,
+            opacity: 1.0,
+            origin: None,
+            clip: None,
+            blur: 0.0,
+            flip_x: 0.0,
+            flip_y: 0.0,
+            shutter: 1.0,
+            diag: None,
+            rgb: 0.0,
+        }
     }
 }
 
@@ -247,6 +267,16 @@ pub fn state_in(kind: &str, dir: &str, easing: &str, p: f64) -> State {
             t.opacity = m;
             t.sy = m.max(0.0001);
         }
+        "flip" => {
+            t.origin = Some([0.0, 0.5]);
+            t.opacity = m;
+            t.flip_y = 90.0 * (1.0 - m);
+        }
+        "flip-x" => {
+            t.origin = Some([0.5, if dir == "bottom" { 1.0 } else { 0.0 }]);
+            t.opacity = m;
+            t.flip_x = 90.0 * (1.0 - m);
+        }
         "clip" => t.clip = Some(clip_inset(dir, 1.0 - m)),
         "blur" => {
             t.opacity = m;
@@ -290,6 +320,19 @@ pub fn state_in(kind: &str, dir: &str, easing: &str, p: f64) -> State {
             t.ty = dy * (1.0 - k);
         }
         "split-reveal" => t.clip = Some(clip_center(dir, 1.0 - m)),
+        "mask-diag" => t.diag = Some((m, dir == "right")),
+        "shutter" => t.shutter = m,
+        "rgb-split" => {
+            t.opacity = m;
+            t.tx = -14.0 * (1.0 - m);
+            t.rgb = 1.0 - m;
+        }
+        "glitch" => {
+            let slot = (p * 7.0).floor() as usize;
+            let steps = [(0.0, 0.0), (1.0, -12.0), (0.2, 9.0), (1.0, -5.0), (0.4, 4.0), (0.4, 4.0)];
+            (t.opacity, t.tx) = steps.get(slot).copied().unwrap_or((1.0, 0.0));
+            t.rgb = if slot < 6 { 0.6 } else { 0.0 };
+        }
         "bar-grow" => {
             t.origin = Some([0.5, 0.5]);
             t.sy = (0.04 + 0.96 * m).max(0.0001);
@@ -330,6 +373,16 @@ pub fn state_out(kind: &str, dir: &str, easing: &str, p: f64) -> State {
             t.origin = Some([0.5, if dir == "top" { 0.0 } else { 1.0 }]);
             t.opacity = 1.0 - m;
             t.sy = (1.0 - m).max(0.0001);
+        }
+        "flip" => {
+            t.origin = Some([1.0, 0.5]);
+            t.opacity = 1.0 - m;
+            t.flip_y = -90.0 * m;
+        }
+        "flip-x" => {
+            t.origin = Some([0.5, if dir == "top" { 0.0 } else { 1.0 }]);
+            t.opacity = 1.0 - m;
+            t.flip_x = -90.0 * m;
         }
         "clip" => t.clip = Some(clip_inset(opposite(dir), m)),
         "blur" => {
@@ -374,6 +427,19 @@ pub fn state_out(kind: &str, dir: &str, easing: &str, p: f64) -> State {
             t.ty = dy * k;
         }
         "split-reveal" => t.clip = Some(clip_center(dir, m)),
+        "mask-diag" => t.diag = Some((1.0 - m, dir == "right")),
+        "shutter" => t.shutter = 1.0 - m,
+        "rgb-split" => {
+            t.opacity = 1.0 - m;
+            t.tx = 14.0 * m;
+            t.rgb = m;
+        }
+        "glitch" => {
+            let slot = (p * 6.0).floor() as usize;
+            let steps = [(0.3, 10.0), (1.0, -8.0), (0.2, 6.0), (1.0, -3.0)];
+            (t.opacity, t.tx) = steps.get(slot).copied().unwrap_or((0.0, 0.0));
+            t.rgb = if slot < 4 { 0.6 } else { 0.0 };
+        }
         "bar-grow" => {
             t.origin = Some([0.5, 0.5]);
             t.sy = (1.0 - 0.96 * m).max(0.0001);
@@ -388,17 +454,17 @@ pub fn state_out(kind: &str, dir: &str, easing: &str, p: f64) -> State {
     t
 }
 
-fn num(v: Option<&Value>, d: f64) -> f64 {
+pub(crate) fn num(v: Option<&Value>, d: f64) -> f64 {
     match v {
         Some(Value::Number(n)) => n.as_f64().filter(|x| x.is_finite()).unwrap_or(d),
         Some(Value::String(s)) if !s.trim().is_empty() => s.trim().parse::<f64>().ok().filter(|x| x.is_finite()).unwrap_or(d),
         _ => d,
     }
 }
-fn s<'a>(v: &'a Value, k: &str) -> &'a str {
+pub(crate) fn s<'a>(v: &'a Value, k: &str) -> &'a str {
     v.get(k).and_then(Value::as_str).unwrap_or("")
 }
-fn kind(spec: Option<&Value>) -> Option<&str> {
+pub(crate) fn kind(spec: Option<&Value>) -> Option<&str> {
     spec.and_then(|x| x.get("type")).and_then(Value::as_str).filter(|t| !t.is_empty())
 }
 pub fn spec_dur(spec: &Value) -> f64 {
@@ -444,6 +510,14 @@ pub fn compose(a: &State, b: &State) -> State {
     r.sx *= b.sx;
     r.sy *= b.sy;
     r.opacity *= b.opacity;
+    r.flip_x += b.flip_x;
+    r.flip_y += b.flip_y;
+    r.shutter *= b.shutter;
+    r.rgb += b.rgb;
+    if let Some((d, right)) = b.diag {
+        // `diag` < 0 w motion.js = brak maski
+        r.diag = Some((a.diag.map_or(d, |(e, _)| e.min(d)), right));
+    }
     r.origin = b.origin.or(a.origin);
     if let Some(bc) = b.clip {
         r.clip = Some(match a.clip {
@@ -474,32 +548,37 @@ pub fn origin_of(m: &Value) -> Option<[f64; 2]> {
     Some([num(a.first(), 0.5), num(a.get(1), 0.5)])
 }
 
-/// Koniec wejścia węzła (s od początku sceny), bez efektów tekstu (te zgłasza `vizrs_model::native`).
-fn in_end(m: &Value, shift: f64) -> f64 {
-    match m.get("in") {
-        Some(spec) if kind(Some(spec)).is_some() => {
-            shift + spec_delay(spec) + if kind(Some(spec)) == Some("none") { 0.0 } else { spec_dur(spec) }
-        }
-        _ => 0.0,
+/// Koniec wejścia węzła (s od początku sceny): IN i efekt tekstu IN; `text` – treść węzła (dla odstępów efektu).
+pub fn in_end(m: &Value, shift: f64, text: Option<&str>) -> f64 {
+    let mut e = 0.0f64;
+    if let Some(spec) = m.get("in").filter(|x| kind(Some(x)).is_some()) {
+        e = e.max(shift + spec_delay(spec) + if kind(Some(spec)) == Some("none") { 0.0 } else { spec_dur(spec) });
     }
+    if let Some(spec) = m.get("textIn").filter(|x| kind(Some(x)).is_some_and(|k| k != "none")) {
+        e = e.max(shift + spec_delay(spec) + spec_dur(spec) + crate::fx::text_spread(spec, text));
+    }
+    e
 }
 
+/// Węzeł w sekwencji: ruch i treść z `props.text` (jak `inEnd(prev.motion, …, prev.props?.text)`).
+pub type SeqNode<'a> = (Option<&'a Value>, Option<String>);
+
 /// Przesunięcia sekwencji („po węźle”, `motion.after`) – `sequenceShifts` w motion.js; cykle i brakujące węzły → 0.
-pub fn sequence_shifts<'a>(nodes: impl Iterator<Item = (&'a str, Option<&'a Value>)>) -> HashMap<String, f64> {
-    let by_id: HashMap<&str, Option<&Value>> = nodes.collect();
+pub fn sequence_shifts<'a>(nodes: impl Iterator<Item = (&'a str, SeqNode<'a>)>) -> HashMap<String, f64> {
+    let by_id: HashMap<&str, SeqNode> = nodes.collect();
     let mut out: HashMap<String, f64> = HashMap::new();
-    fn shift(id: &str, by_id: &HashMap<&str, Option<&Value>>, out: &mut HashMap<String, f64>, busy: &mut Vec<String>) -> f64 {
+    fn shift(id: &str, by_id: &HashMap<&str, SeqNode>, out: &mut HashMap<String, f64>, busy: &mut Vec<String>) -> f64 {
         if let Some(v) = out.get(id) {
             return *v;
         }
-        let after = by_id.get(id).copied().flatten().and_then(|m| m.get("after")).and_then(Value::as_str).unwrap_or("");
+        let after = by_id.get(id).and_then(|n| n.0).and_then(|m| m.get("after")).and_then(Value::as_str).unwrap_or("");
         if after.is_empty() || !by_id.contains_key(after) || busy.iter().any(|b| b == id) {
             out.insert(id.to_string(), 0.0);
             return 0.0;
         }
         busy.push(id.to_string());
         let prev = shift(after, by_id, out, busy);
-        let s = by_id.get(after).copied().flatten().map_or(0.0, |m| in_end(m, prev));
+        let s = by_id.get(after).and_then(|n| n.0.map(|m| in_end(m, prev, n.1.as_deref()))).unwrap_or(0.0);
         busy.pop();
         out.insert(id.to_string(), s);
         s
@@ -547,11 +626,30 @@ mod tests {
         assert!(close(d.opacity, 0.5) && close(d.tx, 0.0), "wyjście od ostatniego stopu");
         // sekwencja: b wchodzi po a (a: opóźnienie 0,5 + 1 s)
         let mb = json!({"in":{"type":"fade","dur":1},"after":"a"});
-        let sh = sequence_shifts([("a", Some(&m)), ("b", Some(&mb))].into_iter());
+        let sh = sequence_shifts([("a", (Some(&m), None)), ("b", (Some(&mb), None))].into_iter());
         assert!(close(sh["b"], 1.5) && close(sh["a"], 0.0));
         let cyc = json!({"after":"y"});
         let cyc2 = json!({"after":"x"});
-        let sh = sequence_shifts([("x", Some(&cyc)), ("y", Some(&cyc2))].into_iter());
+        let sh = sequence_shifts([("x", (Some(&cyc), None)), ("y", (Some(&cyc2), None))].into_iter());
         assert!(sh.values().all(|v| v.is_finite()));
+    }
+
+    #[test]
+    fn presety_3d_maski_i_rgb() {
+        let a = state_in("flip", "", "linear", 0.5);
+        assert!(close(a.flip_y, 45.0) && close(a.opacity, 0.5) && a.origin == Some([0.0, 0.5]));
+        let b = state_out("flip-x", "", "linear", 0.5);
+        assert!(close(b.flip_x, -45.0) && b.origin == Some([0.5, 1.0]));
+        assert_eq!(state_in("mask-diag", "right", "linear", 0.25).diag, Some((0.25, true)));
+        assert!(close(state_out("shutter", "", "linear", 0.25).shutter, 0.75));
+        let g = state_in("glitch", "", "", 0.2);
+        assert!(close(g.opacity, 1.0) && close(g.tx, -12.0) && close(g.rgb, 0.6));
+        assert_eq!(state_in("glitch", "", "", 1.0), State::default());
+        assert_eq!(state_out("glitch", "", "", 1.0).opacity, 0.0);
+        // złożenie: maski – część wspólna, RGB i odwrócenia się dodają
+        let c = compose(&state_in("mask-diag", "", "linear", 0.8), &state_out("mask-diag", "right", "linear", 0.5));
+        assert_eq!(c.diag, Some((0.5, true)));
+        let d = compose(&state_in("rgb-split", "", "linear", 0.5), &state_out("rgb-split", "", "linear", 0.25));
+        assert!(close(d.rgb, 0.75) && close(d.tx, -3.5));
     }
 }

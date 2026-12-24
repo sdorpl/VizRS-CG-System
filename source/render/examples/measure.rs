@@ -18,6 +18,7 @@ fn main() {
                 spacing: c[4].as_f64().unwrap() as f32,
                 tnum: false,
                 hl: None,
+                split: Default::default(),
             };
             vizrs_render::text::shape(&db, &st, c[5].as_str().unwrap()).width
         })

@@ -294,7 +294,7 @@ fn bench(a: &Args) -> Result<(), String> {
     let mut pix = Pixmap::new(area.2, area.3).ok_or("zły rozmiar")?;
     let frames = (seconds * fps).round() as u64;
     let (mut drawn, mut worst) = (0u64, 0f64);
-    let mut rgba = vec![0u8; pix.data().len()];
+    let (mut cache, mut bytes) = (stream::RegionCache::default(), 0usize);
     let started = std::time::Instant::now();
     for k in 0..frames {
         let t0 = std::time::Instant::now();
@@ -302,20 +302,21 @@ fn bench(a: &Args) -> Result<(), String> {
         host.tick(clk, &res);
         if host.draw(&mut pix, size, (area.0, area.1), &res) {
             drawn += 1;
-            // jak w trybie stream: kopia z rozdzieleniem alfy
-            rgba.copy_from_slice(pix.data());
-            vizrs_render::raster::unpremultiply(&mut rgba);
+            // jak w trybie stream z łatami (flaga `p`): rekord tylko ze zmienionym obszarem
+            let damage = host.last_damage.map(|d| (d.0 - area.0, d.1 - area.1, d.2 - area.0, d.3 - area.1));
+            bytes += cache.record(&pix, 0, damage, k > 0).len();
         }
         worst = worst.max(t0.elapsed().as_secs_f64() * 1000.0);
     }
     let total = started.elapsed().as_secs_f64();
     let per = total * 1000.0 / frames.max(1) as f64;
     println!(
-        "{frames} klatek ({drawn} narysowanych) {}x{} w {:.2} s: średnio {per:.2} ms, najdłużej {worst:.2} ms, {:.1}% jednego rdzenia przy {fps} kl./s",
+        "{frames} klatek ({drawn} narysowanych) {}x{} w {:.2} s: średnio {per:.2} ms, najdłużej {worst:.2} ms, {:.1}% jednego rdzenia przy {fps} kl./s, {:.0} KB na klatkę",
         area.2,
         area.3,
         total,
-        per * fps / 10.0
+        per * fps / 10.0,
+        bytes as f64 / 1024.0 / drawn.max(1) as f64
     );
     for i in host.issues() {
         println!("poza rendererem natywnym: {i}");

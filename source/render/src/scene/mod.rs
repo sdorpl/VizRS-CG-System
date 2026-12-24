@@ -10,7 +10,9 @@ use serde_json::{Map, Value};
 use tiny_skia::Transform;
 
 use crate::clock;
-use crate::display::{mul, Color, DNode, Fill, Paint, Radius, TextBlock};
+use crate::display::{mul, Color, DNode, Drop, Fill, Paint, Radius, TextBlock};
+use crate::effect;
+use crate::fx;
 use crate::model::{has_follow, num_of, parse_color, str_of, to_model_json, truthy, Node, Scene};
 use crate::res::Resources;
 use crate::text::{self, Fit, Layout, Style};
@@ -87,6 +89,13 @@ struct NState {
     slots: Option<Slots>,
     /// Kod QR: tekst i moduły (liczone przy zmianie tekstu).
     qr: Option<(Arc<str>, Option<QrCells>)>,
+    /// Przesunięcie sekwencji („po węźle”) w tej klatce, s.
+    shift: f64,
+    /// Pętla uwagi: początek postoju (ms zegara klatek) i waga 0–1 (wchodzi i schodzi płynnie).
+    loop_t0: Option<f64>,
+    loop_w: f64,
+    /// Tekst podzielony na jednostki efektu (`text_node`).
+    fx: Option<text_node::FxText>,
     /// Treść węzła w tej klatce (budowana w przebiegu 1).
     content: Vec<Paint>,
     extra: Vec<DNode>,
@@ -145,6 +154,8 @@ pub struct Player {
     dock: Dock,
     /// Przesunięcie dock już ustawione: pierwsze (po TAKE, snapshot) bez przejścia.
     dock_set: bool,
+    /// Początek wyjścia (ostatni stop point) w tej klatce, s sceny; bez wyjścia – ∞.
+    out_start: f64,
     /// Czego nie da się narysować natywnie (scena, węzeł, powód) – liczone przy każdej klatce.
     pub issues: Vec<String>,
     /// Coś zmienia się z czasem także bez ruchu sceny (zegar, crawl, miganie…).
@@ -268,6 +279,7 @@ impl Player {
             last_apply: None,
             dock: Dock::default(),
             dock_set: false,
+            out_start: f64::INFINITY,
             issues: Vec::new(),
             live: false,
             tree: None,
@@ -492,6 +504,7 @@ impl Player {
             spacing: self.num(i, "spacing"),
             tnum,
             hl: None,
+            split: text::Split::None,
         }
     }
 
@@ -508,6 +521,19 @@ impl Player {
         self.live = self.playing || self.dock.dur > 0.0 && now - self.dock.start < self.dock.dur * 1000.0 + 50.0;
         let epoch = res.epoch();
         let n = self.nodes.len();
+
+        // ruch (node.motion): wyjście od ostatniego stop pointu, „po węźle” przesuwa wejście – jak `_apply` w renderer.js
+        self.out_start = match self.scene.stops.last() {
+            Some(&l) if self.scene.duration > l + 1e-3 => l,
+            _ => f64::INFINITY,
+        };
+        if self.nodes.iter().any(|n| n.motion.as_ref().is_some_and(|m| m.get("after").is_some())) {
+            let text = |n: &Node| n.props.get("text").filter(|v| !v.is_null()).map(str_of);
+            let shifts = crate::motion::sequence_shifts(self.nodes.iter().map(|n| (n.id.as_str(), (n.motion.as_ref(), text(n)))));
+            for (st, n) in self.states.iter_mut().zip(&self.nodes) {
+                st.shift = shifts.get(&n.id).copied().unwrap_or(0.0);
+            }
+        }
 
         // przebieg 1: widoczność i treść (pomiar tekstów dla autofollow)
         for i in 0..n {
@@ -528,7 +554,7 @@ impl Player {
             self.states[i].fol = if has_follow(&node.kind) { self.txt(i, "follow").trim().to_string() } else { String::new() };
             match node.kind.as_str() {
                 "rect" | "ellipse" => self.box_content(i, &node),
-                "image" => self.image_content(i),
+                "image" => self.image_content(i, now, res),
                 "text" | "clock" => self.text_content(i, &node, clk, res, epoch),
                 "ticker" => self.ticker_content(i, clk, res, epoch, dt),
                 "qr" => self.qr_content(i),
@@ -542,17 +568,9 @@ impl Player {
 
         // przebieg 2: geometria (autofollow, punkty zaczepienia, przekształcenia)
         let k = 1.0 - (-dt * 12.0).exp();
-        // ruch (node.motion): wyjście od ostatniego stop pointu, „po węźle” przesuwa wejście – jak `_apply` w renderer.js
-        let out_start = match self.scene.stops.last() {
-            Some(&l) if self.scene.duration > l + 1e-3 => l,
-            _ => f64::INFINITY,
-        };
-        let shifts = if self.nodes.iter().any(|n| n.motion.as_ref().is_some_and(|m| m.get("after").is_some())) {
-            crate::motion::sequence_shifts(self.nodes.iter().map(|n| (n.id.as_str(), n.motion.as_ref())))
-        } else {
-            std::collections::HashMap::new()
-        };
         let mut built: Vec<Option<DNode>> = (0..n).map(|_| None).collect();
+        // nakładka tła (połysk, linie): pod dziećmi węzła
+        let mut under: Vec<Option<DNode>> = (0..n).map(|_| None).collect();
         for i in 0..n {
             if !self.states[i].vis {
                 continue;
@@ -631,10 +649,14 @@ impl Player {
                 } else {
                     0.0
                 };
-            let mo = node.motion.as_ref().map(|m| {
-                (crate::motion::motion_at(m, self.t, out_start, shifts.get(&node.id).copied().unwrap_or(0.0)), crate::motion::origin_of(m))
-            });
+            let mo = node
+                .motion
+                .as_ref()
+                .map(|m| (crate::motion::motion_at(m, self.t, self.out_start, self.states[i].shift), crate::motion::origin_of(m)));
+            let lp = self.loop_fx(i, &node, now, dt, out);
+            let bg = self.bg_fx(&node, i, now, out);
             let mut op = self.num(i, "opacity") * self.states[i].cy_op * mo.as_ref().map_or(1.0, |(s, _)| s.opacity as f32);
+            op *= lp.as_ref().map_or(1.0, |l| l.opacity as f32) * bg.as_ref().map_or(1.0, |b| b.opacity as f32);
             let bl = self.num(i, "blink");
             if bl > 0.0 {
                 self.live = true;
@@ -650,23 +672,34 @@ impl Player {
                 };
             }
             let ms = mo.as_ref().map(|(s, _)| s.clone()).unwrap_or_default();
-            let rot = self.num(i, "rotation") + ms.rot as f32;
+            let ls = lp.clone().unwrap_or_default();
+            let rot = self.num(i, "rotation") + (ms.rot + ls.rot) as f32;
             let sc = self.num(i, "scale");
             let sk = self.num(i, "skewX") + ms.skew as f32;
-            let (sx, sy) = (sc * ms.sx as f32, sc * ms.sy as f32);
-            let (tx, ty) = (ms.tx as f32, ms.ty as f32);
+            let (sx, sy) = (sc * (ms.sx * ls.sx) as f32, sc * (ms.sy * ls.sy) as f32);
+            let (tx, ty) = ((ms.tx + ls.tx) as f32, (ms.ty + ls.ty) as f32);
+            let flipped = ms.flip_x != 0.0 || ms.flip_y != 0.0;
+            let mut flip = None;
             // translate(left, top) · oś · translate(ruch) · rotate · scale · skewX · oś⁻¹ (oś: punkt odniesienia ruchu, inaczej środek)
             let mut m = Transform::from_translate(left, top);
-            if rot != 0.0 || sx != 1.0 || sy != 1.0 || sk != 0.0 || tx != 0.0 || ty != 0.0 {
+            if flipped || rot != 0.0 || sx != 1.0 || sy != 1.0 || sk != 0.0 || tx != 0.0 || ty != 0.0 {
                 let org = ms.origin.or(mo.as_ref().and_then(|(_, o)| *o)).unwrap_or([0.5, 0.5]);
                 let (ox, oy) = (w * org[0] as f32, h * org[1] as f32);
                 let r = Transform::from_rotate(rot);
                 let s = Transform::from_scale(sx, sy);
                 let kx = Transform::from_row(1.0, 0.0, sk.to_radians().tan(), 1.0, 0.0, 0.0);
-                let local = mul(mul(mul(Transform::from_translate(tx, ty), r), s), kx);
-                m = mul(mul(mul(m, Transform::from_translate(ox, oy)), local), Transform::from_translate(-ox, -oy));
+                let flat = mul(mul(mul(r, s), kx), Transform::from_translate(-ox, -oy));
+                m = mul(m, Transform::from_translate(ox + tx, oy + ty));
+                if flipped {
+                    // perspektywa między przesunięciem a obrotem w płaszczyźnie
+                    flip = Some(effect::mul3(&effect::flip(ms.flip_x, ms.flip_y, 1200.0), &effect::affine3(&flat)));
+                } else {
+                    m = mul(m, flat);
+                }
             }
             let mut d = DNode::new(m, w, h);
+            d.flip = flip;
+            d.moved = flipped || rot != 0.0 || sx != 1.0 || sy != 1.0 || sk != 0.0 || tx != 0.0 || ty != 0.0;
             d.opacity = op.clamp(0.0, 1.0);
             let (cl, cr, ct, cb) = (self.num(i, "clipL"), self.num(i, "clipR"), self.num(i, "clipT"), self.num(i, "clipB"));
             let (mut cl, mut cr, mut ct, mut cb) = self.mask_clip(i, w, h, left + tx, top + ty, (cl, cr, ct, cb));
@@ -676,13 +709,40 @@ impl Player {
                 cr = cr.max((100.0 - c[2] * 100.0) as f32);
                 cb = cb.max((100.0 - c[3] * 100.0) as f32);
             }
-            if cl != 0.0 || cr != 0.0 || ct != 0.0 || cb != 0.0 {
+            if let Some((k, right)) = ms.diag {
+                // maska ukośna: krawędź pochylona o 25% szerokości przesuwa się przez pole
+                const S: f32 = 25.0;
+                let e = k as f32 * (100.0 + S);
+                let (l, r, t, b) = (cl, 100.0 - cr, ct, 100.0 - cb);
+                let c = |x: f32| x.max(l).min(r);
+                d.poly = Some(if right {
+                    [[c(100.0 - e), t], [r, t], [r, b], [c(100.0 - e + S), b]]
+                } else {
+                    [[l, t], [c(e), t], [c(e - S), b], [l, b]]
+                });
+            } else if cl != 0.0 || cr != 0.0 || ct != 0.0 || cb != 0.0 {
                 d.clip = Some([ct, cr, cb, cl]);
             }
+            if ms.shutter < 0.999 {
+                d.shutter = Some(ms.shutter.max(0.0) as f32);
+            }
             d.blur = (self.num(i, "blur") + ms.blur as f32).max(0.0);
+            let rgb = ms.rgb.abs() as f32;
+            if rgb > 0.01 {
+                d.drops.push(Drop { dx: 8.0 * rgb, sigma: 0.0, color: [1.0, 0.0, 60.0 / 255.0, 0.75] });
+                d.drops.push(Drop { dx: -8.0 * rgb, sigma: 0.0, color: [0.0, 220.0 / 255.0, 1.0, 0.75] });
+            }
+            let loop_spec = node.motion.as_ref().and_then(|m| m.get("loop"));
+            if ls.glow > 0.01 {
+                let amp = loop_spec.map_or(0.0, |l| crate::motion::num(l.get("amp"), 0.0));
+                let k = if amp > 0.0 { amp / 8.0 } else { 1.0 };
+                if let Some(color) = loop_spec.and_then(|l| loop_color(l, "rgba(255,255,255,0.6)")) {
+                    d.drops.push(Drop { dx: 0.0, sigma: (8.0 * ls.glow * k) as f32, color });
+                }
+            }
             let kind = node.kind.clone();
             if matches!(kind.as_str(), "ticker" | "image" | "qr") {
-                d.overflow = Some(if kind == "ticker" { 0.0 } else { self.num(i, "radius").max(0.0) });
+                d.overflow = Some(if kind == "ticker" { Radius::Px(0.0) } else { self.radius_of(i) });
             }
             if kind == "rect" {
                 let bw = self.num(i, "borderWidth").max(0.0);
@@ -690,16 +750,39 @@ impl Player {
             }
             d.paints = std::mem::take(&mut self.states[i].content);
             d.children = std::mem::take(&mut self.states[i].extra);
+            // nakładki leżą w polu wypełnienia (wewnątrz ramki), z zaokrągleniem elementu
+            let inner = (w - 2.0 * d.child_m.tx, h - 2.0 * d.child_m.ty);
+            let radius = match kind.as_str() {
+                "ellipse" => Radius::Ellipse,
+                "rect" | "image" | "qr" => self.radius_of(i),
+                _ => Radius::Px(0.0),
+            };
+            if let Some(b) = bg.as_ref() {
+                if b.glow > 0.0 {
+                    if let Some(color) = color(&self.txt(i, "color")) {
+                        // drugi cień na liście `box-shadow` – pod cieniem pola
+                        d.paints.insert(0, Paint::BoxShadow { radius: radius.clone(), sigma: b.glow as f32 / 2.0, dy: 0.0, color });
+                    }
+                }
+                under[i] = bg_overlay(b, inner, &radius);
+            }
+            if self.states[i].loop_w > 0.5 {
+                d.children.extend(loop_spec.and_then(|l| loop_overlay(l, &ls, inner, &radius)));
+            }
             if d.opacity <= 0.001 {
                 // visibility: hidden – nic z tego węzła ani dzieci nie widać (krycie grupy)
                 d.paints.clear();
                 d.children.clear();
+                under[i] = None;
                 d.opacity = 0.0;
             }
             built[i] = Some(d);
         }
         // drzewo: dzieci w kolejności dokumentu
         for i in (0..n).rev() {
+            if let (Some(d), Some(o)) = (built[i].as_mut(), under[i].take()) {
+                d.children.insert(0, o);
+            }
             let Some(p) = self.parents[i] else { continue };
             if let Some(child) = built[i].take() {
                 if let Some(parent) = built[p].as_mut() {
@@ -710,7 +793,7 @@ impl Player {
             }
         }
         let mut root = DNode::new(Transform::identity(), self.scene.width as f32, self.scene.height as f32);
-        root.overflow = Some(0.0);
+        root.overflow = Some(Radius::Px(0.0));
         let (dx, dy) = self.dock_at(now);
         root.m = Transform::from_translate(dx as f32, dy as f32);
         // przesunięcie całej sceny (scene.x / scene.y) – wewnątrz przycięcia kadru, jak .vz-root w renderer.js
@@ -728,8 +811,52 @@ impl Player {
                 }
             }
         }
+        content.moved = self.scene.x != 0.0 || self.scene.y != 0.0;
         root.children.push(content);
+        root.moved = dx != 0.0 || dy != 0.0;
+        root.snap_text(0.0);
         self.tree = Some(root);
+    }
+
+    /// Pętla uwagi (`motion.loop`, `loopFx` w renderer.js): gra na zegarze klatek, gdy węzeł stoi (po wejściu, przed
+    /// wyjściem); wchodzi i schodzi płynnie (waga `loop_w`). `None` – węzeł bez pętli.
+    fn loop_fx(&mut self, i: usize, node: &Node, now: f64, dt: f64, out: Output) -> Option<fx::Loop> {
+        let m = node.motion.as_ref()?;
+        let Some(spec) = m.get("loop").filter(|l| l.get("type").map(str_of).is_some_and(|t| !t.is_empty() && t != "none")) else {
+            self.states[i].loop_w = 0.0;
+            return None;
+        };
+        let text = m.get("textIn").filter(|v| truthy(v)).map(|_| self.txt(i, "text"));
+        let hold = self.t >= crate::motion::in_end(m, self.states[i].shift, text.as_deref()) - 1e-6 && self.t < self.out_start;
+        let st = &mut self.states[i];
+        st.loop_t0 = if hold { st.loop_t0.or(Some(now)) } else { None };
+        let goal = f64::from(u8::from(hold));
+        st.loop_w += (goal - st.loop_w) * if dt >= 1.0 { 1.0 } else { 1.0 - (-dt * 8.0).exp() };
+        if out.step && (st.loop_w - goal).abs() < 0.01 {
+            st.loop_w = goal;
+        }
+        let w = st.loop_w;
+        self.live |= hold || w > 0.001;
+        let t = st.loop_t0.map_or(0.0, |t0| (now - t0) / 1000.0);
+        let s = if out.step { fx::loop_state_step(spec, t) } else { fx::loop_state(spec, t) };
+        Some(fx::Loop {
+            tx: s.tx * w,
+            ty: s.ty * w,
+            rot: s.rot * w,
+            sx: 1.0 + (s.sx - 1.0) * w,
+            sy: 1.0 + (s.sy - 1.0) * w,
+            opacity: 1.0 - (1.0 - s.opacity) * w,
+            glow: s.glow * w,
+            ..s
+        })
+    }
+
+    /// Stały efekt tła (`motion.bg`): gra od wejścia na wizję, także w trakcie IN/OUT.
+    fn bg_fx(&mut self, node: &Node, i: usize, now: f64, out: Output) -> Option<fx::Bg> {
+        let kind = node.motion.as_ref()?.get("bg")?.as_str().filter(|b| !b.is_empty() && *b != "none")?;
+        self.live = true;
+        let (t, base) = ((now - self.wall_start) / 1000.0, f64::from(self.num(i, "opacity")));
+        Some(if out.step { fx::bg_state_step(kind, t, base) } else { fx::bg_state(kind, t, base) })
     }
 
     /// Zaokrąglenie rogów jak `cornerRadii` w `renderer.js`: róg (`radiusTL`…) → boki (oba = róg eliptyczny,
@@ -811,7 +938,7 @@ impl Player {
         self.states[i].content = paints;
     }
 
-    fn image_content(&mut self, i: usize) {
+    fn image_content(&mut self, i: usize, now: f64, res: &Resources) {
         let src = self.txt(i, "src");
         let r = self.radius_of(i);
         let sh = self.num(i, "shadow");
@@ -823,12 +950,69 @@ impl Player {
             let remote = src.starts_with("http:") || src.starts_with("https:") || src.starts_with("data:") || src.starts_with('/');
             if remote || !crate::image::supported_name(&src) {
                 self.issue(i, &format!("obraz {src} (format albo adres spoza assets)"));
+            } else if res.too_big(&src) {
+                self.issue(i, &format!("obraz {src} (animacja za duża do pamięci)"));
             } else {
-                paints.push(Paint::Image { src, fit: self.txt(i, "fitMode"), radius: r });
+                // animacja od wejścia sceny; po ostatnim odtworzeniu stoi
+                let frame = res.anim(&src).map_or(0, |a| {
+                    self.live = true;
+                    a.frame_at(now - self.wall_start) as u32
+                });
+                paints.push(Paint::Image { src, fit: self.txt(i, "fitMode"), radius: r, frame });
             }
         }
         self.states[i].content = paints;
     }
+}
+
+/// Kolor pętli uwagi: własny (`loop.color`) albo domyślny `d`.
+fn loop_color(spec: &Value, d: &str) -> Option<Color> {
+    color(spec.get("color").and_then(Value::as_str).filter(|c| !c.is_empty()).unwrap_or(d))
+}
+
+/// Nakładka na całe pole (`position:absolute; inset:0; overflow:hidden`) z jednym pasem `bar`.
+fn overlay((w, h): (f32, f32), radius: &Radius, bar: Paint) -> DNode {
+    let mut wrap = DNode::new(Transform::identity(), w, h);
+    wrap.deco = true;
+    wrap.overflow = Some(radius.clone());
+    let mut inside = DNode::new(Transform::identity(), w, h);
+    inside.paints.push(bar);
+    wrap.children.push(inside);
+    wrap
+}
+
+/// Pas gradientu `przezroczysty → color → przezroczysty` pochylony o −20°.
+fn sweep(x: f32, y: f32, w: f32, h: f32, color: Color, edge: Color) -> Paint {
+    let fill = Fill::Linear { angle: 90.0, stops: vec![(0.0, edge), (0.5, color), (1.0, edge)] };
+    Paint::Rect { x, y, w, h, radius: Radius::Px(0.0), skew: -20.0, fill }
+}
+
+/// Połysk i podkreślenie pętli uwagi – nad treścią węzła.
+fn loop_overlay(spec: &Value, s: &fx::Loop, (w, h): (f32, f32), radius: &Radius) -> Option<DNode> {
+    match spec.get("type").and_then(Value::as_str)? {
+        "shine" => {
+            let (bw, c) = (w * 0.3, loop_color(spec, "rgba(255,255,255,0.35)")?);
+            let x = bw * (-1.5 + 6.0 * s.shine? as f32);
+            Some(overlay((w, h), radius, sweep(x, -0.1 * h, bw, 1.2 * h, c, [0.0; 4])))
+        }
+        "underline-sweep" => {
+            let ([a, b], c) = (s.underline?, loop_color(spec, "rgba(255,255,255,0.9)")?);
+            let (x, y, bw) = (a as f32 * w, h - 3.0, (b - a) as f32 * w);
+            let bar = Paint::Rect { x, y, w: bw, h: 3.0, radius: Radius::Px(0.0), skew: 0.0, fill: Fill::Solid(c) };
+            Some(overlay((w, h), &Radius::Px(0.0), bar))
+        }
+        _ => None,
+    }
+}
+
+/// Połysk tła i linie skanowania – pod dziećmi węzła.
+fn bg_overlay(b: &fx::Bg, (w, h): (f32, f32), radius: &Radius) -> Option<DNode> {
+    let bar = if let Some(left) = b.shimmer {
+        sweep(left as f32 / 100.0 * w, 0.0, 0.6 * w, h, [1.0, 1.0, 1.0, 0.28], [1.0, 1.0, 1.0, 0.0])
+    } else {
+        Paint::Scan { shift: b.scan? as f32, color: [0.0, 0.0, 0.0, 0.18] }
+    };
+    Some(overlay((w, h), radius, bar))
 }
 
 /// Moduły kodu QR (true = ciemny).
@@ -859,9 +1043,9 @@ pub fn motion_used(m: &Value) -> bool {
 pub fn reason_text(kind: Kind, slot: &str, arg: &str) -> String {
     match (kind, slot) {
         (Kind::Motion, "in" | "out") => format!("ruch {slot}: {arg}"),
-        (Kind::Motion, "loop") => "ruch: pętla uwagi".into(),
-        (Kind::Motion, "bg") => "ruch: efekt tła".into(),
-        (Kind::Motion, _) => format!("ruch {slot} (efekt tekstu)"),
+        (Kind::Motion, "loop") => format!("ruch: pętla uwagi {arg}"),
+        (Kind::Motion, "bg") => format!("ruch: efekt tła {arg}"),
+        (Kind::Motion, _) => format!("ruch {slot}: efekt tekstu {arg}"),
         (Kind::Image, _) => format!("obraz {arg} (format)"),
         (Kind::Ticker, _) => format!("ticker w trybie {arg}"),
         (Kind::Font, _) => format!("font „{arg}” spoza wbudowanych (Chromium pobrałby go z Google Fonts)"),
@@ -918,10 +1102,14 @@ mod tests {
     #[test]
     fn unsupported_motion_and_check_lines() {
         let n = Node::from_json(
-            &serde_json::json!({"id":"a","motion":{"in":{"type":"flip"},"textIn":{"type":"chars-up"},"loop":{"type":"pulse"},"bg":"glow"}}),
+            &serde_json::json!({"id":"a","motion":{"in":{"type":"x1"},"textIn":{"type":"x2"},"loop":{"type":"x3"},"bg":"x4"}}),
         );
-        assert_eq!(n.unsupported, ["ruch in: flip", "ruch textIn (efekt tekstu)", "ruch: pętla uwagi", "ruch: efekt tła"]);
-        assert!(Node::from_json(&serde_json::json!({"motion":{"in":{"type":"wipe"},"out":{"type":"clip"}}})).unsupported.is_empty());
+        assert_eq!(n.unsupported, ["ruch in: x1", "ruch textIn: efekt tekstu x2", "ruch: pętla uwagi x3", "ruch: efekt tła x4"]);
+        assert!(Node::from_json(
+            &serde_json::json!({"motion":{"in":{"type":"flip"},"textIn":{"type":"chars-up"},"loop":{"type":"pulse"},"bg":"glow"}})
+        )
+        .unsupported
+        .is_empty());
         // dwa węzły o tej samej nazwie z tym samym brakiem – jeden wiersz
         let s = serde_json::json!({"name":"S","nodes":[
             {"id":"x","name":"T","type":"image","props":{"src":"a.gif"}},

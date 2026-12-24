@@ -5,6 +5,16 @@
 use crate::font::FontDb;
 use crate::richtext;
 
+/// Podział na jednostki efektu tekstu (`splitText` w `renderer.js`): każde słowo albo znak to osobne pudełko
+/// `inline-block` – bez kerningu i ligatur między pudełkami, z podziałem wiersza tylko na spacjach.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Split {
+    #[default]
+    None,
+    Words,
+    Chars,
+}
+
 /// Styl tekstu węzła.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Style {
@@ -17,6 +27,7 @@ pub struct Style {
     pub tnum: bool,
     /// Tło i tekst `[[wyróżnienia]]` (`hlColor`, `hlText`).
     pub hl: Option<(Color, Color)>,
+    pub split: Split,
 }
 
 pub type Color = [f32; 4];
@@ -51,6 +62,18 @@ pub enum Decor {
     Underline { x0: f32, x1: f32, y: f32, th: f32, color: Option<Color> },
 }
 
+/// Pudełko jednostki efektu tekstu w wierszu: glify `glyphs`, zakres x0..x1, wysokość nad linią bazową i całkowita.
+#[derive(Clone, Debug)]
+pub struct UnitBox {
+    pub glyphs: std::ops::Range<usize>,
+    pub x0: f32,
+    pub x1: f32,
+    pub size: f32,
+    pub ascent: f32,
+    pub descent: f32,
+    pub color: Option<Color>,
+}
+
 /// Wiersz po kształtowaniu.
 #[derive(Clone, Debug, Default)]
 pub struct Run {
@@ -64,6 +87,8 @@ pub struct Run {
     pub descent: f32,
     /// Fragmenty o innym rozmiarze (`{sz=}`): rozmiar, wysokość nad i pod linią bazową – podnoszą wiersz.
     pub boxes: Vec<(f32, f32, f32)>,
+    /// Jednostki efektu tekstu (`Style::split`).
+    pub units: Vec<UnitBox>,
 }
 
 impl Run {
@@ -133,6 +158,106 @@ fn shape_into(db: &FontDb, style: &Style, text: &str, mut x: f32, run: &mut Run,
     x
 }
 
+/// Biały znak jak `\s` w JS (z twardą spacją).
+pub fn is_space(c: char) -> bool {
+    c.is_whitespace() || c == '\u{feff}'
+}
+
+/// Znak, który należy do poprzedniego (grafem): znaki łączące, selektory wariantu, odcień skóry, łącznik ZWJ.
+fn extends(c: char) -> bool {
+    matches!(u32::from(c), 0x300..=0x36f | 0x483..=0x489 | 0x591..=0x5bd | 0x610..=0x61a | 0x64b..=0x65f | 0x1ab0..=0x1aff | 0x1dc0..=0x1dff
+        | 0x200d | 0x20d0..=0x20ff | 0xfe00..=0xfe0f | 0xfe20..=0xfe2f | 0x1f3fb..=0x1f3ff | 0xe0020..=0xe007f)
+}
+
+/// Podział słowa na znaki widziane przez użytkownika (uproszczony `Intl.Segmenter`: znaki łączące, emoji ZWJ, flagi).
+pub fn graphemes(word: &str) -> Vec<&str> {
+    let flag = |c: char| ('\u{1f1e6}'..='\u{1f1ff}').contains(&c);
+    let mut cuts = Vec::new();
+    let (mut prev, mut flags) = (None, 0);
+    for (i, c) in word.char_indices() {
+        let joined = extends(c) || prev == Some('\u{200d}') || (flag(c) && flags % 2 == 1);
+        if i > 0 && !joined {
+            cuts.push(i);
+        }
+        flags = if flag(c) { flags + 1 } else { 0 };
+        prev = Some(c);
+    }
+    let mut out = Vec::new();
+    let mut a = 0;
+    for b in cuts.into_iter().chain([word.len()]) {
+        if b > a {
+            out.push(&word[a..b]);
+        }
+        a = b;
+    }
+    out
+}
+
+/// Liczba znaków (grafemów) tekstu bez znaczników i odstępów – jednostki efektów „znak po znaku”.
+pub fn graphemes_in(text: &str) -> usize {
+    let mut n = 0;
+    map_plain(text, &mut |p| {
+        n += tokens(p).iter().filter(|t| !t.1).map(|t| graphemes(t.0).len()).sum::<usize>();
+        String::new()
+    });
+    n
+}
+
+/// Kolejne kawałki tekstu: białe znaki i słowa na przemian (jak `split(/(\s+)/)`).
+pub fn tokens(text: &str) -> Vec<(&str, bool)> {
+    let mut out: Vec<(&str, bool)> = Vec::new();
+    let mut a = 0;
+    let mut kind = None;
+    for (i, c) in text.char_indices() {
+        let sp = is_space(c);
+        if kind.is_some_and(|k| k != sp) {
+            out.push((&text[a..i], !sp));
+            a = i;
+        }
+        kind = Some(sp);
+    }
+    if let Some(k) = kind {
+        out.push((&text[a..], k));
+    }
+    out
+}
+
+/// Węzeł tekstu (jeden styl) w wierszu: zwykły tekst albo pudełka jednostek (`Style::split`), z podkreśleniem.
+fn shape_node(db: &FontDb, style: &Style, text: &str, mut x: f32, run: &mut Run, color: Option<Color>, line: Option<(f32, f32)>) -> f32 {
+    let underline = |run: &mut Run, x0: f32, x1: f32| {
+        if let Some((y, th)) = line {
+            run.decor.push(Decor::Underline { x0, x1, y, th, color });
+        }
+    };
+    if style.split == Split::None {
+        let x1 = shape_into(db, style, text, x, run, color);
+        underline(run, x, x1);
+        return x1;
+    }
+    let (ascent, descent) = metrics(db, style).map_or((0.0, 0.0), |(a, d, _)| (a, d));
+    for (tok, space) in tokens(text) {
+        if space {
+            // podkreślenie nie przechodzi na pudełka `inline-block` – zostaje pod samymi odstępami
+            let x1 = shape_into(db, style, tok, x, run, color);
+            underline(run, x, x1);
+            x = x1;
+            continue;
+        }
+        let parts = if style.split == Split::Chars { graphemes(tok) } else { vec![tok] };
+        for p in parts {
+            let from = run.glyphs.len();
+            let w = shape_into(db, style, p, 0.0, run, color);
+            for g in &mut run.glyphs[from..] {
+                g.x += x;
+            }
+            let x1 = x + layout_unit_ceil(w.max(0.0));
+            run.units.push(UnitBox { glyphs: from..run.glyphs.len(), x0: x, x1, size: style.size, ascent, descent, color });
+            x = x1;
+        }
+    }
+    x
+}
+
 /// Wysokość nad i pod linią bazową (px, zaokrąglone jak w Blink) dla stylu.
 fn metrics<'a>(db: &'a FontDb, style: &Style) -> Option<(f32, f32, &'a crate::font::Face)> {
     let chain = db.chain(&style.font, style.weight, style.italic);
@@ -150,7 +275,7 @@ pub fn shape(db: &FontDb, style: &Style, text: &str) -> Run {
         return run;
     }
     if !crate::richtext::has_markup(text) {
-        run.width = shape_into(db, style, text, 0.0, &mut run, None).max(0.0);
+        run.width = shape_node(db, style, text, 0.0, &mut run, None, None).max(0.0);
         return run;
     }
     let (spans, _) = crate::richtext::parse(text, None);
@@ -181,16 +306,13 @@ pub fn shape(db: &FontDb, style: &Style, text: &str) -> Run {
             ..style.clone()
         };
         let color = css_color(&sp.c).filter(|_| !sp.c.is_empty()).or(sp.hl.then_some(hl_fg));
-        let x0 = x;
         if sp.sz > 0.0 {
             if let Some((a, d, _)) = metrics(db, &st) {
                 run.boxes.push((st.size, a, d));
             }
         }
-        x = shape_into(db, &st, &sp.t, x, &mut run, color);
-        if sp.u {
-            run.decor.push(Decor::Underline { x0, x1: x, y: -ul_pos * st.size, th: (ul_th * st.size).max(1.0), color });
-        }
+        let line = sp.u.then_some((-ul_pos * st.size, (ul_th * st.size).max(1.0)));
+        x = shape_node(db, &st, &sp.t, x, &mut run, color, line);
     }
     if let Some(start) = mark_start.take() {
         close_mark(&mut run, start, &mut x);
@@ -230,6 +352,22 @@ pub struct Layout {
     pub over: bool,
     /// Ściśnięcie całego elementu tekstu (`fitText` ze `scaleX`) albo osobnych wierszy (`fitLines`).
     pub per_line: bool,
+    pub plan: Plan,
+}
+
+/// Jak ułożono tekst po dopasowaniu – żeby ułożyć go jeszcze raz bez ponownego dopasowania (efekty tekstu).
+#[derive(Clone, Debug, PartialEq)]
+pub enum Plan {
+    /// `fitText`: rozmiar fontu, ściśnięcie, szerokość łamania.
+    Block { size: f32, sx: f32, wrap: Option<f32> },
+    /// `fitLines`: wiersze (treść ze znacznikami, rozmiar fontu, ściśnięcie).
+    Lines(Vec<(String, f32, f32)>),
+}
+
+impl Default for Plan {
+    fn default() -> Self {
+        Plan::Lines(Vec::new())
+    }
 }
 
 /// Parametry dopasowania (jak obiekt `fo` w rendererze).
@@ -309,7 +447,8 @@ fn wrap(db: &FontDb, style: &Style, text: &str, width: f32) -> Vec<String> {
             }
             let c = t.chars().next().expect("one char");
             let next = items[k + 1..].iter().find(|(_, tag)| !tag).and_then(|(t, _)| t.chars().next());
-            if hl == 0 && break_after(c, next) {
+            // jednostki efektu są nierozdzielne: podział tylko na spacjach
+            if hl == 0 && break_after(c, next) && (style.split == Split::None || is_space(c)) {
                 pieces.push(std::mem::take(&mut cur));
             }
         }
@@ -439,7 +578,16 @@ pub fn fit_text(db: &FontDb, base: &Style, text: &str, o: &Fit) -> Layout {
     } else {
         fs = search_font(avail);
     }
-    let st = style_at(fs);
+    let sq = if squeeze { vec![(sx * fs / o.size * 100.0).round() / 100.0] } else { Vec::new() };
+    let l = place_block(db, base, text, o, fs, sx, wrap_w);
+    let w = (l.span_w * sx).min(if multi && !over { avail } else { f32::INFINITY });
+    Layout { w, sq, over, ..l }
+}
+
+/// Układ tekstu po dopasowaniu (`fitText`): rozmiar `fs`, ściśnięcie `sx`, łamanie do `wrap_w`.
+fn place_block(db: &FontDb, base: &Style, text: &str, o: &Fit, fs: f32, sx: f32, wrap_w: Option<f32>) -> Layout {
+    let lh = if o.line_height > 0.0 { o.line_height } else { 1.15 };
+    let st = Style { size: fs, ..base.clone() };
     let runs = block_lines(db, &st, text, wrap_w);
     let line_h = line_height(fs, lh);
     let content_w = block_width(&runs);
@@ -447,7 +595,7 @@ pub fn fit_text(db: &FontDb, base: &Style, text: &str, o: &Fit) -> Layout {
     // element `display:block; flex:none` z `max-width`: szerokość = min(tekst w jednym wierszu, max-width)
     // (jednostki układu: treść w górę do 1/64 px, max-width obcięte do 1/64 px)
     let span_w = match wrap_w {
-        Some(w) => layout_unit_ceil(block_width(&block_lines(db, &style_at(fs), text, None))).min((w * 64.0).trunc() / 64.0),
+        Some(w) => layout_unit_ceil(block_width(&block_lines(db, &st, text, None))).min((w * 64.0).trunc() / 64.0),
         None => layout_unit_ceil(content_w),
     };
     // dokładna wysokość (LayoutUnit, 1/64 px) – do wyśrodkowania; zaokrąglona (`offsetHeight`) – do autofollow
@@ -472,9 +620,15 @@ pub fn fit_text(db: &FontDb, base: &Style, text: &str, o: &Fit) -> Layout {
             Line { run, x, baseline, sx, ox }
         })
         .collect();
-    let sq = if squeeze { vec![(sx * fs / o.size * 100.0).round() / 100.0] } else { Vec::new() };
-    let w = (span_w * sx).min(if multi && !over { avail } else { f32::INFINITY });
-    Layout { lines, span_w, span_h, w, h: span_h.round(), sq, over, per_line: false }
+    Layout {
+        lines,
+        span_w,
+        span_h,
+        w: span_w * sx,
+        h: span_h.round(),
+        plan: Plan::Block { size: fs, sx, wrap: wrap_w },
+        ..Layout::default()
+    }
 }
 
 /// Połowa interlinii nad wierszem (jak LayoutNG: (wysokość linii − (A + D)) / 2).
@@ -614,7 +768,6 @@ pub fn fit_lines(db: &FontDb, base: &Style, text: &str, o: &Fit) -> Layout {
     } else {
         avail
     };
-    let lh = if o.line_height > 0.0 { o.line_height } else { 1.15 };
     let st = Style { size: o.size, ..base.clone() };
     let w = |s: &str| measure(db, &st, s);
     let mut lines: Vec<String> = text.split('\n').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect();
@@ -653,34 +806,43 @@ pub fn fit_lines(db: &FontDb, base: &Style, text: &str, o: &Fit) -> Layout {
     }
     // każdy wiersz samodzielnie poprawny (znaczniki przeniesione przez podział)
     let lines = richtext::carry_lines(&lines);
-    let mut out = Layout::default();
-    let mut max_w = 0.0f32;
-    let mut top = 0.0f32;
-    let mut placed: Vec<(Run, f32, f32, f32)> = Vec::new(); // run, top, line_h, sx
-    for line in &lines {
-        let mut run = shape(db, &st, line);
-        let mut width = run.offset_width();
+    let (mut sq, mut over, mut max_w) = (Vec::new(), false, 0.0f32);
+    let mut placed = Vec::new();
+    for line in lines {
+        let mut width = measure(db, &st, &line);
         let mut s = if width > avail { avail / width } else { 1.0 };
         let mut f = 1.0;
         if s < min && each {
             s = min;
-            out.over = true;
+            over = true;
         } else if s < min {
             f = s / min;
-            run = shape(db, &Style { size: o.size * f, ..st.clone() }, line);
-            width = run.offset_width();
+            width = measure(db, &Style { size: o.size * f, ..st.clone() }, &line);
             s = if width > avail { min.max(avail / width) } else { 1.0 };
         }
         let s = if s < 0.999 { s } else { 1.0 };
-        out.sq.push((s * f * 100.0).round() / 100.0);
+        sq.push((s * f * 100.0).round() / 100.0);
         max_w = max_w.max(width * s);
-        let (above, line_h) = line_box(&run, line_height(o.size * f, lh), lh);
-        placed.push((run, top, above, s));
+        placed.push((line, o.size * f, s));
+    }
+    Layout { w: max_w.min(avail), sq, over, ..place_lines(db, base, o, placed) }
+}
+
+/// Układ wierszy po dopasowaniu (`fitLines`): każdy z własnym rozmiarem fontu i ściśnięciem.
+fn place_lines(db: &FontDb, base: &Style, o: &Fit, lines: Vec<(String, f32, f32)>) -> Layout {
+    let lh = if o.line_height > 0.0 { o.line_height } else { 1.15 };
+    let mut out = Layout { per_line: true, ..Layout::default() };
+    let mut top = 0.0f32;
+    let mut placed: Vec<(Run, f32, f32)> = Vec::new(); // wiersz, linia bazowa, ściśnięcie
+    for (line, size, sx) in &lines {
+        let run = shape(db, &Style { size: *size, ..base.clone() }, line);
+        let (above, line_h) = line_box(&run, line_height(*size, lh), lh);
+        placed.push((run, top + above, *sx));
         top += line_h;
     }
     // element `sp` (flex, kolumna): szerokość = najszerszy wiersz przed ściśnięciem, wiersze wyrównane w nim
     let span_w = placed.iter().map(|(r, ..)| r.offset_width()).fold(0.0, f32::max);
-    for (run, top, above, sx) in placed {
+    for (run, baseline, sx) in placed {
         let rw = run.offset_width();
         let x = match o.align {
             "right" => span_w - rw,
@@ -692,15 +854,51 @@ pub fn fit_lines(db: &FontDb, base: &Style, text: &str, o: &Fit) -> Layout {
             "center" => rw / 2.0,
             _ => 0.0,
         };
-        let baseline = top + above;
         out.lines.push(Line { run, x, baseline, sx, ox });
     }
     out.span_w = span_w;
-    out.per_line = true;
+    out.w = span_w;
     out.span_h = layout_unit(top);
-    out.w = max_w.min(avail);
     out.h = out.span_h.round();
+    out.plan = Plan::Lines(lines);
     out
+}
+
+/// Ten sam tekst ułożony jeszcze raz wg `plan` (bez dopasowania), z podziałem na jednostki `base.split` i treścią
+/// zmienioną przez `edit` (licznik, szyfrowanie). Kolejne wywołania `edit` dostają kolejne wiersze planu.
+pub fn relayout(db: &FontDb, base: &Style, text: &str, o: &Fit, plan: &Plan, edit: &mut dyn FnMut(&str) -> String) -> Layout {
+    match plan {
+        Plan::Block { size, sx, wrap } => place_block(db, base, &edit(text), o, *size, *sx, *wrap),
+        Plan::Lines(lines) => place_lines(db, base, o, lines.iter().map(|(t, size, sx)| (edit(t), *size, *sx)).collect()),
+    }
+}
+
+/// Zmienia zwykły tekst między znacznikami (`f` dostaje kolejne węzły tekstu, znaczniki zostają).
+pub fn map_plain(text: &str, f: &mut dyn FnMut(&str) -> String) -> String {
+    let (mut out, mut a, mut i) = (String::new(), 0, 0);
+    while i < text.len() {
+        if let Some(len) = richtext::token_len(&text[i..]) {
+            if i > a {
+                out.push_str(&f(&text[a..i]));
+            }
+            out.push_str(&text[i..i + len]);
+            i += len;
+            a = i;
+        } else {
+            i += text[i..].chars().next().map_or(1, char::len_utf8);
+        }
+    }
+    if text.len() > a {
+        out.push_str(&f(&text[a..]));
+    }
+    out
+}
+
+/// Pudełko jednostki: (wysokość nad linią bazową z interlinią, wysokość) – `inline-block` o jednym wierszu.
+pub fn unit_box(u: &UnitBox, lh: f32) -> (f32, f32) {
+    let lh = if lh > 0.0 { lh } else { 1.15 };
+    let h = line_height(u.size, lh);
+    (half_leading(h, u.ascent, u.descent) + u.ascent, h)
 }
 
 #[cfg(test)]
@@ -752,5 +950,26 @@ mod tests {
         assert!(break_after('-', Some('b')));
         assert!(!break_after('-', Some(' ')));
         assert!(!break_after('a', Some('b')));
+    }
+
+    #[test]
+    fn splits_words_and_graphemes() {
+        assert_eq!(
+            tokens(" Ala  ma\u{a0}kota"),
+            vec![(" ", true), ("Ala", false), ("  ", true), ("ma", false), ("\u{a0}", true), ("kota", false)]
+        );
+        assert_eq!(graphemes("z\u{307}aż"), vec!["z\u{307}", "a", "ż"]);
+        assert_eq!(graphemes("🇵🇱🇵🇱👨‍👩‍👧a"), vec!["🇵🇱", "🇵🇱", "👨‍👩‍👧", "a"]);
+        assert!(graphemes("").is_empty());
+    }
+
+    #[test]
+    fn plain_text_between_tags_is_mapped() {
+        let mut n = 0;
+        let out = map_plain("a {b}bb{/b} [[c]]", &mut |t| {
+            n += 1;
+            t.to_uppercase()
+        });
+        assert_eq!((out.as_str(), n), ("A {b}BB{/b} [[C]]", 4));
     }
 }

@@ -49,13 +49,27 @@ pub enum Paint {
     Rect { x: f32, y: f32, w: f32, h: f32, radius: Radius, skew: f32, fill: Fill },
     /// `border: w solid color` (wewnątrz pola, `box-sizing: border-box`).
     Border { radius: Radius, width: f32, color: Color },
-    /// Obraz z assets dopasowany `object-fit`, przycięty do pola z zaokrągleniem.
-    Image { src: String, fit: String, radius: Radius },
+    /// Obraz z assets dopasowany `object-fit`, przycięty do pola z zaokrągleniem (`frame` – klatka animowanego WebP).
+    Image { src: String, fit: String, radius: Radius, frame: u32 },
+    /// Linie skanowania (`motion.bg: scanline`): od dołu pola 1 px co 3 px, przesunięte w dół o `shift` px.
+    Scan { shift: f32, color: Color },
     /// Kod QR (`qrSvg`): kwadrat wpisany w pole i wyśrodkowany, margines 2 moduły, krawędzie bez wygładzania.
     Qr { text: Arc<str>, cells: Option<Arc<Vec<Vec<bool>>>>, dark: Color, light: Color },
     /// Tekst: blok, kolor, cień (dy, σ, kolor) i położenie elementu tekstu (`span`) w polu.
-    Text { block: Arc<TextBlock>, color: Color, shadow: Option<(f32, f32, Color)>, x: f32, y: f32 },
+    /// `snap` – pionowe położenie pola od najbliższego elementu z przekształceniem (`DNode::snap_text`).
+    Text { block: Arc<TextBlock>, color: Color, shadow: Option<(f32, f32, Color)>, x: f32, y: f32, snap: f32 },
 }
+
+/// `filter: drop-shadow(dx 0 σ color)`: cień sylwetki całego elementu pod nim.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Drop {
+    pub dx: f32,
+    pub sigma: f32,
+    pub color: Color,
+}
+
+/// Macierz 3 × 3 (wierszami) – przekształcenie z perspektywą na płaszczyźnie.
+pub type Homography = [f32; 9];
 
 #[derive(Clone, Debug)]
 pub struct DNode {
@@ -66,10 +80,22 @@ pub struct DNode {
     pub opacity: f32,
     /// `clip-path: inset(t% r% b% l%)`.
     pub clip: Option<[f32; 4]>,
+    /// `clip-path: polygon(…)` maski ukośnej (punkty w % pola; zamiast `clip`).
+    pub poly: Option<[[f32; 2]; 4]>,
+    /// Żaluzja (`mask-image`): odsłonięta od góry część każdej z 8 listew, 0–1.
+    pub shutter: Option<f32>,
     /// `filter: blur(px)`.
     pub blur: f32,
+    /// `filter: drop-shadow(…)` po rozmyciu, w kolejności.
+    pub drops: Vec<Drop>,
+    /// Odwrócenie 3D: układ elementu → układ przed `m` (perspektywa); brak – element płaski.
+    pub flip: Option<Homography>,
     /// `overflow: hidden` (z zaokrągleniem rogów).
-    pub overflow: Option<f32>,
+    pub overflow: Option<Radius>,
+    /// Element ma przekształcenie CSS (`transform`), nie samo położenie – od niego liczy się zaokrąglanie linii bazowej.
+    pub moved: bool,
+    /// Nakładka efektu (połysk, linie): nie liczy się do obrysu elementu.
+    pub deco: bool,
     pub paints: Vec<Paint>,
     /// Układ dzieci względem pola (ramka przesuwa pole wypełnienia).
     pub child_m: Transform,
@@ -84,11 +110,31 @@ impl DNode {
             h,
             opacity: 1.0,
             clip: None,
+            poly: None,
+            shutter: None,
             blur: 0.0,
+            drops: Vec::new(),
+            flip: None,
             overflow: None,
+            moved: false,
+            deco: false,
             paints: Vec::new(),
             child_m: Transform::identity(),
             children: Vec::new(),
+        }
+    }
+
+    /// Blink zaokrągla linię bazową do piksela w układzie najbliższego elementu z przekształceniem (dopiero potem
+    /// przekształca): zapisuje przy tekstach, jak daleko od niego leżą. `acc` – suma położeń nad tym węzłem.
+    pub fn snap_text(&mut self, acc: f32) {
+        let at = if self.moved { 0.0 } else { acc + self.m.ty };
+        for p in &mut self.paints {
+            if let Paint::Text { snap, .. } = p {
+                *snap = at;
+            }
+        }
+        for c in &mut self.children {
+            c.snap_text(at + self.child_m.ty);
         }
     }
 
@@ -99,12 +145,30 @@ impl DNode {
         }
     }
 
+    /// Element malowany jako całość (filtr, perspektywa): zmiana w dziecku zmienia cały jego obszar.
+    pub fn whole(&self) -> bool {
+        self.blur > 0.0 || !self.drops.is_empty() || self.flip.is_some()
+    }
+
     /// Skrót samego węzła (bez treści dzieci, z ich liczbą): położenie, pole, efekty, malowanie.
     pub fn own_fingerprint(&self, h: &mut impl Hasher) {
         hash_tf(&self.m, h);
-        hash_f(&[self.w, self.h, self.opacity, self.blur, self.overflow.unwrap_or(-1.0)], h);
+        hash_f(&[self.w, self.h, self.opacity, self.blur, self.shutter.unwrap_or(-1.0)], h);
+        if let Some(r) = &self.overflow {
+            hash_radius(r, h);
+        }
         if let Some(c) = self.clip {
             hash_f(&c, h);
+        }
+        for p in self.poly.iter().flatten() {
+            hash_f(p, h);
+        }
+        for d in &self.drops {
+            hash_f(&[d.dx, d.sigma], h);
+            hash_f(&d.color, h);
+        }
+        if let Some(f) = &self.flip {
+            hash_f(f, h);
         }
         hash_tf(&self.child_m, h);
         self.paints.len().hash(h);
@@ -213,8 +277,14 @@ impl Paint {
                 hash_f(&[*width], h);
                 hash_f(color, h);
             }
-            Paint::Image { src, fit, radius } => {
+            Paint::Scan { shift, color } => {
+                8u8.hash(h);
+                hash_f(&[*shift], h);
+                hash_f(color, h);
+            }
+            Paint::Image { src, fit, radius, frame } => {
                 5u8.hash(h);
+                frame.hash(h);
                 src.hash(h);
                 fit.hash(h);
                 hash_radius(radius, h);
@@ -225,7 +295,7 @@ impl Paint {
                 hash_f(dark, h);
                 hash_f(light, h);
             }
-            Paint::Text { block, color, shadow, x, y } => {
+            Paint::Text { block, color, shadow, x, y, snap } => {
                 6u8.hash(h);
                 block.key.hash(h);
                 hash_f(color, h);
@@ -233,7 +303,7 @@ impl Paint {
                     hash_f(&[*dy, *s], h);
                     hash_f(c, h);
                 }
-                hash_f(&[*x, *y], h);
+                hash_f(&[*x, *y, snap.fract()], h);
             }
         }
     }

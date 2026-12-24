@@ -12,7 +12,8 @@ use tiny_skia::{
 };
 
 use crate::blur;
-use crate::display::{mul, Color, DNode, Fill, Paint, PxRect, Radius, Sig, TextBlock};
+use crate::display::{mul, Color, DNode, Drop, Fill, Homography, Paint, PxRect, Radius, Sig, TextBlock};
+use crate::effect;
 use crate::font::FontDb;
 use crate::res::Resources;
 
@@ -51,8 +52,21 @@ impl Bounds {
         }
         out
     }
-    fn int_rect(self, w: u32, h: u32) -> Option<IntRect> {
-        let b = self.intersect(Bounds { l: 0.0, t: 0.0, r: w as f32, b: h as f32 });
+    /// Obwiednia po przekształceniu z perspektywą; punkt za kamerą → cała płaszczyzna (przycina ją płótno).
+    fn projected(self, m: &Transform, h: &Homography) -> Bounds {
+        const FAR: f32 = 1e6;
+        let mut out = Bounds::empty();
+        for (x, y) in [(self.l, self.t), (self.r, self.t), (self.r, self.b), (self.l, self.b)] {
+            let Some((px, py)) = effect::project(h, x, y) else { return Bounds { l: -FAR, t: -FAR, r: FAR, b: FAR } };
+            let mut p = [Point::from_xy(px, py)];
+            m.map_points(&mut p);
+            out = out.union(Bounds { l: p[0].x, t: p[0].y, r: p[0].x, b: p[0].y });
+        }
+        out.intersect(Bounds { l: -FAR, t: -FAR, r: FAR, b: FAR })
+    }
+    /// Piksele płótna `w`×`h` powiększonego o `pad` z każdej strony.
+    fn int_rect(self, w: u32, h: u32, pad: f32) -> Option<IntRect> {
+        let b = self.intersect(Bounds { l: -pad, t: -pad, r: w as f32 + pad, b: h as f32 + pad });
         if b.is_empty() {
             return None;
         }
@@ -65,6 +79,11 @@ impl Bounds {
 /// Skala liniowej części przekształcenia (do σ rozmycia w px urządzenia).
 fn scale_of(m: &Transform) -> f32 {
     (m.sx * m.sy - m.kx * m.ky).abs().sqrt().max(1e-6)
+}
+
+/// Zasięg filtrów węzła (`filter`: rozmycie i cienie sylwetki) w px urządzenia przy skali `s`.
+fn filter_reach(node: &DNode, s: f32) -> f32 {
+    blur::extent(node.blur * s) + node.drops.iter().map(|d| blur::extent(d.sigma * s) + (d.dx.abs() * s).ceil()).sum::<f32>()
 }
 
 fn sk_color(c: Color, alpha: f32) -> tiny_skia::Color {
@@ -182,6 +201,8 @@ struct Cached {
     ox: i32,
     oy: i32,
     used: u64,
+    /// Użyty w więcej niż jednej klatce (przewijanie, postój) – trzymany dłużej.
+    kept: bool,
 }
 
 /// Rysownik z pamięcią podręczną rastrów (tekst, cienie).
@@ -192,6 +213,9 @@ pub struct Raster {
 }
 
 const KEEP_FRAMES: u64 = 90;
+/// Raster użyty w jednej klatce (skala albo poświata zmienia się co klatkę – pętla gra godzinami) znika szybko:
+/// pełny kadr to 8 MB, a 90 takich klatek – 700 MB.
+const KEEP_ONCE: u64 = 6;
 
 impl Raster {
     pub fn new() -> Raster {
@@ -205,17 +229,27 @@ impl Raster {
         for (node, stage) in scenes {
             self.node(pix, node, *stage, None, 1.0, res);
         }
+        self.trim();
+    }
+
+    fn trim(&mut self) {
         let frame = self.frame;
-        self.cache.retain(|_, c| frame - c.used <= KEEP_FRAMES);
+        self.cache.retain(|_, c| frame - c.used <= if c.kept { KEEP_FRAMES } else { KEEP_ONCE });
     }
 
     /// Podpis drzewa (`parent` – przekształcenie sceny → px płótna) do szukania obszaru zmiany.
     pub fn sig(&self, node: &DNode, parent: Transform, res: &Resources) -> Sig {
         let mut h = DefaultHasher::new();
-        node.own_fingerprint(&mut h);
+        // filtr i perspektywa: zmiana w dziecku sięga poza jego pole – węzeł liczy się w całości
+        let kids: Vec<Sig> = if node.whole() {
+            node.fingerprint(&mut h);
+            Vec::new()
+        } else {
+            node.own_fingerprint(&mut h);
+            let cm = mul(mul(parent, node.m), node.child_m);
+            node.children.iter().map(|c| self.sig(c, cm, res)).collect()
+        };
         let own = h.finish();
-        let cm = mul(mul(parent, node.m), node.child_m);
-        let kids: Vec<Sig> = node.children.iter().map(|c| self.sig(c, cm, res)).collect();
         let mut h = DefaultHasher::new();
         h.write_u64(own);
         for k in &kids {
@@ -232,7 +266,7 @@ impl Raster {
     pub fn effect_reach(node: &DNode, parent: Transform) -> f32 {
         let m = mul(parent, node.m);
         let s = scale_of(&m);
-        let mut reach = blur::extent(node.blur * s);
+        let mut reach = filter_reach(node, s);
         for p in &node.paints {
             let sigma = match p {
                 Paint::BoxShadow { sigma, dy, .. } => sigma + dy.abs() / 3.0,
@@ -270,13 +304,20 @@ impl Raster {
             let to = y as usize * dst_stride + x0 as usize * 4;
             dst[to..to + row_len].copy_from_slice(&sub.data()[from..from + row_len]);
         }
-        let frame = self.frame;
-        self.cache.retain(|_, c| frame - c.used <= KEEP_FRAMES);
+        self.trim();
     }
 
-    /// Obwiednia węzła z dziećmi w px urządzenia (`m` – przekształcenie rodzica).
+    /// Obwiednia węzła z dziećmi w px urządzenia (`parent` – przekształcenie rodzica).
     fn bounds(&self, node: &DNode, parent: Transform, res: &Resources) -> Bounds {
         let m = mul(parent, node.m);
+        match &node.flip {
+            Some(h) => self.content_bounds(node, Transform::identity(), res).projected(&m, h),
+            None => self.content_bounds(node, m, res),
+        }
+    }
+
+    /// Obwiednia treści węzła w układzie `m` (z filtrami, bez perspektywy).
+    fn content_bounds(&self, node: &DNode, m: Transform, res: &Resources) -> Bounds {
         let mut local = Bounds { l: 0.0, t: 0.0, r: node.w, b: node.h };
         for p in &node.paints {
             match p {
@@ -305,10 +346,7 @@ impl Raster {
         if !kids.is_empty() {
             out = out.union(kids);
         }
-        if node.blur > 0.0 {
-            out = out.inflate(blur::extent(node.blur * scale_of(&m)));
-        }
-        out
+        out.inflate(filter_reach(node, scale_of(&m)))
     }
 
     fn node(&mut self, dst: &mut Pixmap, node: &DNode, parent: Transform, mask: Option<&Mask>, alpha: f32, res: &Resources) {
@@ -316,40 +354,75 @@ impl Raster {
             return;
         }
         let m = mul(parent, node.m);
+        let alpha = alpha * node.opacity;
         let items = node.paints.len() + node.children.len();
-        let layer = node.clip.is_some() || node.blur > 0.0 || (node.opacity < 0.999 && items > 1);
+        let masked = node.clip.is_some() || node.poly.is_some() || node.shutter.is_some();
+        // krycie (także z węzłów wyżej) działa na złożony element, nie na każdą jego część osobno
+        let layer = masked || node.whole() || (alpha < 0.999 && items > 1);
         if !layer {
-            self.contents(dst, node, m, mask, alpha * node.opacity, res);
+            self.contents(dst, node, m, mask, alpha, res);
             return;
         }
-        let b = self.bounds(node, parent, res);
-        let Some(r) = b.int_rect(dst.width(), dst.height()) else { return };
-        let Some(mut layer_pix) = Pixmap::new(r.width(), r.height()) else { return };
-        let shift = Transform::from_translate(-(r.x() as f32), -(r.y() as f32));
-        let lm = mul(shift, m);
-        self.contents(&mut layer_pix, node, lm, None, 1.0, res);
-        if node.blur > 0.0 {
-            let (w, h) = (layer_pix.width() as usize, layer_pix.height() as usize);
-            blur::gaussian(layer_pix.data_mut(), w, h, 4, node.blur * scale_of(&m));
+        if let Some(h) = &node.flip {
+            // perspektywa: element rysowany płasko w swoim układzie (w skali płótna), potem rzutowany
+            let s = scale_of(&m);
+            let flat = Transform::from_scale(s, s);
+            let Some(src) = self.content_bounds(node, flat, res).inflate(1.0).int_rect(4096, 4096, 4096.0) else { return };
+            let Some(r) = self.bounds(node, parent, res).int_rect(dst.width(), dst.height(), 0.0) else { return };
+            let Some(layer) = self.layer(node, flat, src, res) else { return };
+            let to_flat = Transform::from_row(1.0 / s, 0.0, 0.0, 1.0 / s, src.x() as f32 / s, src.y() as f32 / s);
+            if let Some(out) = effect::warp(&layer, &m, h, &to_flat, r) {
+                compose(dst, &out, r.x(), r.y(), alpha, mask);
+            }
+            return;
         }
-        if let Some([t, rr, bb, l]) = node.clip {
-            let (w, h) = (node.w, node.h);
+        // filtr widzi też piksele tuż za krawędzią płótna
+        let pad = filter_reach(node, scale_of(&m));
+        let Some(r) = self.bounds(node, parent, res).int_rect(dst.width(), dst.height(), pad) else { return };
+        let Some(layer) = self.layer(node, m, r, res) else { return };
+        compose(dst, &layer, r.x(), r.y(), alpha, mask);
+    }
+
+    /// Element z filtrami, przycięciem i maską (kolejność CSS: `filter`, `clip-path`, `mask`) na płótnie `r`.
+    fn layer(&mut self, node: &DNode, m: Transform, r: IntRect, res: &Resources) -> Option<Pixmap> {
+        let mut pix = Pixmap::new(r.width(), r.height())?;
+        let lm = mul(Transform::from_translate(-(r.x() as f32), -(r.y() as f32)), m);
+        self.contents(&mut pix, node, lm, None, 1.0, res);
+        let s = scale_of(&m);
+        if node.blur > 0.0 {
+            let (w, h) = (pix.width() as usize, pix.height() as usize);
+            blur::gaussian(pix.data_mut(), w, h, 4, node.blur * s);
+        }
+        for Drop { dx, sigma, color } in &node.drops {
+            effect::drop_shadow(&mut pix, dx * m.sx, dx * m.ky, sigma * s, *color);
+        }
+        let (w, h) = (node.w, node.h);
+        let cut = if let Some(p) = &node.poly {
+            let mut pb = PathBuilder::new();
+            pb.move_to(p[0][0] / 100.0 * w, p[0][1] / 100.0 * h);
+            for q in &p[1..] {
+                pb.line_to(q[0] / 100.0 * w, q[1] / 100.0 * h);
+            }
+            pb.close();
+            Some(pb.finish())
+        } else if let Some([t, rr, bb, l]) = node.clip {
             let (x0, y0) = (w * l / 100.0, h * t / 100.0);
             let (x1, y1) = (w * (1.0 - rr / 100.0), h * (1.0 - bb / 100.0));
-            let mut cm = Mask::new(layer_pix.width(), layer_pix.height()).expect("layer size");
-            if x1 > x0 && y1 > y0 {
-                if let Some(path) = Rect::from_ltrb(x0, y0, x1, y1).map(PathBuilder::from_rect) {
-                    cm.fill_path(&path, FillRule::Winding, true, lm);
-                }
-            }
-            layer_pix.apply_mask(&cm);
-        }
-        let paint = PixmapPaint {
-            opacity: (alpha * node.opacity).clamp(0.0, 1.0),
-            blend_mode: BlendMode::SourceOver,
-            quality: FilterQuality::Nearest,
+            Some(if x1 > x0 && y1 > y0 { Rect::from_ltrb(x0, y0, x1, y1).map(PathBuilder::from_rect) } else { None })
+        } else {
+            None
         };
-        dst.draw_pixmap(r.x(), r.y(), layer_pix.as_ref(), &paint, Transform::identity(), mask);
+        if let Some(path) = cut {
+            let mut cm = Mask::new(pix.width(), pix.height())?;
+            if let Some(path) = path {
+                cm.fill_path(&path, FillRule::Winding, true, lm);
+            }
+            pix.apply_mask(&cm);
+        }
+        if let Some(open) = node.shutter {
+            effect::shutter(&mut pix, &lm, w, h, open);
+        }
+        Some(pix)
     }
 
     fn contents(&mut self, dst: &mut Pixmap, node: &DNode, m: Transform, mask: Option<&Mask>, alpha: f32, res: &Resources) {
@@ -360,10 +433,10 @@ impl Raster {
             return;
         }
         let cm = mul(m, node.child_m);
-        if let Some(radius) = node.overflow {
+        if let Some(radius) = &node.overflow {
             let b = Bounds::mapped(0.0, 0.0, node.w, node.h, &m);
             let canvas = Bounds { l: 0.0, t: 0.0, r: dst.width() as f32, b: dst.height() as f32 };
-            let axis = m.kx == 0.0 && m.ky == 0.0 && radius <= 0.0;
+            let axis = m.kx == 0.0 && m.ky == 0.0 && *radius == Radius::Px(0.0);
             if axis && b.l <= 0.0 && b.t <= 0.0 && b.r >= canvas.r && b.b >= canvas.b {
                 // pole obejmuje całe płótno – nic do przycinania
             } else if axis {
@@ -373,15 +446,13 @@ impl Raster {
                 for c in &node.children {
                     kids = kids.union(self.bounds(c, cm, res));
                 }
-                let Some(r) = kids.intersect(clip).int_rect(dst.width(), dst.height()) else { return };
+                let Some(r) = kids.intersect(clip).int_rect(dst.width(), dst.height(), 0.0) else { return };
                 let Some(mut layer) = Pixmap::new(r.width(), r.height()) else { return };
                 let shift = Transform::from_translate(-(r.x() as f32), -(r.y() as f32));
                 for c in &node.children {
                     self.node(&mut layer, c, mul(shift, cm), None, 1.0, res);
                 }
-                let paint =
-                    PixmapPaint { opacity: alpha.clamp(0.0, 1.0), blend_mode: BlendMode::SourceOver, quality: FilterQuality::Nearest };
-                dst.draw_pixmap(r.x(), r.y(), layer.as_ref(), &paint, Transform::identity(), mask);
+                compose(dst, &layer, r.x(), r.y(), alpha, mask);
                 return;
             } else {
                 // obrót, pochylenie albo zaokrąglenie: maska z kształtem pola
@@ -393,7 +464,7 @@ impl Raster {
                         all
                     }
                 };
-                match shape(0.0, 0.0, node.w, node.h, &Radius::Px(radius)) {
+                match shape(0.0, 0.0, node.w, node.h, radius) {
                     Some(path) => mk.intersect_path(&path, FillRule::Winding, true, m),
                     None => mk.clear(),
                 }
@@ -412,8 +483,9 @@ impl Raster {
     fn paint(&mut self, dst: &mut Pixmap, node: &DNode, p: &Paint, m: Transform, mask: Option<&Mask>, alpha: f32, res: &Resources) {
         match p {
             Paint::Box { radius, fill } => {
+                let (d, r) = under_border(node, radius);
                 if let (Some(path), Some(sh)) =
-                    (shape(0.0, 0.0, node.w, node.h, radius), fill_shader(fill, 0.0, 0.0, node.w, node.h, alpha))
+                    (shape(d, d, node.w - 2.0 * d, node.h - 2.0 * d, &r), fill_shader(fill, 0.0, 0.0, node.w, node.h, alpha))
                 {
                     fill_path(dst, &path, sh, FillRule::Winding, m, mask);
                 }
@@ -435,14 +507,21 @@ impl Raster {
                     fill_path(dst, &path, Shader::SolidColor(sk_color(*color, alpha)), FillRule::EvenOdd, m, mask);
                 }
             }
-            Paint::Image { src, fit, radius } => paint_image(dst, node, src, fit, radius, m, mask, alpha, res),
+            Paint::Image { src, fit, radius, frame } => {
+                if let Some(img) = res.image_frame(src, *frame) {
+                    paint_image(dst, node, &img, fit, radius, m, mask, alpha);
+                }
+            }
+            Paint::Scan { shift, color } => paint_scan(dst, node, *shift, *color, m, mask, alpha),
             Paint::Qr { cells, dark, light, .. } => paint_qr(dst, node, cells.as_deref(), *dark, *light, m, mask, alpha),
             Paint::BoxShadow { radius, sigma, dy, color } => self.paint_box_shadow(dst, node, radius, *sigma, *dy, *color, m, mask, alpha),
-            Paint::Text { block, color, shadow, x, y } => {
-                let key = text_key(block, color, shadow, res);
+            Paint::Text { block, color, shadow, x, y, snap } => {
+                // ułamek położenia elementu tekstu względem elementu z przekształceniem (1/64 px, jak układ Blink)
+                let off = ((snap + y).rem_euclid(1.0) * 64.0).round() / 64.0;
+                let key = text_key(block, color, shadow, off, res);
                 let local = mul(m, Transform::from_translate(*x, *y));
                 let (block, color, shadow) = (Arc::clone(block), *color, *shadow);
-                self.blit(dst, key, local, mask, alpha, |lin, origin| raster_text(&block, color, shadow, lin, origin, res));
+                self.blit(dst, key, local, mask, alpha, |lin, origin| raster_text(&block, color, shadow, off, lin, origin, res));
             }
         }
     }
@@ -489,7 +568,7 @@ impl Raster {
             let paint = SkPaint { shader: Shader::SolidColor(sk_color(color, 1.0)), anti_alias: true, ..SkPaint::default() };
             pix.fill_path(&path, &paint, FillRule::Winding, tf, None);
             let (pw, ph) = (pix.width() as usize, pix.height() as usize);
-            blur::gaussian(pix.data_mut(), pw, ph, 4, sigma * scale_of(&lin));
+            blur::tinted(pix.data_mut(), pw, ph, sigma * scale_of(&lin), [color[0], color[1], color[2]]);
             let cut = shape(0.0, 0.0, w, h, &radius)?;
             let clear = SkPaint { blend_mode: BlendMode::Clear, anti_alias: true, ..SkPaint::default() };
             pix.fill_path(&cut, &clear, FillRule::Winding, tf, None);
@@ -524,13 +603,23 @@ impl Raster {
             std::collections::hash_map::Entry::Vacant(e) => {
                 let mut origin = (0, 0);
                 let Some(pix) = make(lin, &mut origin) else { return };
-                e.insert(Cached { pix: Arc::new(pix), ox: origin.0, oy: origin.1, used: frame })
+                e.insert(Cached { pix: Arc::new(pix), ox: origin.0, oy: origin.1, used: frame, kept: false })
             }
         };
+        c.kept |= c.used != frame;
         c.used = frame;
-        let paint = PixmapPaint { opacity: alpha.clamp(0.0, 1.0), blend_mode: BlendMode::SourceOver, quality: FilterQuality::Nearest };
-        dst.draw_pixmap(ix as i32 + c.ox, iy as i32 + c.oy, c.pix.as_ref().as_ref(), &paint, Transform::identity(), mask);
+        compose(dst, &c.pix, ix as i32 + c.ox, iy as i32 + c.oy, alpha, mask);
     }
+}
+
+/// Gotowy raster na płótno w pełnych pikselach; z maską (zaokrąglone przycięcie dzieci) – przez tiny-skia.
+fn compose(dst: &mut Pixmap, src: &Pixmap, x: i32, y: i32, alpha: f32, mask: Option<&Mask>) {
+    if mask.is_none() {
+        effect::over(dst, src, x, y, alpha);
+        return;
+    }
+    let paint = PixmapPaint { opacity: alpha.clamp(0.0, 1.0), blend_mode: BlendMode::SourceOver, quality: FilterQuality::Nearest };
+    dst.draw_pixmap(x, y, src.as_ref(), &paint, Transform::identity(), mask);
 }
 
 /// Przekształcenie glifu `g` wiersza `line` (jednostki fontu → px elementu tekstu).
@@ -549,7 +638,7 @@ fn glyph_tf(line: &crate::text::Line, g: &crate::text::Glyph, k: f32) -> Transfo
 /// cieni, rozmycia i przycięć `clip` (`getBoundingClientRect` ich nie uwzględnia). `None` – nic nie rysuje.
 pub fn drawn_rect(tree: &DNode) -> Option<[f64; 4]> {
     fn walk(node: &DNode, parent: Transform, out: &mut Bounds) {
-        if node.opacity <= 0.001 {
+        if node.opacity <= 0.001 || node.deco {
             return;
         }
         let m = mul(parent, node.m);
@@ -596,15 +685,37 @@ fn fill_path(dst: &mut Pixmap, path: &Path, shader: Shader, rule: FillRule, tf: 
     dst.fill_path(path, &paint, rule, tf, mask);
 }
 
+/// Tło pod nieprzezroczystą ramką z zaokrągleniem cofa się o pół jej grubości (jak w Chromium), żeby nie prześwitywało
+/// na wygładzonym brzegu: odsunięcie i zaokrąglenie kształtu tła.
+fn under_border(node: &DNode, radius: &Radius) -> (f32, Radius) {
+    let bw = node.paints.iter().find_map(|p| match p {
+        Paint::Border { width, color, .. } if color[3] >= 1.0 => Some(width.min(node.w / 2.0).min(node.h / 2.0)),
+        _ => None,
+    });
+    let round = match radius {
+        Radius::Px(r) => *r > 0.01,
+        Radius::Ellipse => true,
+        Radius::Corners(c) => c.iter().any(|r| r[0] > 0.01 && r[1] > 0.01),
+    };
+    match bw {
+        Some(bw) if bw > 0.0 && round => (bw / 2.0, inset_radius(node, radius, bw / 2.0)),
+        _ => (0.0, radius.clone()),
+    }
+}
+
+/// Zaokrąglenie krawędzi odsuniętej do środka pola o `d` (promień po zmniejszeniu do pola minus `d`).
+fn inset_radius(node: &DNode, radius: &Radius, d: f32) -> Radius {
+    match radius {
+        Radius::Px(r) => Radius::Px((r.min(node.w / 2.0).min(node.h / 2.0) - d).max(0.0)),
+        Radius::Ellipse => Radius::Ellipse,
+        Radius::Corners(c) => Radius::Corners(fit_corners(node.w, node.h, c).map(|r| r.map(|v| (v - d).max(0.0)))),
+    }
+}
+
 /// Ramka: kształt zewnętrzny i wewnętrzny (wypełnienie even-odd) przy grubości przyciętej do połowy pola.
 fn border_path(node: &DNode, radius: &Radius, width: f32) -> Option<Path> {
     let bw = width.min(node.w / 2.0).min(node.h / 2.0);
-    let inner_r = match radius {
-        Radius::Px(r) => Radius::Px((r.min(node.w / 2.0).min(node.h / 2.0) - bw).max(0.0)),
-        Radius::Ellipse => Radius::Ellipse,
-        // wewnętrzna krawędź ramki: promień zewnętrzny (po zmniejszeniu) minus grubość ramki
-        Radius::Corners(c) => Radius::Corners(fit_corners(node.w, node.h, c).map(|r| r.map(|v| (v - bw).max(0.0)))),
-    };
+    let inner_r = inset_radius(node, radius, bw);
     let mut pb = PathBuilder::new();
     if let Some(o) = shape(0.0, 0.0, node.w, node.h, radius) {
         pb.push_path(&o);
@@ -617,18 +728,7 @@ fn border_path(node: &DNode, radius: &Radius, width: f32) -> Option<Path> {
 
 /// Obraz w polu węzła: `fill`, `cover` albo dopasowanie (`contain`), z zaokrągleniem pola.
 #[allow(clippy::too_many_arguments)]
-fn paint_image(
-    dst: &mut Pixmap,
-    node: &DNode,
-    src: &str,
-    fit: &str,
-    radius: &Radius,
-    m: Transform,
-    mask: Option<&Mask>,
-    alpha: f32,
-    res: &Resources,
-) {
-    let Some(img) = res.image(src) else { return };
+fn paint_image(dst: &mut Pixmap, node: &DNode, img: &Pixmap, fit: &str, radius: &Radius, m: Transform, mask: Option<&Mask>, alpha: f32) {
     let (iw, ih) = (img.width() as f32, img.height() as f32);
     let (w, h) = (node.w, node.h);
     if iw <= 0.0 || ih <= 0.0 || w <= 0.0 || h <= 0.0 {
@@ -657,8 +757,33 @@ fn paint_image(
     let scale = scale_of(&m) * sx.min(sy);
     let quality = if !(0.999..=1.001).contains(&scale) { FilterQuality::Bicubic } else { FilterQuality::Bilinear };
     if let Some(path) = path {
-        let shader = Pattern::new(img.as_ref().as_ref(), SpreadMode::Pad, quality, alpha, img_tf);
+        let shader = Pattern::new(img.as_ref(), SpreadMode::Pad, quality, alpha, img_tf);
         fill_path(dst, &path, shader, FillRule::Winding, m, mask);
+    }
+}
+
+/// Linie skanowania: `repeating-linear-gradient(0deg, color 0 1px, transparent 1px 3px)` z `background-position: 0 shift`
+/// (kafel wielkości pola, powtarzany). Przy ułamkowym przesunięciu linia rozkłada się na dwa wiersze, jak w Chromium.
+fn paint_scan(dst: &mut Pixmap, node: &DNode, shift: f32, color: Color, m: Transform, mask: Option<&Mask>, alpha: f32) {
+    let (w, h) = (node.w, node.h);
+    let mut pb = PathBuilder::new();
+    let mut line = |a: f32, b: f32| {
+        if let Some(r) = Rect::from_ltrb(0.0, a.max(0.0), w, b.min(h)).filter(|r| r.height() > 0.0) {
+            pb.push_rect(r);
+        }
+    };
+    for base in [shift, shift - h] {
+        // linia k: [h − 3k − 1, h − 3k) kafla, kafel zaczyna się w `base`
+        for k in 0..(h / 3.0).ceil() as u32 + 1 {
+            let bottom = h - 3.0 * k as f32;
+            if bottom > 0.0 {
+                line(base + (bottom - 1.0).max(0.0), base + bottom);
+            }
+        }
+    }
+    if let Some(path) = pb.finish() {
+        let paint = SkPaint { shader: Shader::SolidColor(sk_color(color, alpha)), anti_alias: true, ..SkPaint::default() };
+        dst.fill_path(&path, &paint, FillRule::Winding, m, mask);
     }
 }
 
@@ -705,10 +830,11 @@ fn paint_qr(
 }
 
 /// Klucz pamięci podręcznej rastra tekstu: blok, kolor, cień i epoka zasobów (wczytany font).
-fn text_key(block: &TextBlock, color: &Color, shadow: &Option<(f32, f32, Color)>, res: &Resources) -> u64 {
+fn text_key(block: &TextBlock, color: &Color, shadow: &Option<(f32, f32, Color)>, off: f32, res: &Resources) -> u64 {
     let mut h = DefaultHasher::new();
     "text".hash(&mut h);
     block.key.hash(&mut h);
+    off.to_bits().hash(&mut h);
     for c in color {
         c.to_bits().hash(&mut h);
     }
@@ -751,6 +877,7 @@ fn raster_text(
     block: &TextBlock,
     color: Color,
     shadow: Option<(f32, f32, Color)>,
+    off: f32,
     lin: Transform,
     origin: &mut (i32, i32),
     res: &Resources,
@@ -773,48 +900,59 @@ fn raster_text(
     let mut pix = Pixmap::new(pw, ph)?;
     let base = mul(Transform::from_translate(-ox, -oy), lin);
     let db = res.fonts.read().unwrap_or_else(|e| e.into_inner());
-    // `shadow`: cały tekst i podkreślenia kolorem cienia (bez tła wyróżnień, jak `text-shadow`)
+    // `shadow`: cały tekst i podkreślenia kolorem cienia (jak `text-shadow`)
     // glify do masek A8 (po jednej na kolor), potem tablica gamma Skia i kolor – jak tekst w Chromium
-    let draw = |pix: &mut Pixmap, tf0: Transform, shadow: Option<Color>| draw_text(pix, block, color, &db, tf0, shadow);
+    let draw = |pix: &mut Pixmap, tf0: Transform, shadow: Option<Color>| draw_text(pix, block, color, off, &db, tf0, shadow);
+    // tło wyróżnień pod cieniem tekstu, jak w przeglądarce
+    draw_marks(&mut pix, block, base);
     if let Some((dy, s, c)) = shadow {
         let mut sp = Pixmap::new(pw, ph)?;
         draw(&mut sp, mul(base, Transform::from_translate(0.0, dy)), Some(c));
         let (w, h) = (sp.width() as usize, sp.height() as usize);
-        blur::gaussian(sp.data_mut(), w, h, 4, s * scale_of(&lin));
-        pix.draw_pixmap(0, 0, sp.as_ref(), &PixmapPaint::default(), Transform::identity(), None);
+        blur::tinted(sp.data_mut(), w, h, s * scale_of(&lin), [c[0], c[1], c[2]]);
+        effect::over(&mut pix, &sp, 0, 0, 1.0);
     }
     draw(&mut pix, base, None);
     Some(pix)
 }
 
-/// Linie bloku tekstu: tło wyróżnień, glify (maska A8 na kolor, korekcja gamma jak w Chromium) i podkreślenia.
-/// `shadow`: wszystko kolorem cienia, bez tła wyróżnień (jak `text-shadow`).
-fn draw_text(pix: &mut Pixmap, block: &TextBlock, color: Color, db: &FontDb, tf0: Transform, shadow: Option<Color>) {
+/// Tło wyróżnień (`<mark>`) z krawędziami do pełnego piksela, gdy tekst nie jest obrócony.
+fn draw_marks(pix: &mut Pixmap, block: &TextBlock, tf0: Transform) {
+    for line in &block.lines {
+        let lt = mul(tf0, Transform::from_row(line.sx, 0.0, 0.0, 1.0, line.ox - line.ox * line.sx, 0.0));
+        let lt = mul(lt, Transform::from_translate(line.x, line.baseline));
+        for d in &line.run.decor {
+            let crate::text::Decor::Mark { x0, x1, top, bottom, radius, color } = d else { continue };
+            let straight = lt.kx == 0.0 && lt.ky == 0.0;
+            let b = Bounds::mapped(*x0, *top, *x1, *bottom, &lt);
+            let (l, t, r, bb) = (b.l.round(), b.t.round(), b.r.round(), b.b.round());
+            let (path, tf) = if straight {
+                (shape(l, t, r - l, bb - t, &Radius::Px(radius * scale_of(&lt))), Transform::identity())
+            } else {
+                (shape(*x0, *top, x1 - x0, bottom - top, &Radius::Px(*radius)), lt)
+            };
+            if let Some(path) = path {
+                fill_path(pix, &path, Shader::SolidColor(sk_color(*color, 1.0)), FillRule::Winding, tf, None);
+            }
+        }
+    }
+}
+
+/// Linie bloku tekstu: glify (maska A8 na kolor, korekcja gamma jak w Chromium) i podkreślenia.
+/// `shadow`: wszystko kolorem cienia (jak `text-shadow`).
+fn draw_text(pix: &mut Pixmap, block: &TextBlock, color: Color, off: f32, db: &FontDb, tf0: Transform, shadow: Option<Color>) {
     let mut masks: Vec<([u32; 4], Color, Mask)> = Vec::new();
     let solid = |c: Color| SkPaint { shader: Shader::SolidColor(sk_color(c, 1.0)), anti_alias: true, ..SkPaint::default() };
     for line in &block.lines {
-        // Skia: tekst bez obrotu ma linię bazową na pełnym pikselu (w pionie), w poziomie położenie podpikselowe
-        let mut base = Point::from_xy(0.0, line.baseline);
-        let snap = if tf0.kx == 0.0 && tf0.ky == 0.0 {
-            let mut p = [base];
-            tf0.map_points(&mut p);
-            p[0].y.round() - p[0].y
-        } else {
-            0.0
-        };
-        base.y = snap;
-        let tf0 = mul(Transform::from_translate(0.0, base.y), tf0);
+        // Blink zaokrągla linię bazową w układzie elementu (`off` – ułamek jego położenia), a Skia – jeszcze raz
+        // na płótnie, gdy tekst nie jest obrócony; w poziomie położenie zostaje podpikselowe
+        let local = (off + line.baseline).round() - off - line.baseline;
+        let mut p = [Point::from_xy(0.0, line.baseline + local)];
+        tf0.map_points(&mut p);
+        let snap = if tf0.kx == 0.0 && tf0.ky == 0.0 { p[0].y.round() - p[0].y } else { 0.0 };
+        let tf0 = mul(mul(Transform::from_translate(0.0, snap), tf0), Transform::from_translate(0.0, local));
         let lt = mul(tf0, Transform::from_row(line.sx, 0.0, 0.0, 1.0, line.ox - line.ox * line.sx, 0.0));
         let lt = mul(lt, Transform::from_translate(line.x, line.baseline));
-        if shadow.is_none() {
-            for d in &line.run.decor {
-                if let crate::text::Decor::Mark { x0, x1, top, bottom, radius, color } = d {
-                    if let Some(path) = shape(*x0, *top, x1 - x0, bottom - top, &Radius::Px(*radius)) {
-                        pix.fill_path(&path, &solid(*color), FillRule::Winding, lt, None);
-                    }
-                }
-            }
-        }
         for g in &line.run.glyphs {
             if g.face >= db.len() {
                 continue;
