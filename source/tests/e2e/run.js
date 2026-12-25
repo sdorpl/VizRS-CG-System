@@ -518,6 +518,23 @@ async function waitUp() {
     await solo.close();
     await api('/api/clear');
 
+    // --- TAKE w czasie OUT na tej samej warstwie: schodząca grafika kończy swoje wyjście obok wchodzącej ---
+    const sh6 = await api('/api/show');
+    const gone = { anim: { x: [{ t: 0.2, v: 0 }, { t: 1.7, v: 1000 }] } }; // OUT trwa 1,5 s
+    sh6.scenes.push(scn('toA', 'TOut', 'main', [rs('toAr', 0, 100, 300, 80, gone)], { duration: 1.7 }), scn('toB', 'TIn', 'main', [rs('toBr', 0, 300, 300, 80)]));
+    sh6.pages.push({ id: 'ptoA', number: 9411, scene: 'toA', values: {} }, { id: 'ptoB', number: 9412, scene: 'toB', values: {} });
+    await fetch(B + '/api/show?force=1', { method: 'PUT', headers: { 'X-Token': TOKEN }, body: JSON.stringify(sh6) });
+    const onMain = () => out.evaluate(() => [...document.querySelectorAll('.vz-layer[data-layer="main"] .vz-scene')].map((e) => Math.max(...[...e.querySelectorAll('*')].map((x) => Math.round(x.getBoundingClientRect().left)))));
+    await out.bringToFront(); // przeglądarka z oknami wstrzymuje animacje karty w tle
+    await api('/api/take/9411'); await sleep(700);
+    await api('/api/out/main'); await sleep(300);
+    await api('/api/take/9412'); await sleep(200);
+    const to1 = await onMain(); await sleep(250);
+    const to2 = await onMain(); await sleep(1300);
+    const to3 = await onMain();
+    ok(to1.length === 2 && to2.length === 2 && to2[0] > to1[0] && to3.length === 1 && to3[0] === 0, 'TAKE w czasie OUT: wyjście gra do końca obok nowej grafiki', [to1, to2, to3]);
+    await api('/api/clear');
+
     // --- ściskanie tekstu (squeeze): wskaźnik w Trio, ostrzeżenie po przekroczeniu squeezeMin ---
     await trio.reload(); await sleep(900);
     await trio.fill('#filter', '1102'); await sleep(200);

@@ -1067,6 +1067,30 @@ mod tests {
     }
 
     #[test]
+    fn take_during_out_keeps_the_outgoing_scene() {
+        // TAKE w czasie OUT (sama warstwa): schodząca grafika gra wyjście do końca obok wchodzącej
+        let res = Resources::new(crate::font::FontDb::new(), None, true);
+        let mut h = Host::new(None, "program");
+        let scene =
+            |w: i64| json!({"width":w,"height":100,"duration":2,"stops":[1],"nodes":[{"id":"r","type":"rect","props":{"w":10,"h":10}}]});
+        h.handle(&json!({"t":"take","layer":"main","scene":scene(100),"values":{},"since":1}), clk(0.0));
+        h.tick(clk(0.0), &res);
+        h.handle(&json!({"t":"out","layer":"main"}), clk(100.0));
+        h.tick(clk(200.0), &res);
+        h.handle(&json!({"t":"take","layer":"main","scene":scene(200),"values":{},"since":2}), clk(300.0));
+        h.tick(clk(340.0), &res);
+        let widths = |h: &Host| h.layers[0].players.iter().map(|p| p.scene.width as i64).collect::<Vec<_>>();
+        assert_eq!(widths(&h), [100, 200]);
+        assert!(h.layers[0].players[0].mode == crate::scene::Mode::Out);
+        let mut now = 340.0;
+        while now < 2000.0 {
+            now += 40.0;
+            h.tick(clk(now), &res);
+        }
+        assert_eq!(widths(&h), [200]);
+    }
+
+    #[test]
     fn first_frame_after_idle_has_no_time_step() {
         let res = Resources::new(crate::font::FontDb::new(), None, true);
         let mut h = Host::new(None, "program");

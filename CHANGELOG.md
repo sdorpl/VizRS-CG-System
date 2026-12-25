@@ -4,6 +4,8 @@ Entries up to 26.12.1 are in Polish.
 
 ## Unreleased
 
+- **Gap 6 closed:** a TAKE during an OUT on the same layer does not cut the outgoing graphics – both renderers already play its OUT to the end next to the new page; now covered by tests (`tests/e2e/run.js`, `host.rs`).
+
 ## 26.12.12 (2026-12-24)
 
 - **Native renderer: the `glow` background costs about 40% less CPU.** The glow changes its blur every frame, so the shadow of the whole box was blurred again each time. Now only the corners and edges are blurred and the repeating middle is copied; the picture is the same to the byte. The same shortcut serves every box shadow that is not rotated or skewed.
