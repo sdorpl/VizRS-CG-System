@@ -4,6 +4,8 @@ Entries up to 26.12.1 are in Polish.
 
 ## Unreleased
 
+## 26.12.13 (2026-12-25)
+
 - **Gap 6 closed:** a TAKE during an OUT on the same layer does not cut the outgoing graphics – both renderers already play its OUT to the end next to the new page; now covered by tests (`tests/e2e/run.js`, `host.rs`).
 
 ## 26.12.12 (2026-12-24)

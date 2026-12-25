@@ -5,7 +5,7 @@
 > **Ostatnia aktualizacja:** 2026-12-25
 
 ## Bieżący etap
-**Wydanie 26.12.12** (2026-12-24): tło `glow` i cienie pudełek w rendererze natywnym liczą tylko rogi i krawędzie (glow ok. 40% mniej CPU, obraz co do bajtu ten sam). Znacznika v26.12.9 nie używać jako `VIZRS_REF` – budowa renderera z `--locked` z niego pada. Historia wydań – [CHANGELOG.md](../CHANGELOG.md), wersje sąsiadów – `ZGODNOSC.md` w [sdorpl/VizRS](https://github.com/sdorpl/VizRS/blob/main/ZGODNOSC.md).
+**Wydanie 26.12.13** (2026-12-25): bez zmian działania – TAKE w czasie OUT na tej samej warstwie sprawdzany testami w obu rendererach (luka 6 zamknięta), skreślone A3 i A4 planu Ampere. Znacznika v26.12.9 nie używać jako `VIZRS_REF` – budowa renderera z `--locked` z niego pada. Historia wydań – [CHANGELOG.md](../CHANGELOG.md), wersje sąsiadów – `ZGODNOSC.md` w [sdorpl/VizRS](https://github.com/sdorpl/VizRS/blob/main/ZGODNOSC.md).
 
 **Ruch belek (powiązania dock)** – [plany/PLAN-ruch-belek.md](plany/PLAN-ruch-belek.md): wdrożony (2026-11-16) – cel na innej warstwie w wyjściu jednej warstwy (A0b), krzywa `ease` (A1), edytor w VizRS CG Artist (A2), reguła krawędzi z obrysu celu, łańcuch, największe przesunięcie, powrót po OUT celu (B1–B4). Odłożone: ustawianie w Trio (A3), nazwany stos (B5).
 
