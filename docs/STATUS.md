@@ -2,7 +2,7 @@
 
 > Aktualizuj w tym samym commicie, który zmienia stan. Plan: [plany/PLAN-rozbudowy.md](plany/PLAN-rozbudowy.md).
 >
-> **Ostatnia aktualizacja:** 2026-12-24
+> **Ostatnia aktualizacja:** 2026-12-25
 
 ## Bieżący etap
 **Wydanie 26.12.12** (2026-12-24): tło `glow` i cienie pudełek w rendererze natywnym liczą tylko rogi i krawędzie (glow ok. 40% mniej CPU, obraz co do bajtu ten sam). Znacznika v26.12.9 nie używać jako `VIZRS_REF` – budowa renderera z `--locked` z niego pada. Historia wydań – [CHANGELOG.md](../CHANGELOG.md), wersje sąsiadów – `ZGODNOSC.md` w [sdorpl/VizRS](https://github.com/sdorpl/VizRS/blob/main/ZGODNOSC.md).
@@ -48,7 +48,7 @@
 ## Następne zadanie
 Kolejność prac całego pakietu – sdorpl/VizRS [PLAN-domkniecie.md](https://github.com/sdorpl/VizRS/blob/main/PLAN-domkniecie.md). W tym repo:
 
-1. pomiar na Ampere A1: `vizrs-render bench`, potem A3 i test 24 h ([plany/PLAN-ampere-optymalizacja.md](plany/PLAN-ampere-optymalizacja.md) A1, A3, A4);
+1. pomiar na Ampere A1: `vizrs-render bench` ([plany/PLAN-ampere-optymalizacja.md](plany/PLAN-ampere-optymalizacja.md) A1).
 
 **Do decyzji użytkownika:** T3 (usunięcie `/artist`, 3.0), A3 / B5 ruchu belek, P5 przenoszenia, T5.2 tickera, N4.4 i N5 (relay i kanały) planu okien i serwera, certyfikaty podpisu (LUKI #19).
 **Odłożone:** A5 (`.cgpack` w Ruście, decyzja 2026-12-07); GTK 4 – sdorpl/VizRS PLAN-gtk4.md (K0 zrobione, K2–K5 czekają na Tauri z GTK 4).
