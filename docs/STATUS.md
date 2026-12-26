@@ -2,12 +2,12 @@
 
 > Aktualizuj w tym samym commicie, który zmienia stan. Plan: [plany/PLAN-rozbudowy.md](plany/PLAN-rozbudowy.md).
 >
-> **Ostatnia aktualizacja:** 2026-12-25
+> **Ostatnia aktualizacja:** 2026-12-26
 
 ## Bieżący etap
 **Wydanie 26.12.13** (2026-12-25): bez zmian działania – TAKE w czasie OUT na tej samej warstwie sprawdzany testami w obu rendererach (luka 6 zamknięta), skreślone A3 i A4 planu Ampere. Znacznika v26.12.9 nie używać jako `VIZRS_REF` – budowa renderera z `--locked` z niego pada. Historia wydań – [CHANGELOG.md](../CHANGELOG.md), wersje sąsiadów – `ZGODNOSC.md` w [sdorpl/VizRS](https://github.com/sdorpl/VizRS/blob/main/ZGODNOSC.md).
 
-**Ruch belek (powiązania dock)** – [plany/PLAN-ruch-belek.md](plany/PLAN-ruch-belek.md): wdrożony (2026-11-16) – cel na innej warstwie w wyjściu jednej warstwy (A0b), krzywa `ease` (A1), edytor w VizRS CG Artist (A2), reguła krawędzi z obrysu celu, łańcuch, największe przesunięcie, powrót po OUT celu (B1–B4). Odłożone: ustawianie w Trio (A3), nazwany stos (B5).
+**Ruch belek (powiązania dock)** – [plany/PLAN-ruch-belek.md](plany/PLAN-ruch-belek.md): wdrożony (2026-11-16) – cel na innej warstwie w wyjściu jednej warstwy (A0b), krzywa `ease` (A1), edytor w VizRS CG Artist (A2), reguła krawędzi z obrysu celu, łańcuch, największe przesunięcie, powrót po OUT celu (B1–B4). Odłożone na później (decyzja 2026-12-26): powiązania w Trio (A3), nazwany stos (B5).
 
 **Osobny Artist (VizRS CG Artist)** – krok A7 planu [plany/PLAN-artist-osobny.md](plany/PLAN-artist-osobny.md) wdrożony (2026-11-07): projektowanie scen to od teraz osobny program **VizRS CG Artist** (`vizrs-cg-artist`, repo https://github.com/sdorpl/VizRS-CG-Artist, wydanie 0.3.0 z 2026-11-07, Tauri 2). W `vizrs-shell` okno Artist usunięte – powłoka obsługuje tylko Trio i wyjście (podgląd); `vizrs-shell artist` i podanie pliku kończą się błędem (kod 2) z odesłaniem do VizRS CG Artist. Paczki `.deb` i AppImage bez wpisów Artist (tylko Trio; brak skojarzeń MIME `.cgpack`/`.vizrs.json`), a `/artist` serwera zostaje jako zamrożony zapas w przeglądarce do 3.0.
 
@@ -30,7 +30,7 @@
 | N4.2 zasobnik, N4.3 skróty globalne okna Trio | zrobione – wydanie 26.11.13 |
 | Instalator Windows (Inno Setup) | zrobione (2.0.20) |
 | N4.5 paczka macOS `.app`/`.dmg` (`deploy/macos/`, test z obrazu w CI i wydaniu) | zrobione – wydanie 26.11.15; podpis Apple Developer ID i notaryzacja – brak certyfikatu (LUKI #19) |
-| N5 relay i kanały | opcjonalne – czeka na decyzję |
+| N4.4 i N5 relay i kanały | nie robimy (decyzja użytkownika 2026-12-26) |
 
 ## Zrobione (wg planu)
 | Etap | Kroki | Gdzie |
@@ -50,8 +50,8 @@ Kolejność prac całego pakietu – sdorpl/VizRS [PLAN-domkniecie.md](https://g
 
 1. pomiar na Ampere A1: `vizrs-render bench` ([plany/PLAN-ampere-optymalizacja.md](plany/PLAN-ampere-optymalizacja.md) A1).
 
-**Do decyzji użytkownika:** T3 (usunięcie `/artist`, 3.0), A3 / B5 ruchu belek, P5 przenoszenia, T5.2 tickera, N4.4 i N5 (relay i kanały) planu okien i serwera, certyfikaty podpisu (LUKI #19).
-**Odłożone:** A5 (`.cgpack` w Ruście, decyzja 2026-12-07); GTK 4 – sdorpl/VizRS PLAN-gtk4.md (K0 zrobione, K2–K5 czekają na Tauri z GTK 4).
+**Do decyzji użytkownika:** T3 (usunięcie `/artist`, 3.0), certyfikaty podpisu (LUKI #19).
+**Odłożone:** A5 (`.cgpack` w Ruście, decyzja 2026-12-07); A3 i B5 ruchu belek (decyzja 2026-12-26); GTK 4 – sdorpl/VizRS PLAN-gtk4.md (K0 zrobione, K2–K5 czekają na Tauri z GTK 4).
 
 ## Blokery / uwagi
 - Binarki macOS/Windows buduje CI (`.github/workflows/ci.yml`); lokalnie przetestowano tylko Linux x86_64.

@@ -23,7 +23,7 @@ Zamykając pozycję, usuń wiersz i dopisz wersję w `CHANGELOG.md`. Nowe braki 
 | 13 | Brak dedykowanego modułu Companion (jest generyczny HTTP/OSC + zmienne) | |
 | 14 | Parenting przez drzewo (zmiana rodzica); brak „pick whip” jak w AE | |
 | 15 | Kształty wektorowe, tryby mieszania, ekspresje (wiggle) – poza zakresem | |
-| 16 | Ticker: brak źródła zewnętrznego (URL z JSON/RSS i odświeżanie) | plany/PLAN-ticker.md T5.2 (opcja); dziś: `TICKER …` / `/api/ticker` z zewnętrznego skryptu |
+| 16 | Ticker: brak źródła zewnętrznego (URL z JSON/RSS i odświeżanie) | zamierzone – plany/PLAN-ticker.md T5.2: nie robimy (2026-12-26); zamiast tego `TICKER …` / `/api/ticker` z zewnętrznego skryptu |
 | 17 | Okna aplikacji: lista zapisanych połączeń i ekran wyboru – jest w oknie natywnym (Plik → Połącz z serwerem), brak w oknie Chromium (`vizrs trio`, tam `--connect URL`); brak globalnych skrótów, menu systemowego i zasobnika (okno natywne `vizrs-shell` ma zasobnik i skróty globalne od 26.11.13) | plany/PLAN-natywne-i-serwer.md N3/N4; skróty sprzętowe – Companion przez HTTP/OSC |
 | 18 | Okna aplikacji `vizrs trio` (Chromium/Edge) na Windows/macOS sprawdzone tylko kompilacją; `vizrs-shell` – test dymny w CI (`shell-smoke`: Windows z instalatora w `Program Files`, macOS), bez pełnego `shell.js` i bez ręcznego sprawdzenia menu i pytań | uruchomić `vizrs trio` i skróty z `install-windows-shortcuts.ps1` na Windows; macOS – WKWebView niezmierzony `tools/engines.js` |
 | 19 | `vizrs-shell`: paczka macOS `VizRS Trio.app` w `.dmg` i instalator Windows bez podpisu (brak certyfikatów Apple Developer ID / Authenticode, bez notaryzacji) – Gatekeeper i SmartScreen ostrzegają przy pierwszym uruchomieniu. Na Waylandzie bez skrótów globalnych | plany/PLAN-natywne-i-serwer.md N4.5 |

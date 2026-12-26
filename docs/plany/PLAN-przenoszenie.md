@@ -1,6 +1,6 @@
 # PLAN – przenoszenie i edycja elementów grafiki (`.cgpack`, wysyłka, strony)
 
-Stan: **P0–P4 wdrożone (2026-11-14)**, P5 odłożony (decyzje w §6). Dotyczy całego pakietu VizRS:
+Stan: **zamknięty** – P0–P4 wdrożone (2026-11-14), P5 nie robimy (decyzja użytkownika 2026-12-26); decyzje w §6. Dotyczy całego pakietu VizRS:
 VizRS CG System (serwer, Trio, zamrożony `/artist`), VizRS CG Artist (praca lokalna, praca na serwerze, wysyłka).
 VizRS CG Playout (sidecar i panel) nie czyta ani nie piszą `.cgpack` i nie zmieniają scen ani stron (sprawdzone w kodzie).
 
@@ -99,7 +99,7 @@ Rewizje `rev` na każdym obiekcie, 409 przy rozbieżności, świadome „nadpisz
 2. **Kopia dostaje „ (2)”, „ (3)”…** – nazwy scen w show się nie powtarzają.
 3. **Trio importuje i eksportuje paczki (strony)** – P2.
 4. **Strony w Artist lokalnie – zostaje „Artist tworzy tylko sceny”.** Wyjaśnienie: praca lokalna Artist to magazyn szablonów (`store.rs` przyjmuje tylko sceny), a strony należą do Trio – mają numery, wartości, miejsce w playlistach i rundownach konkretnego show na konkretnym serwerze. Gdyby magazyn lokalny trzymał strony z paczki, musiałby też pilnować ich numerów wobec serwera, na który kiedyś trafią, i wysyłka z Artist stałaby się drugim importem stron (z własnymi konfliktami numerów). Zamiast tego: paczkę ze stronami importuje Trio na docelowym serwerze, a Artist lokalnie mówi to wprost w oknie planu i w raporcie. Działa to bez strat, bo sceny i strony łączy `id` – sceny wysłane z Artist i strony zaimportowane w Trio z tej samej paczki wskazują te same sceny.
-5. **Atomowy import po stronie serwera – odłożony (P5).** Wyjaśnienie: dziś import to seria osobnych zapisów (pliki, potem sceny, potem strony); błąd w połowie zostawia to, co już zapisano. Atomowy `POST /api/import` robiłby wszystko pod jedną blokadą silnika – wszystko albo nic – ale wymaga drugiej implementacji reguł planu w Ruście (serwer `engine.rs` i magazyn Artist `store.rs`). Plan przed zapisem usuwa większość przyczyn częściowego importu (konflikty nazw, numerów i wersji są rozstrzygnięte zawczasu, a rewizje `rev` chronią przed zmianą w międzyczasie), a raport mówi dokładnie, co się nie zapisało. Wracamy do P5, gdy w praktyce pojawią się częściowe importy.
+5. **Atomowy import po stronie serwera – nie robimy (P5, decyzja użytkownika 2026-12-26; wcześniej odłożony).** Wyjaśnienie: dziś import to seria osobnych zapisów (pliki, potem sceny, potem strony); błąd w połowie zostawia to, co już zapisano. Atomowy `POST /api/import` robiłby wszystko pod jedną blokadą silnika – wszystko albo nic – ale wymaga drugiej implementacji reguł planu w Ruście (serwer `engine.rs` i magazyn Artist `store.rs`). Plan przed zapisem usuwa większość przyczyn częściowego importu (konflikty nazw, numerów i wersji są rozstrzygnięte zawczasu, a rewizje `rev` chronią przed zmianą w międzyczasie), a raport mówi dokładnie, co się nie zapisało.
 
 ## 7. Wykonanie (2026-11-14)
 
@@ -110,4 +110,4 @@ Rewizje `rev` na każdym obiekcie, 409 przy rozbieżności, świadome „nadpisz
 | P2 | wdrożony | Trio **⇩ Eksport paczki** (`pickPages`), także w szufladzie na telefonie; e2e `tests/e2e/pack.js` |
 | P3 | wdrożony | wektory `source/tests/vectors/cgpack-placer.json` (node + `cargo test` w Artist, kopia przez `tools/sync-cg.sh`); stany `deploy check` (`same` po treści, `name-taken`); `%xx` w `rename_assets` |
 | P4 | wdrożony | odniesienia dock `page:N` / `scene:<nazwa>` w planie i poprawka przy imporcie; przesunięcie numerów o stałą |
-| P5 | odłożony | §6 pkt 5 |
+| P5 | nie robimy (2026-12-26) | §6 pkt 5 |

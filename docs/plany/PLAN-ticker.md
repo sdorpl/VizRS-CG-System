@@ -1,6 +1,6 @@
 # PLAN – tickery w VizRS
 
-Status: **wdrożony** (2026-10-19) – poza opcjonalnym T5.2 (źródło zewnętrzne, `docs/LUKI.md` #16).
+Status: **wdrożony** (2026-10-19) – poza T5.2 (źródło zewnętrzne, `docs/LUKI.md` #16): nie robimy (decyzja użytkownika 2026-12-26), wystarcza `/api/ticker` z zewnętrznego skryptu.
 Plan respektuje założenia Z1–Z10 z [PLAN-rozbudowy.md](PLAN-rozbudowy.md): wygląd i zachowanie projektuje się w Artist, Trio tylko podaje dane.
 
 ## 1. Wymagania
@@ -86,7 +86,7 @@ Wiadomość, która się nie mieści, jest ściskana, a dopiero potem dostaje mn
 
 ### T5. Sterowanie zewnętrzne i API – P3
 1. Komendy TCP/HTTP na liście wiadomości strony, z automatycznym UPDATE, gdy strona jest na antenie: `TICKER <nr> ADD KAT|treść`, `TICKER <nr> DEL <i>`, `TICKER <nr> SET <i> KAT|treść`, `TICKER <nr> CLEAR`. Składnia istniejących komend bez zmian (Z10).
-2. (Opcja) źródło zewnętrzne: URL z JSON/RSS i interwał odświeżania na poziomie strony; serwer pobiera i robi UPDATE – pozycja z listy życzeń.
+2. **Nie robimy** (2026-12-26) – źródło zewnętrzne: URL z JSON/RSS i interwał odświeżania na poziomie strony; serwer pobiera i robi UPDATE – pozycja z listy życzeń.
 
 ### T7. Testy i dokumentacja
 - Wektory JS (`tests/vectors/run.js`): parser/serializer (z `\|`, z kolorem, bez kategorii), mapa `catColors`, kolejność koloru.

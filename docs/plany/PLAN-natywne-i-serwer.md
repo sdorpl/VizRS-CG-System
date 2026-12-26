@@ -1,6 +1,6 @@
 # PLAN: VizRS w oknie systemowym (Artist, Trio) i jako serwer bez GUI (VPS, Docker)
 
-> Status: **N0–N3 i N4.1 (okno natywne `vizrs-shell`) wdrożone** (wydanie 2.0.1, 2026-10-22, gałąź `main`); N4.2 (zasobnik) i N4.3 (skróty globalne) wdrożone w oknie Trio w 26.11.13 (`source/shell/src/tray.rs`, `VIZRS_GLOBAL_KEYS`; na Waylandzie bez skrótów globalnych); N4.5 – paczka macOS `VizRS Trio.app` w `.dmg` (`deploy/macos/`, podpis ad hoc) wydana w 26.11.15; podpis Apple Developer ID i notaryzacja – brak certyfikatu (LUKI #19). N4.4 i N5 czekają na decyzję (LUKI #17–#18). Stan: [docs/STATUS.md](../STATUS.md).
+> Status: **N0–N3 i N4.1 (okno natywne `vizrs-shell`) wdrożone** (wydanie 2.0.1, 2026-10-22, gałąź `main`); N4.2 (zasobnik) i N4.3 (skróty globalne) wdrożone w oknie Trio w 26.11.13 (`source/shell/src/tray.rs`, `VIZRS_GLOBAL_KEYS`; na Waylandzie bez skrótów globalnych); N4.5 – paczka macOS `VizRS Trio.app` w `.dmg` (`deploy/macos/`, podpis ad hoc) wydana w 26.11.15; podpis Apple Developer ID i notaryzacja – brak certyfikatu (LUKI #19). N4.4 i N5 (relay i kanały) – nie robimy (decyzja użytkownika 2026-12-26): nie ma wyjścia przez internet do OBS. Stan: [docs/STATUS.md](../STATUS.md).
 
 ### Realizacja i odstępstwa od planu
 - Decyzje z §9 przyjęte wg rekomendacji: wariant A (Chromium `--app`, zero zależności), najpierw serwer (N0–N2), potem okna (N3), obraz `scratch`, Caddy w compose, dwie role tokenów (operator / wyjście), kanał = kontener.
@@ -211,7 +211,7 @@ Każdy etap = osobne commity, bramka testów jak w CLAUDE.md, dokumentacja w tym
 - Na Linuksie: Artist nadal przez Chromium `--app` (wierność), Trio może w WebKitGTK.
 - **Gotowe gdy:** ta sama funkcjonalność co N3 + wymienione funkcje natywne; rdzeń `vizrs` dalej bez sekcji `[dependencies]`.
 
-### N5 — (opcjonalnie) Relay i kanały
+### N5 — Relay i kanały – nie robimy (2026-12-26)
 - `vizrs relay --upstream` (§5.7), hosting pod podścieżką (§5.8), prefetch zasobów playlisty.
 
 Kolejność: **N0 → N1 → N2** (serwer na VPS gotowy produkcyjnie) **→ N3** (okna). N0 jest wspólny dla obu ścieżek. N4/N5 po praktyce z N1–N3.

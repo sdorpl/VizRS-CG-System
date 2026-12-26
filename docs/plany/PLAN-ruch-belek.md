@@ -1,6 +1,6 @@
 # PLAN-ruch-belek – wzajemny ruch belek (dokowanie jak w BTB CG)
 
-> Stan: **wdrożony** (2026-11-16): A0, A0b, A1, A2, B1–B4 zrobione; A3 odłożone, A4 i dopasowanie do BTB – poza zakresem, B5 (nazwany stos) – osobna decyzja (decyzje §7).
+> Stan: **wdrożony** (2026-11-16): A0, A0b, A1, A2, B1–B4 zrobione; A3 (powiązania w Trio) i B5 (nazwany stos) odłożone na później (decyzja użytkownika 2026-12-26), A4 i dopasowanie do BTB – poza zakresem (decyzje §7).
 > Zastępuje szkic J6 z [PLAN-jeden-ruch.md](PLAN-jeden-ruch.md) i etap P5 planu Artist (`../VizRS CG Artist/docs/plany/PLAN-pozycjonowanie-scen.md`).
 > Pakiet: **VizRS CG System** (format, silnik, oba renderery, Trio), **VizRS CG Artist** (edycja, podgląd), **VizRS CG Playout** (wydanie).
 
@@ -226,4 +226,4 @@ Scenariusze (e2e na `/output`, pomiar położenia co 100 ms jak w teście z 2026
 2. Krzywa: domyślna bez zmian (`std`), `out` do wyboru w regule (Artist: *zwykła* / *szybka*).
 3. Ustawianie powiązań: na razie tylko w Artist; Trio (A3, `page.dock`) – do rozważenia później.
 4. Import konfiguracji z BTB (A4) – nie.
-5. Część B – wdrożyć razem z częścią A i wydać razem (B1–B4); B5 – osobna decyzja.
+5. Część B – wdrożyć razem z częścią A i wydać razem (B1–B4); B5 – odłożone na później, razem z A3 (decyzja użytkownika 2026-12-26).
