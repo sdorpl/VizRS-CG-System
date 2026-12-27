@@ -47,7 +47,7 @@ Co gdzie leży w repozytorium (wyjęte z `CLAUDE.md` 2026-11-28 – czytaj na ż
 | `source/web/cgpack.js` | paczka belek VizRS `.cgpack` (sceny + strony + grafiki + czcionki): zapis ZIP, odczyt, instalacja plików, plan importu (`planImport`) i import wg planu |
 | `source/web/pack-ui.js` | okna paczki wspólne dla Trio i VizRS CG Artist: plan importu (`planDialog`), wybór stron do eksportu (`pickPages`) |
 | `source/web/demo_show.json` | show startowy (INFO24) |
-| `source/tests/` | `vectors/` (model tekstu; `cgpack-placer.json` – reguły plików paczki, wspólne z VizRS CG Artist), `cgpack.mjs` (reguły paczki), `e2e/` (Playwright; `ui-kit.js` – wzorzec UI), `golden/` (zrzuty wzorcowe) |
+| `source/tests/` | `vectors/` (model tekstu; `cgpack-placer.json` – reguły plików paczki, `cgpack-import.json` – odczyt, plan, import i eksport; oba wspólne z VizRS CG Artist), `cgpack.mjs` (reguły paczki), `e2e/` (Playwright; `ui-kit.js` – wzorzec UI), `golden/` (zrzuty wzorcowe) |
 | `source/tests/i18n.mjs` | test rdzenia |
 | `source/tests/i18n-extract.mjs` | test narzędzia słowników: co jest tekstem UI, a co kodem |
 | `source/tests/ui-gate.mjs` | test bramki spójności UI: co jest zmianą wyglądu komponentu rdzenia |

@@ -455,6 +455,7 @@ Paczka przenosi belki i strony między stanowiskami, serwerami i show jednym pli
 - **Strony:** numer z paczki, gdy wolny; zajęty (także przez inną stronę tej paczki) → pierwszy wolny po najwyższym numerze w show („Dodaj z nowym numerem” albo Pomiń); strona o tym samym `id` już jest → Pomiń albo „Nadpisz wartościami z paczki” (numer zostaje). **Przesuń numery o** dodaje stałą do numerów wszystkich stron paczki (np. +1000 – oprawa w osobnym bloku numerów). Strona, której scena jest pominięta albo spoza paczki, jest pomijana z powodem w raporcie. Playlisty, rundowny i makra nie jadą w paczce.
 - **Powiązania:** reguły dock scen z paczki wskazujące stronę, która dostanie inny numer (`page:N`), albo scenę dodawaną jako kopia (`scene:<nazwa>`), plan wypisuje; „popraw je w scenach z paczki” (domyślnie zaznaczone) przepisuje je przy imporcie. Makra i reguły w scenach, które już są w show, nie są zmieniane.
 - Bez okna planu (zamrożony `/artist`) import przyjmuje: sceny w innej wersji i o zajętej nazwie – kopia, strony o tym samym `id` – pominięte.
+- **Dwa wykonania tych samych reguł:** `web/cgpack.js` (Trio, `/artist`) i `src/pack.rs` w VizRS CG Artist. Pilnują ich wspólne wektory `source/tests/vectors/cgpack-import.json` i `cgpack-placer.json`. Zmiana reguł: najpierw `cgpack.js` i `node tests/cgpack.mjs --zapisz` (wpisuje nowe oczekiwane wyniki – przejrzyj diff), potem Artist (`tools/sync-cg.sh`, `pack.rs`) w tym samym cyklu.
 - W VizRS CG Artist w pracy lokalnej import tworzy tylko sceny; strony z tej samej paczki importuje Trio.
 - Wysyłka scen z VizRS CG Artist na serwer stosuje te same reguły plików (`src/deploy.rs` w Artist; przypadki wspólne w `source/tests/vectors/cgpack-placer.json`) i te same nazwy stanów (nowa, bez zmian – także gdy treść na serwerze jest taka sama, zmieniona, inna scena o tej nazwie).
 - `.show.json` w Trio (**⇩ Kopia show / ⇧ Przywróć show**) to kopia zapasowa całego show (strony, playlisty, rundowny, makra; bez plików), nie sposób przenoszenia belek.
@@ -881,7 +882,7 @@ cd source
 cargo clippy --all-targets -- -D warnings
 cargo test                                           # silnik, API, JSON, walidacja, kopie
 node tests/vectors/run.js                            # wektory modelu tekstu
-node tests/cgpack.mjs                                # reguły paczki .cgpack (pliki – wektory vectors/cgpack-placer.json, plan importu, import)
+node tests/cgpack.mjs                                # reguły paczki .cgpack (wektory vectors/cgpack-placer.json i cgpack-import.json, plan importu, import)
 node tests/e2e/run.js target/release/vizrs           # E2E Trio/Output (Playwright)
 node tests/e2e/mobile.js target/release/vizrs [katalog]   # E2E Trio w układzie telefonu (emulacja dotyku; katalog = zrzuty)
 node tests/e2e/artist.js target/release/vizrs        # E2E Artist

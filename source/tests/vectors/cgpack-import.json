@@ -1,0 +1,740 @@
+{
+  "_doc": "Odczyt, plan, import i eksport paczki .cgpack – wspólne przypadki dla web/cgpack.js (node tests/cgpack.mjs) i src/pack.rs VizRS CG Artist (kopia przez tools/sync-cg.sh, cargo test). import: decide – czynności wybrane w oknie planu, fail – błędy API („METODA ścieżka”, opcjonalnie z id albo numerem), calls – zapisy w kolejności; read: files – zawartość ZIP; build: files – zasoby. expect wpisuje node tests/cgpack.mjs --zapisz.",
+  "import": [
+    {
+      "name": "bez decyzji dla konfliktów nic nie zapisuje",
+      "show": {
+        "scenes": [
+          {"id":"same","name":"Taka sama","rev":2,"nodes":[{"props":{"text":"x","w":1.5}}]},
+          {"id":"chg","name":"Zmieniona","rev":7,"nodes":[{"props":{"text":"stara"}}]},
+          {"id":"inna","name":"Zajęta","rev":1,"nodes":[]}
+        ],
+        "pages": [{"id":"pz","number":1001,"scene":"chg","values":{},"rev":3},{"id":"pe","number":2000,"scene":"same","values":{},"rev":4}]
+      },
+      "pack": {
+        "scenes": [
+          {"name":"Taka sama","id":"same","nodes":[{"props":{"w":1.5,"text":"x"}}]},
+          {"id":"chg","name":"Zmieniona","rev":99,"nodes":[{"props":{"text":"nowa","src":"logo.png"}}]},
+          {"id":"nz","name":"Zajęta","nodes":[],"dock":[{"target":"page:1001|scene:Zajęta| page:1002","dy":-90}]},
+          {
+            "id": "nowa",
+            "name": "Nowa",
+            "nodes": [{"props":{"font":"Moja Czcionka.ttf","html":"url('/assets/Moja%20Czcionka.ttf') url(/assets/logo.png?v=1)"}}],
+            "packAssets": ["Moja Czcionka.ttf"]
+          }
+        ],
+        "pages": [
+          {"id":"p1","number":1001,"name":"pierwsza","scene":"chg","values":{"a":1,"img":"logo.png"}},
+          {"id":"p2","number":1002,"scene":"nowa","values":{}},
+          {"id":"pe","number":2000,"scene":"same","values":{"b":2}},
+          {"id":"p3","number":1003,"scene":"brak","values":{}},
+          {"id":"p4","number":1002,"scene":"same","values":{}}
+        ],
+        "assets": {"logo.png":"NOWE","Moja Czcionka.ttf":"FONT","tlo.jpg":"TLO"}
+      },
+      "existing": {"logo.png":"STARE","Inter.ttf":"FONT","tlo.jpg":"TLO"},
+      "withPages": true,
+      "decide": {},
+      "expect": {
+        "plan": {
+          "scenes": [["Taka sama","same","same","skip"],["Zmieniona","changed","chg",null],["Zajęta","name-taken","inna",null],["Nowa","new",null,"add"]],
+          "pages": [
+            [1001,"number-taken",2001,"renumber",""],
+            [1002,"new",1002,"add",""],
+            [2000,"exists",2000,"skip",""],
+            [1003,"no-scene",1003,"skip","jej sceny nie ma w paczce"],
+            [1002,"number-taken",2002,"renumber",""]
+          ],
+          "refs": [["Zajęta","page:1001","page:2001"],["Zajęta","page:1002","page:2002"]],
+          "files": [["logo.png","logo_2.png","renamed"],["Moja Czcionka.ttf","Inter.ttf","reused"],["tlo.jpg","tlo.jpg","same"]]
+        },
+        "decided": {
+          "scenes": [["Taka sama","same","same","skip"],["Zmieniona","changed","chg",null],["Zajęta","name-taken","inna",null],["Nowa","new",null,"add"]],
+          "pages": [
+            [1001,"number-taken",2001,"renumber",""],
+            [1002,"new",1002,"add",""],
+            [2000,"exists",2000,"skip",""],
+            [1003,"no-scene",1003,"skip","jej sceny nie ma w paczce"],
+            [1002,"number-taken",2002,"renumber",""]
+          ],
+          "refs": [["Zajęta","page:1001","page:2001"],["Zajęta","page:1002","page:2002"]]
+        },
+        "calls": [],
+        "error": "wybierz, co zrobić ze sceną: „Zmieniona”, „Zajęta”",
+        "assets": {"logo.png":"STARE","Inter.ttf":"FONT","tlo.jpg":"TLO"}
+      }
+    },
+    {
+      "name": "aktualizacja, kopia, przesunięcie numerów o 100, nadpisana strona, poprawione powiązania",
+      "show": {
+        "scenes": [
+          {"id":"same","name":"Taka sama","rev":2,"nodes":[{"props":{"text":"x","w":1.5}}]},
+          {"id":"chg","name":"Zmieniona","rev":7,"nodes":[{"props":{"text":"stara"}}]},
+          {"id":"inna","name":"Zajęta","rev":1,"nodes":[]}
+        ],
+        "pages": [{"id":"pz","number":1001,"scene":"chg","values":{},"rev":3},{"id":"pe","number":2000,"scene":"same","values":{},"rev":4}]
+      },
+      "pack": {
+        "scenes": [
+          {"name":"Taka sama","id":"same","nodes":[{"props":{"w":1.5,"text":"x"}}]},
+          {"id":"chg","name":"Zmieniona","rev":99,"nodes":[{"props":{"text":"nowa","src":"logo.png"}}]},
+          {"id":"nz","name":"Zajęta","nodes":[],"dock":[{"target":"page:1001|scene:Zajęta| page:1002","dy":-90}]},
+          {
+            "id": "nowa",
+            "name": "Nowa",
+            "nodes": [{"props":{"font":"Moja Czcionka.ttf","html":"url('/assets/Moja%20Czcionka.ttf') url(/assets/logo.png?v=1)"}}],
+            "packAssets": ["Moja Czcionka.ttf"]
+          }
+        ],
+        "pages": [
+          {"id":"p1","number":1001,"name":"pierwsza","scene":"chg","values":{"a":1,"img":"logo.png"}},
+          {"id":"p2","number":1002,"scene":"nowa","values":{}},
+          {"id":"pe","number":2000,"scene":"same","values":{"b":2}},
+          {"id":"p3","number":1003,"scene":"brak","values":{}},
+          {"id":"p4","number":1002,"scene":"same","values":{}}
+        ],
+        "assets": {"logo.png":"NOWE","Moja Czcionka.ttf":"FONT","tlo.jpg":"TLO"}
+      },
+      "existing": {"logo.png":"STARE","Inter.ttf":"FONT","tlo.jpg":"TLO"},
+      "withPages": true,
+      "decide": {"scenes":["skip","update","copy","add"],"pages":[null,null,"overwrite"],"offset":100},
+      "expect": {
+        "plan": {
+          "scenes": [["Taka sama","same","same","skip"],["Zmieniona","changed","chg",null],["Zajęta","name-taken","inna",null],["Nowa","new",null,"add"]],
+          "pages": [
+            [1001,"number-taken",2001,"renumber",""],
+            [1002,"new",1002,"add",""],
+            [2000,"exists",2000,"skip",""],
+            [1003,"no-scene",1003,"skip","jej sceny nie ma w paczce"],
+            [1002,"number-taken",2002,"renumber",""]
+          ],
+          "refs": [["Zajęta","page:1001","page:2001"],["Zajęta","page:1002","page:2002"]],
+          "files": [["logo.png","logo_2.png","renamed"],["Moja Czcionka.ttf","Inter.ttf","reused"],["tlo.jpg","tlo.jpg","same"]]
+        },
+        "decided": {
+          "scenes": [["Taka sama","same","same","skip"],["Zmieniona","changed","chg","update"],["Zajęta","name-taken","inna","copy"],["Nowa","new",null,"add"]],
+          "pages": [
+            [1001,"new",1101,"add",""],
+            [1002,"new",1102,"add",""],
+            [2000,"exists",2000,"overwrite",""],
+            [1003,"no-scene",1103,"skip","jej sceny nie ma w paczce"],
+            [1002,"number-taken",2001,"renumber",""]
+          ],
+          "refs": [["Zajęta","page:1001","page:1101"],["Zajęta","scene:Zajęta","scene:Zajęta (2)"],["Zajęta","page:1002","page:2001"]]
+        },
+        "calls": [
+          ["PUT","/api/scenes/chg",{"name":"Zmieniona","nodes":[{"props":{"text":"nowa","src":"logo_2.png"}}],"id":"chg","rev":7}],
+          ["POST","/api/scenes",{"name":"Zajęta (2)","nodes":[],"dock":[{"target":"page:1101|scene:Zajęta (2)|page:2001","dy":-90}],"id":"nz"}],
+          [
+            "POST",
+            "/api/scenes",
+            {
+              "name": "Nowa",
+              "nodes": [{"props":{"font":"Inter.ttf","html":"url('/assets/Inter.ttf') url(/assets/logo_2.png?v=1)"}}],
+              "packAssets": ["Inter.ttf"],
+              "id": "nowa"
+            }
+          ],
+          ["POST","/api/pages",{"number":1101,"name":"pierwsza","scene":"chg","values":{"a":1,"img":"logo_2.png"},"id":"p1"}],
+          ["POST","/api/pages",{"number":1102,"scene":"nowa","values":{},"id":"p2"}],
+          ["PUT","/api/pages/pe",{"number":2000,"scene":"same","values":{"b":2},"id":"pe","rev":4}],
+          ["POST","/api/pages",{"number":2001,"scene":"same","values":{},"id":"p4"}]
+        ],
+        "report": [
+          "plik logo.png zapisano jako logo_2.png (nazwa zajęta przez inny plik albo niedozwolone znaki)",
+          "czcionka Moja Czcionka.ttf jest już w zasobach jako Inter.ttf – użyto istniejącej (bez kopii)",
+          "scena „Zajęta”: powiązanie page:1001 → page:1101",
+          "scena „Zajęta”: powiązanie scene:Zajęta → scene:Zajęta (2)",
+          "scena „Zajęta”: powiązanie page:1002 → page:2001",
+          "scena „Zmieniona”: zaktualizowano (strony zostały)",
+          "scena „Zajęta”: nazwa zajęta – dodano jako „Zajęta (2)”",
+          "strona 1001 „pierwsza”: numer przesunięty – nadano 1101",
+          "strona 1002: numer przesunięty – nadano 1102",
+          "strona 2000: nadpisano wartościami z paczki",
+          "strona 1003: pominięto – jej sceny nie ma w paczce",
+          "strona 1002: numer zajęty – nadano 2001",
+          "playlisty, rundowny i makra nie jadą w paczce – dodaj strony do nich w Trio"
+        ],
+        "summary": "Zaimportowano paczkę: 2 scen, 1 zaktualizowanych, 4 stron, 1 nowych plików, 2 plików już było",
+        "assets": {"logo.png":"STARE","Inter.ttf":"FONT","tlo.jpg":"TLO","logo_2.png":"NOWE"}
+      }
+    },
+    {
+      "name": "numer zajęty przez show i przez stronę paczki, powiązania bez poprawiania",
+      "show": {
+        "scenes": [
+          {"id":"same","name":"Taka sama","rev":2,"nodes":[{"props":{"text":"x","w":1.5}}]},
+          {"id":"chg","name":"Zmieniona","rev":7,"nodes":[{"props":{"text":"stara"}}]},
+          {"id":"inna","name":"Zajęta","rev":1,"nodes":[]}
+        ],
+        "pages": [{"id":"pz","number":1001,"scene":"chg","values":{},"rev":3},{"id":"pe","number":2000,"scene":"same","values":{},"rev":4}]
+      },
+      "pack": {
+        "scenes": [
+          {"name":"Taka sama","id":"same","nodes":[{"props":{"w":1.5,"text":"x"}}]},
+          {"id":"chg","name":"Zmieniona","rev":99,"nodes":[{"props":{"text":"nowa","src":"logo.png"}}]},
+          {"id":"nz","name":"Zajęta","nodes":[],"dock":[{"target":"page:1001|scene:Zajęta| page:1002","dy":-90}]},
+          {
+            "id": "nowa",
+            "name": "Nowa",
+            "nodes": [{"props":{"font":"Moja Czcionka.ttf","html":"url('/assets/Moja%20Czcionka.ttf') url(/assets/logo.png?v=1)"}}],
+            "packAssets": ["Moja Czcionka.ttf"]
+          }
+        ],
+        "pages": [
+          {"id":"p1","number":1001,"name":"pierwsza","scene":"chg","values":{"a":1,"img":"logo.png"}},
+          {"id":"p2","number":1002,"scene":"nowa","values":{}},
+          {"id":"pe","number":2000,"scene":"same","values":{"b":2}},
+          {"id":"p3","number":1003,"scene":"brak","values":{}},
+          {"id":"p4","number":1002,"scene":"same","values":{}}
+        ],
+        "assets": {"logo.png":"NOWE","Moja Czcionka.ttf":"FONT","tlo.jpg":"TLO"}
+      },
+      "existing": {"logo.png":"STARE","Inter.ttf":"FONT","tlo.jpg":"TLO"},
+      "withPages": true,
+      "decide": {"scenes":["copy","copy","update","add"],"pages":[null,null,null,null,"renumber"],"fixRefs":false},
+      "expect": {
+        "plan": {
+          "scenes": [["Taka sama","same","same","skip"],["Zmieniona","changed","chg",null],["Zajęta","name-taken","inna",null],["Nowa","new",null,"add"]],
+          "pages": [
+            [1001,"number-taken",2001,"renumber",""],
+            [1002,"new",1002,"add",""],
+            [2000,"exists",2000,"skip",""],
+            [1003,"no-scene",1003,"skip","jej sceny nie ma w paczce"],
+            [1002,"number-taken",2002,"renumber",""]
+          ],
+          "refs": [["Zajęta","page:1001","page:2001"],["Zajęta","page:1002","page:2002"]],
+          "files": [["logo.png","logo_2.png","renamed"],["Moja Czcionka.ttf","Inter.ttf","reused"],["tlo.jpg","tlo.jpg","same"]]
+        },
+        "decided": {
+          "scenes": [["Taka sama","same","same","copy"],["Zmieniona","changed","chg","copy"],["Zajęta","name-taken","inna","update"],["Nowa","new",null,"add"]],
+          "pages": [
+            [1001,"number-taken",2001,"renumber",""],
+            [1002,"new",1002,"add",""],
+            [2000,"exists",2000,"skip",""],
+            [1003,"no-scene",1003,"skip","jej sceny nie ma w paczce"],
+            [1002,"number-taken",2002,"renumber",""]
+          ],
+          "refs": [["Zajęta","page:1001","page:2001"],["Zajęta","page:1002","page:2002"]]
+        },
+        "calls": [
+          ["POST","/api/scenes",{"name":"Taka sama (2)","nodes":[{"props":{"w":1.5,"text":"x"}}]}],
+          ["POST","/api/scenes",{"name":"Zmieniona (2)","nodes":[{"props":{"text":"nowa","src":"logo_2.png"}}]}],
+          [
+            "PUT",
+            "/api/scenes/inna",
+            {"name":"Zajęta","nodes":[],"dock":[{"target":"page:1001|scene:Zajęta| page:1002","dy":-90}],"id":"inna","rev":1}
+          ],
+          [
+            "POST",
+            "/api/scenes",
+            {
+              "name": "Nowa",
+              "nodes": [{"props":{"font":"Inter.ttf","html":"url('/assets/Inter.ttf') url(/assets/logo_2.png?v=1)"}}],
+              "packAssets": ["Inter.ttf"],
+              "id": "nowa"
+            }
+          ],
+          ["POST","/api/pages",{"number":2001,"name":"pierwsza","scene":"gen2","values":{"a":1,"img":"logo_2.png"},"id":"p1"}],
+          ["POST","/api/pages",{"number":1002,"scene":"nowa","values":{},"id":"p2"}],
+          ["POST","/api/pages",{"number":2002,"scene":"gen1","values":{},"id":"p4"}]
+        ],
+        "report": [
+          "plik logo.png zapisano jako logo_2.png (nazwa zajęta przez inny plik albo niedozwolone znaki)",
+          "czcionka Moja Czcionka.ttf jest już w zasobach jako Inter.ttf – użyto istniejącej (bez kopii)",
+          "scena „Zajęta”: powiązanie page:1001 wskazuje teraz co innego (po imporcie: page:2001) – popraw je w Artist",
+          "scena „Zajęta”: powiązanie page:1002 wskazuje teraz co innego (po imporcie: page:2002) – popraw je w Artist",
+          "scena „Taka sama”: dodano kopię jako „Taka sama (2)”",
+          "scena „Zmieniona”: jest już w innej wersji – dodano jako „Zmieniona (2)”",
+          "scena „Zajęta”: zastąpiono istniejącą scenę o tej nazwie (jej strony zostały)",
+          "strona 1001 „pierwsza”: numer zajęty – nadano 2001",
+          "strona 2000: jest już w show – pominięto",
+          "strona 1003: pominięto – jej sceny nie ma w paczce",
+          "strona 1002: numer zajęty – nadano 2002",
+          "playlisty, rundowny i makra nie jadą w paczce – dodaj strony do nich w Trio"
+        ],
+        "summary": "Zaimportowano paczkę: 3 scen, 1 zaktualizowanych, 3 stron, 1 nowych plików, 2 plików już było",
+        "assets": {"logo.png":"STARE","Inter.ttf":"FONT","tlo.jpg":"TLO","logo_2.png":"NOWE"}
+      }
+    },
+    {
+      "name": "pominięte sceny: istniejąca przyjmuje strony, nowa – nie",
+      "show": {
+        "scenes": [
+          {"id":"same","name":"Taka sama","rev":2,"nodes":[{"props":{"text":"x","w":1.5}}]},
+          {"id":"chg","name":"Zmieniona","rev":7,"nodes":[{"props":{"text":"stara"}}]},
+          {"id":"inna","name":"Zajęta","rev":1,"nodes":[]}
+        ],
+        "pages": [{"id":"pz","number":1001,"scene":"chg","values":{},"rev":3},{"id":"pe","number":2000,"scene":"same","values":{},"rev":4}]
+      },
+      "pack": {
+        "scenes": [
+          {"name":"Taka sama","id":"same","nodes":[{"props":{"w":1.5,"text":"x"}}]},
+          {"id":"chg","name":"Zmieniona","rev":99,"nodes":[{"props":{"text":"nowa","src":"logo.png"}}]},
+          {"id":"nz","name":"Zajęta","nodes":[],"dock":[{"target":"page:1001|scene:Zajęta| page:1002","dy":-90}]},
+          {
+            "id": "nowa",
+            "name": "Nowa",
+            "nodes": [{"props":{"font":"Moja Czcionka.ttf","html":"url('/assets/Moja%20Czcionka.ttf') url(/assets/logo.png?v=1)"}}],
+            "packAssets": ["Moja Czcionka.ttf"]
+          }
+        ],
+        "pages": [
+          {"id":"p1","number":1001,"name":"pierwsza","scene":"chg","values":{"a":1,"img":"logo.png"}},
+          {"id":"p2","number":1002,"scene":"nowa","values":{}},
+          {"id":"pe","number":2000,"scene":"same","values":{"b":2}},
+          {"id":"p3","number":1003,"scene":"brak","values":{}},
+          {"id":"p4","number":1002,"scene":"same","values":{}}
+        ],
+        "assets": {"logo.png":"NOWE","Moja Czcionka.ttf":"FONT","tlo.jpg":"TLO"}
+      },
+      "existing": {"logo.png":"STARE","Inter.ttf":"FONT","tlo.jpg":"TLO"},
+      "withPages": true,
+      "decide": {"scenes":["skip","skip","skip","skip"],"pages":["skip"]},
+      "expect": {
+        "plan": {
+          "scenes": [["Taka sama","same","same","skip"],["Zmieniona","changed","chg",null],["Zajęta","name-taken","inna",null],["Nowa","new",null,"add"]],
+          "pages": [
+            [1001,"number-taken",2001,"renumber",""],
+            [1002,"new",1002,"add",""],
+            [2000,"exists",2000,"skip",""],
+            [1003,"no-scene",1003,"skip","jej sceny nie ma w paczce"],
+            [1002,"number-taken",2002,"renumber",""]
+          ],
+          "refs": [["Zajęta","page:1001","page:2001"],["Zajęta","page:1002","page:2002"]],
+          "files": [["logo.png","logo_2.png","renamed"],["Moja Czcionka.ttf","Inter.ttf","reused"],["tlo.jpg","tlo.jpg","same"]]
+        },
+        "decided": {
+          "scenes": [["Taka sama","same","same","skip"],["Zmieniona","changed","chg","skip"],["Zajęta","name-taken","inna","skip"],["Nowa","new",null,"skip"]],
+          "pages": [
+            [1001,"number-taken",1001,"skip",""],
+            [1002,"no-scene",1002,"skip","scena „Nowa” pominięta"],
+            [2000,"exists",2000,"skip",""],
+            [1003,"no-scene",1003,"skip","jej sceny nie ma w paczce"],
+            [1002,"new",1002,"add",""]
+          ],
+          "refs": []
+        },
+        "calls": [["POST","/api/pages",{"number":1002,"scene":"same","values":{},"id":"p4"}]],
+        "report": [
+          "plik logo.png zapisano jako logo_2.png (nazwa zajęta przez inny plik albo niedozwolone znaki)",
+          "czcionka Moja Czcionka.ttf jest już w zasobach jako Inter.ttf – użyto istniejącej (bez kopii)",
+          "scena „Zmieniona”: pominięto – strony z paczki wskazują istniejącą",
+          "scena „Zajęta”: pominięto – strony z paczki wskazują istniejącą",
+          "scena „Nowa”: pominięto",
+          "strona 1001 „pierwsza”: pominięto",
+          "strona 1002: pominięto – scena „Nowa” pominięta",
+          "strona 2000: jest już w show – pominięto",
+          "strona 1003: pominięto – jej sceny nie ma w paczce",
+          "playlisty, rundowny i makra nie jadą w paczce – dodaj strony do nich w Trio"
+        ],
+        "summary": "Zaimportowano paczkę: 0 scen, 1 stron, 1 nowych plików, 2 plików już było",
+        "assets": {"logo.png":"STARE","Inter.ttf":"FONT","tlo.jpg":"TLO","logo_2.png":"NOWE"}
+      }
+    },
+    {
+      "name": "konflikt rewizji i błąd zapisu sceny, numer zajęty w międzyczasie",
+      "show": {
+        "scenes": [
+          {"id":"same","name":"Taka sama","rev":2,"nodes":[{"props":{"text":"x","w":1.5}}]},
+          {"id":"chg","name":"Zmieniona","rev":7,"nodes":[{"props":{"text":"stara"}}]},
+          {"id":"inna","name":"Zajęta","rev":1,"nodes":[]}
+        ],
+        "pages": [{"id":"pz","number":1001,"scene":"chg","values":{},"rev":3},{"id":"pe","number":2000,"scene":"same","values":{},"rev":4}]
+      },
+      "pack": {
+        "scenes": [
+          {"name":"Taka sama","id":"same","nodes":[{"props":{"w":1.5,"text":"x"}}]},
+          {"id":"chg","name":"Zmieniona","rev":99,"nodes":[{"props":{"text":"nowa","src":"logo.png"}}]},
+          {"id":"nz","name":"Zajęta","nodes":[],"dock":[{"target":"page:1001|scene:Zajęta| page:1002","dy":-90}]},
+          {
+            "id": "nowa",
+            "name": "Nowa",
+            "nodes": [{"props":{"font":"Moja Czcionka.ttf","html":"url('/assets/Moja%20Czcionka.ttf') url(/assets/logo.png?v=1)"}}],
+            "packAssets": ["Moja Czcionka.ttf"]
+          }
+        ],
+        "pages": [
+          {"id":"p1","number":1001,"name":"pierwsza","scene":"chg","values":{"a":1,"img":"logo.png"}},
+          {"id":"p2","number":1002,"scene":"nowa","values":{}},
+          {"id":"pe","number":2000,"scene":"same","values":{"b":2}},
+          {"id":"p3","number":1003,"scene":"brak","values":{}},
+          {"id":"p4","number":1002,"scene":"same","values":{}}
+        ],
+        "assets": {"logo.png":"NOWE","Moja Czcionka.ttf":"FONT","tlo.jpg":"TLO"}
+      },
+      "existing": {"logo.png":"STARE","Inter.ttf":"FONT","tlo.jpg":"TLO"},
+      "withPages": true,
+      "decide": {"scenes":["skip","update","copy","add"]},
+      "fail": {
+        "PUT /api/scenes/chg": "konflikt: obiekt zmieniony w międzyczasie",
+        "POST /api/scenes nowa": "zła scena",
+        "POST /api/pages 2001": "numer strony 2001 zajęty"
+      },
+      "expect": {
+        "plan": {
+          "scenes": [["Taka sama","same","same","skip"],["Zmieniona","changed","chg",null],["Zajęta","name-taken","inna",null],["Nowa","new",null,"add"]],
+          "pages": [
+            [1001,"number-taken",2001,"renumber",""],
+            [1002,"new",1002,"add",""],
+            [2000,"exists",2000,"skip",""],
+            [1003,"no-scene",1003,"skip","jej sceny nie ma w paczce"],
+            [1002,"number-taken",2002,"renumber",""]
+          ],
+          "refs": [["Zajęta","page:1001","page:2001"],["Zajęta","page:1002","page:2002"]],
+          "files": [["logo.png","logo_2.png","renamed"],["Moja Czcionka.ttf","Inter.ttf","reused"],["tlo.jpg","tlo.jpg","same"]]
+        },
+        "decided": {
+          "scenes": [["Taka sama","same","same","skip"],["Zmieniona","changed","chg","update"],["Zajęta","name-taken","inna","copy"],["Nowa","new",null,"add"]],
+          "pages": [
+            [1001,"number-taken",2001,"renumber",""],
+            [1002,"new",1002,"add",""],
+            [2000,"exists",2000,"skip",""],
+            [1003,"no-scene",1003,"skip","jej sceny nie ma w paczce"],
+            [1002,"number-taken",2002,"renumber",""]
+          ],
+          "refs": [["Zajęta","page:1001","page:2001"],["Zajęta","scene:Zajęta","scene:Zajęta (2)"],["Zajęta","page:1002","page:2002"]]
+        },
+        "calls": [
+          ["PUT","/api/scenes/chg",{"name":"Zmieniona","nodes":[{"props":{"text":"nowa","src":"logo_2.png"}}],"id":"chg","rev":7}],
+          ["POST","/api/scenes",{"name":"Zajęta (2)","nodes":[],"dock":[{"target":"page:2001|scene:Zajęta (2)|page:2002","dy":-90}],"id":"nz"}],
+          [
+            "POST",
+            "/api/scenes",
+            {
+              "name": "Nowa",
+              "nodes": [{"props":{"font":"Inter.ttf","html":"url('/assets/Inter.ttf') url(/assets/logo_2.png?v=1)"}}],
+              "packAssets": ["Inter.ttf"],
+              "id": "nowa"
+            }
+          ],
+          ["POST","/api/pages",{"number":2001,"name":"pierwsza","scene":"chg","values":{"a":1,"img":"logo_2.png"},"id":"p1"}],
+          ["POST","/api/pages",{"name":"pierwsza","scene":"chg","values":{"a":1,"img":"logo_2.png"},"id":"p1"}],
+          ["POST","/api/pages",{"number":2002,"scene":"same","values":{},"id":"p4"}]
+        ],
+        "report": [
+          "plik logo.png zapisano jako logo_2.png (nazwa zajęta przez inny plik albo niedozwolone znaki)",
+          "czcionka Moja Czcionka.ttf jest już w zasobach jako Inter.ttf – użyto istniejącej (bez kopii)",
+          "scena „Zajęta”: powiązanie page:1001 → page:2001",
+          "scena „Zajęta”: powiązanie scene:Zajęta → scene:Zajęta (2)",
+          "scena „Zajęta”: powiązanie page:1002 → page:2002",
+          "scena „Zmieniona”: zmieniona w międzyczasie – nie zaktualizowano (zaimportuj paczkę ponownie)",
+          "scena „Zajęta”: nazwa zajęta – dodano jako „Zajęta (2)”",
+          "scena „Nowa”: zła scena",
+          "strona 1001 „pierwsza”: numer zajęty – nadano 5000",
+          "strona 1002: pominięto – jej scena nie została zapisana",
+          "strona 2000: jest już w show – pominięto",
+          "strona 1003: pominięto – jej sceny nie ma w paczce",
+          "strona 1002: numer zajęty – nadano 2002",
+          "playlisty, rundowny i makra nie jadą w paczce – dodaj strony do nich w Trio"
+        ],
+        "summary": "Zaimportowano paczkę: 1 scen, 2 stron, 1 nowych plików, 2 plików już było",
+        "assets": {"logo.png":"STARE","Inter.ttf":"FONT","tlo.jpg":"TLO","logo_2.png":"NOWE"}
+      }
+    },
+    {
+      "name": "praca lokalna – bez stron",
+      "show": {
+        "scenes": [
+          {"id":"same","name":"Taka sama","rev":2,"nodes":[{"props":{"text":"x","w":1.5}}]},
+          {"id":"chg","name":"Zmieniona","rev":7,"nodes":[{"props":{"text":"stara"}}]},
+          {"id":"inna","name":"Zajęta","rev":1,"nodes":[]}
+        ],
+        "pages": [{"id":"pz","number":1001,"scene":"chg","values":{},"rev":3},{"id":"pe","number":2000,"scene":"same","values":{},"rev":4}]
+      },
+      "pack": {
+        "scenes": [
+          {"name":"Taka sama","id":"same","nodes":[{"props":{"w":1.5,"text":"x"}}]},
+          {"id":"chg","name":"Zmieniona","rev":99,"nodes":[{"props":{"text":"nowa","src":"logo.png"}}]},
+          {"id":"nz","name":"Zajęta","nodes":[],"dock":[{"target":"page:1001|scene:Zajęta| page:1002","dy":-90}]},
+          {
+            "id": "nowa",
+            "name": "Nowa",
+            "nodes": [{"props":{"font":"Moja Czcionka.ttf","html":"url('/assets/Moja%20Czcionka.ttf') url(/assets/logo.png?v=1)"}}],
+            "packAssets": ["Moja Czcionka.ttf"]
+          }
+        ],
+        "pages": [
+          {"id":"p1","number":1001,"name":"pierwsza","scene":"chg","values":{"a":1,"img":"logo.png"}},
+          {"id":"p2","number":1002,"scene":"nowa","values":{}},
+          {"id":"pe","number":2000,"scene":"same","values":{"b":2}},
+          {"id":"p3","number":1003,"scene":"brak","values":{}},
+          {"id":"p4","number":1002,"scene":"same","values":{}}
+        ],
+        "assets": {"logo.png":"NOWE","Moja Czcionka.ttf":"FONT","tlo.jpg":"TLO"}
+      },
+      "existing": {"logo.png":"STARE","Inter.ttf":"FONT","tlo.jpg":"TLO"},
+      "withPages": false,
+      "decide": {"scenes":["skip","copy","skip","add"]},
+      "expect": {
+        "plan": {
+          "scenes": [["Taka sama","same","same","skip"],["Zmieniona","changed","chg",null],["Zajęta","name-taken","inna",null],["Nowa","new",null,"add"]],
+          "pages": [],
+          "refs": [],
+          "files": [["logo.png","logo_2.png","renamed"],["Moja Czcionka.ttf","Inter.ttf","reused"],["tlo.jpg","tlo.jpg","same"]]
+        },
+        "decided": {
+          "scenes": [["Taka sama","same","same","skip"],["Zmieniona","changed","chg","copy"],["Zajęta","name-taken","inna","skip"],["Nowa","new",null,"add"]],
+          "pages": [],
+          "refs": []
+        },
+        "calls": [
+          ["POST","/api/scenes",{"name":"Zmieniona (2)","nodes":[{"props":{"text":"nowa","src":"logo_2.png"}}]}],
+          [
+            "POST",
+            "/api/scenes",
+            {
+              "name": "Nowa",
+              "nodes": [{"props":{"font":"Inter.ttf","html":"url('/assets/Inter.ttf') url(/assets/logo_2.png?v=1)"}}],
+              "packAssets": ["Inter.ttf"],
+              "id": "nowa"
+            }
+          ]
+        ],
+        "report": [
+          "plik logo.png zapisano jako logo_2.png (nazwa zajęta przez inny plik albo niedozwolone znaki)",
+          "czcionka Moja Czcionka.ttf jest już w zasobach jako Inter.ttf – użyto istniejącej (bez kopii)",
+          "scena „Zmieniona”: jest już w innej wersji – dodano jako „Zmieniona (2)”",
+          "scena „Zajęta”: pominięto – strony z paczki wskazują istniejącą",
+          "5 stron Trio pominięto – praca lokalna tworzy tylko sceny (strony zaimportuje Trio z tej samej paczki)"
+        ],
+        "summary": "Zaimportowano paczkę: 2 scen, 1 nowych plików, 2 plików już było",
+        "assets": {"logo.png":"STARE","Inter.ttf":"FONT","tlo.jpg":"TLO","logo_2.png":"NOWE"}
+      }
+    },
+    {
+      "name": "dawny .vizrs.json – raport o brakujących plikach",
+      "show": {"scenes":[],"pages":[]},
+      "existing": {"Jest.ttf":"F"},
+      "withPages": true,
+      "pack": {
+        "legacy": true,
+        "scenes": [{"name":"Stara","nodes":[{"props":{"src":"tlo.png","font":"jest.TTF","text":"dwa słowa.png"}}]}],
+        "pages": [],
+        "assets": {}
+      },
+      "decide": {},
+      "expect": {
+        "plan": {"scenes":[["Stara","new",null,"add"]],"pages":[],"refs":[],"files":[]},
+        "decided": {"scenes":[["Stara","new",null,"add"]],"pages":[],"refs":[]},
+        "calls": [["POST","/api/scenes",{"name":"Stara","nodes":[{"props":{"src":"tlo.png","font":"jest.TTF","text":"dwa słowa.png"}}]}]],
+        "report": [
+          "starszy format .vizrs.json – bez grafik i czcionek; elementy przenoś paczką .cgpack (⇩ Eksport)",
+          "brak pliku tlo.png w zasobach – wgraj go albo zaimportuj paczkę .cgpack z tą sceną"
+        ],
+        "summary": "Zaimportowano paczkę: 1 scen, 0 stron, 0 nowych plików",
+        "assets": {"Jest.ttf":"F"}
+      }
+    },
+    {
+      "name": "kopia przy zajętych kolejnych nazwach, numer strony poza zakresem i strona bez numeru",
+      "withPages": true,
+      "existing": {},
+      "show": {"scenes":[{"id":"a","name":"Belka","rev":1,"nodes":[]},{"id":"b","name":"Belka (2)","rev":1,"nodes":[]}],"pages":[]},
+      "pack": {
+        "scenes": [{"id":"c","name":"Belka","nodes":[]},{"id":"d","name":"Belka (2)","nodes":[1]}],
+        "pages": [{"id":"x","number":100000,"scene":"d","values":{}},{"id":"y","scene":"c","name":"bez numeru"}],
+        "assets": {}
+      },
+      "decide": {"scenes":["copy","copy"]},
+      "expect": {
+        "plan": {
+          "scenes": [["Belka","name-taken","a",null],["Belka (2)","name-taken","b",null]],
+          "pages": [[100000,"number-taken",1001,"renumber",""],[null,"number-taken",1002,"renumber",""]],
+          "refs": [],
+          "files": []
+        },
+        "decided": {
+          "scenes": [["Belka","name-taken","a","copy"],["Belka (2)","name-taken","b","copy"]],
+          "pages": [[100000,"number-taken",1001,"renumber",""],[null,"number-taken",1002,"renumber",""]],
+          "refs": []
+        },
+        "calls": [
+          ["POST","/api/scenes",{"name":"Belka (3)","nodes":[],"id":"c"}],
+          ["POST","/api/scenes",{"name":"Belka (2) (2)","nodes":[1],"id":"d"}],
+          ["POST","/api/pages",{"number":1001,"scene":"d","values":{},"id":"x"}],
+          ["POST","/api/pages",{"scene":"c","name":"bez numeru","number":1002,"id":"y"}]
+        ],
+        "report": [
+          "scena „Belka”: nazwa zajęta – dodano jako „Belka (3)”",
+          "scena „Belka (2)”: nazwa zajęta – dodano jako „Belka (2) (2)”",
+          "strona 100000: numer zajęty – nadano 1001",
+          "strona ? „bez numeru”: numer zajęty – nadano 1002",
+          "playlisty, rundowny i makra nie jadą w paczce – dodaj strony do nich w Trio"
+        ],
+        "summary": "Zaimportowano paczkę: 2 scen, 2 stron, 0 nowych plików",
+        "assets": {}
+      }
+    }
+  ],
+  "read": [
+    {
+      "name": "najmniejsza poprawna paczka",
+      "files": {
+        "manifest.json": "{\"_type\":\"vizrs_pack\",\"_packVersion\":1,\"assets\":[]}",
+        "scenes.json": "{\"scenes\":[{\"id\":\"a\",\"nodes\":[]}],\"pages\":[]}"
+      },
+      "expect": {"scenes":[{"id":"a","nodes":[]}],"pages":[],"assets":{}}
+    },
+    {
+      "name": "BOM na początku JSON",
+      "files": {
+        "manifest.json": "﻿{\"_type\":\"vizrs_pack\",\"_packVersion\":1,\"assets\":[]}",
+        "scenes.json": "{\"scenes\":[{\"id\":\"a\",\"nodes\":[]}],\"pages\":[]}"
+      },
+      "expect": {"scenes":[{"id":"a","nodes":[]}],"pages":[],"assets":{}}
+    },
+    {
+      "name": "plik z manifestu z sumą kontrolną",
+      "files": {
+        "manifest.json": "{\"_type\":\"vizrs_pack\",\"_packVersion\":1,\"assets\":[{\"path\":\"assets/a.png\",\"name\":\"a.png\",\"crc32\":3632233996}]}",
+        "scenes.json": "{\"scenes\":[{\"id\":\"a\",\"nodes\":[]}],\"pages\":[]}",
+        "assets/a.png": "test"
+      },
+      "expect": {"scenes":[{"id":"a","nodes":[]}],"pages":[],"assets":{"a.png":"test"}}
+    },
+    {
+      "name": "zła suma kontrolna",
+      "files": {
+        "manifest.json": "{\"_type\":\"vizrs_pack\",\"_packVersion\":1,\"assets\":[{\"path\":\"assets/a.png\",\"name\":\"a.png\",\"crc32\":1}]}",
+        "scenes.json": "{\"scenes\":[{\"id\":\"a\",\"nodes\":[]}],\"pages\":[]}",
+        "assets/a.png": "test"
+      },
+      "expect": {"error":"paczka: suma kontrolna niezgodna assets/a.png"}
+    },
+    {
+      "name": "brak pliku z manifestu",
+      "files": {
+        "manifest.json": "{\"_type\":\"vizrs_pack\",\"_packVersion\":1,\"assets\":[{\"path\":\"assets/a.png\",\"name\":\"a.png\"}]}",
+        "scenes.json": "{\"scenes\":[{\"id\":\"a\",\"nodes\":[]}],\"pages\":[]}"
+      },
+      "expect": {"error":"paczka: brak pliku assets/a.png"}
+    },
+    {
+      "name": "plik spoza manifestu",
+      "files": {
+        "manifest.json": "{\"_type\":\"vizrs_pack\",\"_packVersion\":1,\"assets\":[]}",
+        "scenes.json": "{\"scenes\":[{\"id\":\"a\",\"nodes\":[]}],\"pages\":[]}",
+        "assets/a.png": "x"
+      },
+      "expect": {"error":"plik spoza manifestu: assets/a.png"}
+    },
+    {
+      "name": "niedozwolony typ pliku",
+      "files": {
+        "manifest.json": "{\"_type\":\"vizrs_pack\",\"_packVersion\":1,\"assets\":[{\"path\":\"assets/a.js\",\"name\":\"a.js\"}]}",
+        "scenes.json": "{\"scenes\":[{\"id\":\"a\",\"nodes\":[]}],\"pages\":[]}",
+        "assets/a.js": "x"
+      },
+      "expect": {"error":"paczka: niedozwolona nazwa pliku a.js"}
+    },
+    {
+      "name": "ścieżka inna niż nazwa",
+      "files": {
+        "manifest.json": "{\"_type\":\"vizrs_pack\",\"_packVersion\":1,\"assets\":[{\"path\":\"assets/b.png\",\"name\":\"a.png\"}]}",
+        "scenes.json": "{\"scenes\":[{\"id\":\"a\",\"nodes\":[]}],\"pages\":[]}",
+        "assets/b.png": "x"
+      },
+      "expect": {"error":"paczka: niedozwolona nazwa pliku a.png"}
+    },
+    {
+      "name": "plik w podkatalogu",
+      "files": {
+        "manifest.json": "{\"_type\":\"vizrs_pack\",\"_packVersion\":1,\"assets\":[]}",
+        "scenes.json": "{\"scenes\":[{\"id\":\"a\",\"nodes\":[]}],\"pages\":[]}",
+        "assets/x/a.png": "x"
+      },
+      "expect": {"error":"nieoczekiwany plik w paczce: assets/x/a.png"}
+    },
+    {
+      "name": "obcy plik",
+      "files": {
+        "manifest.json": "{\"_type\":\"vizrs_pack\",\"_packVersion\":1,\"assets\":[]}",
+        "scenes.json": "{\"scenes\":[{\"id\":\"a\",\"nodes\":[]}],\"pages\":[]}",
+        "run.sh": "x"
+      },
+      "expect": {"error":"nieoczekiwany plik w paczce: run.sh"}
+    },
+    {
+      "name": "ścieżka w górę",
+      "files": {
+        "manifest.json": "{\"_type\":\"vizrs_pack\",\"_packVersion\":1,\"assets\":[]}",
+        "scenes.json": "{\"scenes\":[{\"id\":\"a\",\"nodes\":[]}],\"pages\":[]}",
+        "../a.png": "x"
+      },
+      "expect": {"error":"paczka: niedozwolona ścieżka ../a.png"}
+    },
+    {
+      "name": "bez scenes.json",
+      "files": {"manifest.json":"{\"_type\":\"vizrs_pack\",\"_packVersion\":1,\"assets\":[]}"},
+      "expect": {"error":"paczka bez manifest.json lub scenes.json"}
+    },
+    {
+      "name": "zły JSON",
+      "files": {"manifest.json":"{","scenes.json":"{\"scenes\":[{\"id\":\"a\",\"nodes\":[]}],\"pages\":[]}"},
+      "expect": {"error":"manifest.json lub scenes.json nie jest poprawnym JSON"}
+    },
+    {
+      "name": "inny typ",
+      "files": {"manifest.json":"{\"_type\":\"x\"}","scenes.json":"{\"scenes\":[{\"id\":\"a\",\"nodes\":[]}],\"pages\":[]}"},
+      "expect": {"error":"to nie jest paczka VizRS (_type)"}
+    },
+    {
+      "name": "nowsza wersja",
+      "files": {
+        "manifest.json": "{\"_type\":\"vizrs_pack\",\"_packVersion\":2,\"assets\":[]}",
+        "scenes.json": "{\"scenes\":[{\"id\":\"a\",\"nodes\":[]}],\"pages\":[]}"
+      },
+      "expect": {"error":"paczka w nowszej wersji (2) – zaktualizuj VizRS"}
+    },
+    {
+      "name": "bez scen",
+      "files": {"manifest.json":"{\"_type\":\"vizrs_pack\",\"_packVersion\":1,\"assets\":[]}","scenes.json":"{\"scenes\":[]}"},
+      "expect": {"error":"paczka bez scen"}
+    },
+    {
+      "name": "uszkodzona scena",
+      "files": {"manifest.json":"{\"_type\":\"vizrs_pack\",\"_packVersion\":1,\"assets\":[]}","scenes.json":"{\"scenes\":[{\"id\":\"a\"}]}"},
+      "expect": {"error":"paczka: uszkodzona scena"}
+    }
+  ],
+  "build": [
+    {
+      "name": "pliki tylko pakowanych scen, identyczne czcionki raz, brakujący plik, bez rev",
+      "files": {"A.ttf":"SAME","A_2.ttf":"SAME","B.woff2":"SAME","a.png":"A","film.mp4":"V","obca.png":"O","pusty.png":"","dwa słowa.png":"D"},
+      "scenes": [
+        {"id":"s1","name":"jeden","rev":4,"nodes":[{"props":{"font":"A.ttf","bg":"url(\"/assets/dwa%20s%C5%82owa.png\")","src":"pusty.png"}}]},
+        {
+          "id": "s2",
+          "nodes": [{"props":{"font":"A_2.ttf","css":"url(/assets/A_2.ttf)"}},{"props":{"font":"B.woff2"}}],
+          "packAssets": ["A.ttf","A_2.ttf","film.mp4"]
+        }
+      ],
+      "pages": [{"id":"p1","number":1,"scene":"s1","rev":2,"values":{"img":"a.png"}},{"id":"p2","number":2,"scene":"inna","values":{"img":"obca.png"}}],
+      "expect": {
+        "names": ["assets/A.ttf","assets/B.woff2","assets/a.png","assets/dwa słowa.png","assets/film.mp4","manifest.json","scenes.json"],
+        "manifest": {
+          "_type": "vizrs_pack",
+          "_packVersion": 1,
+          "generator": "test",
+          "scenes": [{"id":"s1","name":"jeden"},{"id":"s2","name":""}],
+          "pages": 1,
+          "assets": [
+            {"path":"assets/A.ttf","name":"A.ttf","kind":"font","bytes":4,"crc32":3401915632},
+            {"path":"assets/B.woff2","name":"B.woff2","kind":"font","bytes":4,"crc32":3401915632},
+            {"path":"assets/a.png","name":"a.png","kind":"image","bytes":1,"crc32":3554254475},
+            {"path":"assets/dwa słowa.png","name":"dwa słowa.png","kind":"image","bytes":1,"crc32":2746444292},
+            {"path":"assets/film.mp4","name":"film.mp4","kind":"video","bytes":1,"crc32":1342839628}
+          ]
+        },
+        "scenes": [
+          {"id":"s1","name":"jeden","nodes":[{"props":{"font":"A.ttf","bg":"url(\"/assets/dwa%20s%C5%82owa.png\")","src":"pusty.png"}}]},
+          {"id":"s2","nodes":[{"props":{"font":"A.ttf","css":"url(/assets/A.ttf)"}},{"props":{"font":"B.woff2"}}],"packAssets":["A.ttf","film.mp4"]}
+        ],
+        "pages": [{"id":"p1","number":1,"scene":"s1","values":{"img":"a.png"}}],
+        "missing": ["pusty.png"],
+        "merged": [["A_2.ttf","A.ttf"]]
+      }
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 > Aktualizuj w tym samym commicie, który zmienia stan. Plan: [plany/PLAN-rozbudowy.md](plany/PLAN-rozbudowy.md).
 >
-> **Ostatnia aktualizacja:** 2026-12-26
+> **Ostatnia aktualizacja:** 2026-12-27
 
 ## Bieżący etap
 **Wydanie 26.12.13** (2026-12-25): bez zmian działania – TAKE w czasie OUT na tej samej warstwie sprawdzany testami w obu rendererach (luka 6 zamknięta), skreślone A3 i A4 planu Ampere. Znacznika v26.12.9 nie używać jako `VIZRS_REF` – budowa renderera z `--locked` z niego pada. Historia wydań – [CHANGELOG.md](../CHANGELOG.md), wersje sąsiadów – `ZGODNOSC.md` w [sdorpl/VizRS](https://github.com/sdorpl/VizRS/blob/main/ZGODNOSC.md).
@@ -17,7 +17,7 @@
 
 **Renderer natywny** – [plany/PLAN-native.md](plany/PLAN-native.md): `vizrs-render` (`source/render/`, w `main`) rysuje antenę bez Chromium dla playoutu kanału (VizRS CG Playout wkompilowuje go w obraz `vizrs-cg`); N1–N4 zrobione (cały `node.motion`, animowany WebP; CI także na ARM); następne: pomiar na Ampere A1 (N0). N5 (`renderer: auto` domyślnie) zrobione w VizRS CG Playout 2026-11-01.
 
-**Artist i model** – A1 [plany/PLAN-artist-osobny.md](plany/PLAN-artist-osobny.md): crate `vizrs-model` (`source/model/`) w 26.11.12, VizRS CG Artist 26.11.12 waliduje nim magazyn lokalny. A5 (`.cgpack` w Ruście) odłożony (decyzja 2026-12-07); T3 (usunięcie `/artist`) – wydanie 3.0.
+**Artist i model** – A1 [plany/PLAN-artist-osobny.md](plany/PLAN-artist-osobny.md): crate `vizrs-model` (`source/model/`) w 26.11.12, VizRS CG Artist 26.11.12 waliduje nim magazyn lokalny. A5 (`.cgpack` w Ruście) zrobiony 2026-12-27 w VizRS CG Artist (przed wydaniem); T3 (usunięcie `/artist`) – wydanie 3.0.
 
 | Etap | Stan |
 |---|---|
@@ -51,7 +51,7 @@ Kolejność prac całego pakietu – sdorpl/VizRS [PLAN-domkniecie.md](https://g
 1. pomiar na Ampere A1: `vizrs-render bench` ([plany/PLAN-ampere-optymalizacja.md](plany/PLAN-ampere-optymalizacja.md) A1).
 
 **Do decyzji użytkownika:** T3 (usunięcie `/artist`, 3.0), certyfikaty podpisu (LUKI #19).
-**Odłożone:** A5 (`.cgpack` w Ruście, decyzja 2026-12-07); A3 i B5 ruchu belek (decyzja 2026-12-26); GTK 4 – sdorpl/VizRS PLAN-gtk4.md (K0 zrobione, K2–K5 czekają na Tauri z GTK 4).
+**Odłożone:** A3 i B5 ruchu belek (decyzja 2026-12-26); GTK 4 – sdorpl/VizRS PLAN-gtk4.md (K0 zrobione, K2–K5 czekają na Tauri z GTK 4).
 
 ## Blokery / uwagi
 - Binarki macOS/Windows buduje CI (`.github/workflows/ci.yml`); lokalnie przetestowano tylko Linux x86_64.

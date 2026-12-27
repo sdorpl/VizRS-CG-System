@@ -174,5 +174,70 @@ ok(P.safeAssetName('') === null && P.safeAssetName('x'.repeat(121)) === null, 's
   ok(P.sceneKey({ id: 1, rev: 2, b: 1, a: [1, { y: 1, x: 2 }] }) === P.sceneKey({ a: [1, { x: 2, y: 1 }], b: 1 }), 'sceneKey: bez id/rev, niezależny od kolejności kluczy');
 }
 
+// odczyt, plan, import i eksport: wspólne wektory z VizRS CG Artist (src/pack.rs czyta ten sam plik).
+// Po świadomej zmianie reguł: node tests/cgpack.mjs --zapisz – wpisuje bieżące wyniki jako oczekiwane (przejrzyj diff)
+{
+  const fs = await import('node:fs');
+  const at = new URL('./vectors/cgpack-import.json', import.meta.url), V = JSON.parse(fs.readFileSync(at, 'utf8'));
+  const plain = (v) => JSON.parse(JSON.stringify(v)), text = (d) => new TextDecoder().decode(d);
+  const bytes = (o) => Object.fromEntries(Object.entries(o).map(([n, d]) => [n, b(d)]));
+  const errorOf = (e) => ({ error: e.message });
+  const run = {
+    async import(c) {
+      const io = store(bytes(c.existing)), calls = [];
+      const api = async (method, path, body) => {
+        calls.push([method, path, plain(body)]);
+        const what = `${method} ${path}`, err = c.fail?.[what] || c.fail?.[`${what} ${body.id}`] || c.fail?.[`${what} ${body.number}`];
+        if (err) throw new Error(err);
+        return { ...body, id: body.id || 'gen' + calls.length, number: body.number ?? 5000 };
+      };
+      const { show, withPages, decide } = c, { scenes, pages, assets, legacy } = c.pack;
+      const pk = { manifest: { legacy }, scenes, pages, assets: new Map(Object.entries(bytes(assets))) };
+      const opts = { show, withPages, existing: io.existing(), fetchAsset: io.fetchAsset };
+      const plan = await P.planImport(pk, opts);
+      const seen = () => plain({
+        scenes: plan.scenes.map((e) => [e.name, e.status, e.target, e.action]),
+        pages: plan.pages.map((r) => [r.number, r.status, r.to, r.action, r.reason]),
+        refs: plan.refs.map((r) => [r.scene, r.from, r.to]),
+      });
+      const first = { ...seen(), files: plan.files.map((f) => [f.from, f.name, f.status]) };
+      (decide.scenes || []).forEach((a, i) => { plan.scenes[i].action = a; });
+      P.planPages(plan, decide.offset || 0);
+      (decide.pages || []).forEach((a, i) => { if (a && plan.pages[i]) plan.pages[i].action = a; });
+      P.planPages(plan);
+      const decided = seen();
+      const r = await P.importPack(pk, { ...opts, api, upload: io.upload, plan, fixRefs: decide.fixRefs !== false }).catch(errorOf);
+      return { plan: first, decided, calls, ...(r.error ? r : { report: r.report, summary: P.importSummary(r, withPages) }), assets: Object.fromEntries([...io.fsys].map(([n, d]) => [n, text(d)])) };
+    },
+    async read(c) {
+      const pk = await P.zip(bytes(c.files)).then((z) => z.arrayBuffer()).then((z) => P.readPack(new Uint8Array(z))).catch(errorOf);
+      return pk.error ? pk : { scenes: pk.scenes, pages: pk.pages, assets: Object.fromEntries([...pk.assets].map(([n, d]) => [n, text(d)])) };
+    },
+    async build(c) {
+      const { blob, missing, merged } = await P.buildPack({ scenes: c.scenes, pages: c.pages, known: Object.keys(c.files), fetchAsset: async (n) => b(c.files[n]), generator: 'test' });
+      const files = await P.unzip(await blob.arrayBuffer()), { created, ...manifest } = JSON.parse(text(files['manifest.json']));
+      ok(/^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(created), 'wektor build: czas utworzenia', created);
+      return { names: Object.keys(files), manifest, ...JSON.parse(text(files['scenes.json'])), missing, merged };
+    },
+  };
+  const canon = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([p], [q]) => (p < q ? -1 : 1))) : x));
+  const save = process.argv.includes('--zapisz');
+  for (const kind of Object.keys(run)) for (const c of V[kind]) {
+    const got = plain(await run[kind](structuredClone(c)));
+    if (save) c.expect = got; else ok(canon(got) === canon(c.expect), `wektor ${kind}: ${c.name}`, got);
+  }
+  if (save) {
+    // jedna linia na małą wartość – czytelny diff
+    const fmt = (v, pad = '') => {
+      const line = JSON.stringify(v);
+      if (line.length + pad.length < 150 || !v || typeof v !== 'object') return line;
+      const p = pad + '  ', [open, close] = Array.isArray(v) ? '[]' : '{}';
+      const rows = Array.isArray(v) ? v.map((x) => fmt(x, p)) : Object.entries(v).map(([k, x]) => `${JSON.stringify(k)}: ${fmt(x, p)}`);
+      return `${open}\n${rows.map((r) => p + r).join(',\n')}\n${pad}${close}`;
+    };
+    fs.writeFileSync(at, fmt(V) + '\n');
+  }
+}
+
 console.log(failures ? `\n${failures} FAIL z ${checks}` : `OK (${checks} sprawdzeń)`);
 process.exit(failures ? 1 : 0);
